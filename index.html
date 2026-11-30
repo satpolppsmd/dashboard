@@ -70,7 +70,8 @@
 .pgNPrev div{word-break:break-word}
 .pgNR{padding:10px 0;border-top:1px solid var(--garis)}.pgNR:first-of-type{border-top:0;padding-top:2px}
 .pgNRk{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:2px}
-.atDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih);margin-top:4px}.atBaris{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--garis)}.atBaris:last-child{border-bottom:0}.atBaris span{flex:1;line-height:1.4}.atBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}.cariSel{margin-bottom:4px;font-size:14px;background:var(--latar2)!important;border-style:dashed!important;min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}.atTambah{display:grid;gap:6px;margin-top:6px}.atTambah select{width:100%}.atManual{display:flex;gap:6px}.atManual input{flex:1}.lblAt{font-size:13px;color:var(--abu);font-weight:500}.katAt{font-size:12.5px;color:var(--abu);margin-top:3px;line-height:1.35}
+.atDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih);margin-top:4px}.atBaris{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--garis)}.atBaris:last-child{border-bottom:0}.atBaris span{flex:1;line-height:1.4}.atBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}.asDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih)}.asBaris{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--garis)}.asBaris:last-child{border-bottom:0}.asMati .asNama{opacity:.55}.asUrut{display:flex;gap:4px;flex:none}.asUrut .btn{padding:2px 8px;min-height:0}.asNama{flex:1;min-width:0}input.asNama{padding:6px 8px;border:1px solid var(--garis);border-radius:8px;font:inherit;color:var(--teks);background:var(--putih)}.asTampil{flex:none;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--abu)}.asTampil input{width:auto;min-height:0}.asBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}
+.cariSel{margin-bottom:4px;font-size:14px;background:var(--latar2)!important;border-style:dashed!important;min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}.atTambah{display:grid;gap:6px;margin-top:6px}.atTambah select{width:100%}.atManual{display:flex;gap:6px}.atManual input{flex:1}.lblAt{font-size:13px;color:var(--abu);font-weight:500}.katAt{font-size:12.5px;color:var(--abu);margin-top:3px;line-height:1.35}
 .uBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:8px 0;border-radius:10px;background:var(--latar2);border:1px solid var(--garis)}.uBar[hidden]{display:none}tr.uPilih td{background:rgba(220,38,38,.06)}.uSampah{margin-top:14px}@media(max-width:600px){#listU .t th:last-child{width:auto!important}#listU .t td:last-child .btn{padding-left:8px;padding-right:8px}#listU .t td:first-child{padding-right:0}}.uSampah summary{cursor:pointer;padding:6px 0}
 .apDaftar{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--garis);border-radius:10px}
 .apBaris{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid var(--garis)}
@@ -3228,7 +3229,7 @@ function formKasus(no, pre, tiket, dari){
   var kec=Object.keys(D.wilayah).sort();
   modal(no?'Ubah data '+no:'Kasus baru'+(tiket.length?' dari aduan '+tiket.join(', '):''),
     '<div class="f">'+
-    '<label class="wajib"><span>Asal kasus <i class="bt">*</i></span><select id="kAsal">'+opsi(D.asal,k.asal,'Pilih…')+'</select></label>'+
+    '<label class="wajib"><span>Asal kasus <i class="bt">*</i></span><select id="kAsal">'+opsi(k.asal&&D.asal.indexOf(k.asal)<0?D.asal.concat([k.asal]):D.asal,k.asal,'Pilih…')+'</select></label>'+
     '<label class="wajib"><span>Tanggal dibuka <i class="bt">*</i></span><input type="date" id="kTgl" value="'+esc(k.tanggalDibuka)+'"></label>'+
     '<label class="wajib"><span>Kategori <i class="bt">*</i></span><select id="kKat">'+opsi(D.kategori,k.kategori,'Pilih…')+'</select></label>'+
     '<label class="wajib"><span>Ringkasan kasus <i class="bt">*</i></span><input id="kRing" maxlength="200" placeholder="Contoh: Bangunan tanpa PBG di tepi jalan" value="'+esc(k.ringkasan)+'"></label>'+
@@ -3653,7 +3654,8 @@ function tpSimpan(){
 var PGK=null;
 function vPgKategori(){
   $('#isi').innerHTML=pgBar()+'<div class="kepalaB"><h2 style="margin:0">Kategori pelanggaran</h2><div class="alatB"><button class="btn utama" id="pgKBaru">+ Tambah kategori</button></div></div>'+
-    '<p class="sub">Centang <b>Form lapor</b> agar tampil di pilihan jenis pelanggaran pada Kanal Lapor publik, dan <b>Kasus</b> agar bisa dipilih saat membuat kasus. Kategori tidak dihapus (kasus lama tetap memakainya); cukup hapus kedua centang. <b>Aturan dilanggar</b> tiap kategori otomatis mengisi form kasus baru (tetap bisa ditambah/dikurangi per kasus); laporan memakai aturan yang tercatat di tiap kasus.</p><div id="pgKL" class="sub">Memuat…</div>';
+    '<p class="sub">Centang <b>Form lapor</b> agar tampil di pilihan jenis pelanggaran pada Kanal Lapor publik, dan <b>Kasus</b> agar bisa dipilih saat membuat kasus. Kategori tidak dihapus (kasus lama tetap memakainya); cukup hapus kedua centang. <b>Aturan dilanggar</b> tiap kategori otomatis mengisi form kasus baru (tetap bisa ditambah/dikurangi per kasus); laporan memakai aturan yang tercatat di tiap kasus.</p><div id="pgKL" class="sub">Memuat…</div>'+
+    '<div class="kepalaB" style="margin-top:22px"><h2 style="margin:0">Asal kasus</h2></div><p class="sub">Pilihan "Asal kasus" di form kasus. Ubah nama juga mengganti asal pada kasus lama. Asal yang disembunyikan tidak muncul di pilihan, tetapi kasus lama tetap memakainya. <b>Aduan Warga</b> dan <b>Surat Masuk</b> dipakai otomatis (kasus dari aduan dan Agenda Surat) sehingga tidak bisa diubah namanya atau disembunyikan.</p><div id="pgAsal" class="sub">Memuat…</div>';
   $('#pgKBaru').onclick=pgKFormBaru;
   var isi=function(){ var L=(PGK||[]).slice().sort(function(a,b){ return a.nama.localeCompare(b.nama,'id'); });
     $('#pgKL').innerHTML=L.length?'<table class="t"><thead><tr><th>Kategori &amp; aturan dilanggar</th><th style="width:100px;text-align:center">Form lapor</th><th style="width:80px;text-align:center">Kasus</th></tr></thead><tbody>'+
@@ -3664,7 +3666,34 @@ function vPgKategori(){
       var o={ nama:n, lapor:k.lapor, kasus:k.kasus }; o[c.getAttribute('data-k')]=c.checked; c.disabled=true;
       api('simpanKategori',o).then(function(j){ PGK=j.kategori; toast('Tersimpan'); isi(); muatData(true); }).catch(function(e){ c.checked=!c.checked; c.disabled=false; toast(e.message); }); }; });
     $$('#pgKL [data-atur]').forEach(function(b){ b.onclick=function(){ pgKAturan(b.getAttribute('data-atur'), isi); }; }); };
-  api('kategoriDaftar').then(function(j){ PGK=j.kategori; if(pgAktif()==='kategori') isi(); }).catch(function(e){ $('#pgKL').textContent=e.message; });
+  api('kategoriDaftar').then(function(j){ PGK=j.kategori; if(pgAktif()==='kategori'){ isi(); pgAsal(j.asal||[]); } }).catch(function(e){ $('#pgKL').textContent=e.message; });
+}
+/* Pengaturan › Kategori › Asal kasus: tambah, ubah nama, sembunyikan, urutkan; disimpan sekaligus (simpanAsal). */
+function pgAsal(asal){
+  var L=asal.map(function(a){ return { nama:a.nama, lama:a.nama, aktif:a.aktif, kunci:a.kunci }; }), ubah=false;
+  var gambar=function(){
+    $('#pgAsal').className=''; $('#pgAsal').innerHTML='<div class="asDaftar">'+L.map(function(a,i){
+      return '<div class="asBaris'+(a.aktif?'':' asMati')+'"><span class="asUrut"><button type="button" class="btn kecil" data-naik="'+i+'"'+(i?'':' disabled')+' aria-label="Naik">↑</button><button type="button" class="btn kecil" data-turun="'+i+'"'+(i<L.length-1?'':' disabled')+' aria-label="Turun">↓</button></span>'+
+        (a.kunci?'<span class="asNama"><b style="font-weight:600">'+esc(a.nama)+'</b> <span class="pill">otomatis</span></span>':'<input class="asNama" data-nama="'+i+'" maxlength="60" value="'+esc(a.nama)+'" placeholder="Nama asal kasus">')+
+        '<label class="cek asTampil"><input type="checkbox" data-aktif="'+i+'"'+(a.aktif?' checked':'')+(a.kunci?' disabled':'')+'> Tampil</label>'+
+        (!a.lama?'<button type="button" class="x" data-buang="'+i+'" aria-label="Hapus baris baru" title="Hapus baris baru">×</button>':'')+'</div>'; }).join('')+'</div>'+
+      '<div class="galat" id="pgAsalG"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn kecil" id="pgAsalTambah">+ Tambah asal</button><button class="btn utama kecil" id="pgAsalSimpan"'+(ubah?'':' disabled')+'>✓ Simpan asal kasus</button></div>';
+    var w=$('#pgAsal'), tandai=function(){ ubah=true; $('#pgAsalSimpan').disabled=false; };
+    w.querySelectorAll('[data-nama]').forEach(function(x){ x.oninput=function(){ L[+x.getAttribute('data-nama')].nama=x.value; tandai(); }; });
+    w.querySelectorAll('[data-aktif]').forEach(function(x){ x.onchange=function(){ L[+x.getAttribute('data-aktif')].aktif=x.checked; ubah=true; gambar(); }; });
+    w.querySelectorAll('[data-naik]').forEach(function(x){ x.onclick=function(){ var i=+x.getAttribute('data-naik'); L.splice(i-1,0,L.splice(i,1)[0]); ubah=true; gambar(); }; });
+    w.querySelectorAll('[data-turun]').forEach(function(x){ x.onclick=function(){ var i=+x.getAttribute('data-turun'); L.splice(i+1,0,L.splice(i,1)[0]); ubah=true; gambar(); }; });
+    w.querySelectorAll('[data-buang]').forEach(function(x){ x.onclick=function(){ L.splice(+x.getAttribute('data-buang'),1); ubah=true; gambar(); }; });
+    $('#pgAsalTambah').onclick=function(){ L.push({ nama:'', lama:'', aktif:true, kunci:false }); ubah=true; gambar(); var I=w.querySelectorAll('[data-nama]'); if(I.length) I[I.length-1].focus(); };
+    $('#pgAsalSimpan').onclick=function(){ var b=this, g=$('#pgAsalG'); g.textContent='';
+      var ganti=L.filter(function(a){ return a.lama && a.nama.trim()!==a.lama; });
+      if(ganti.length && !confirm('Ganti nama asal kasus:\n'+ganti.map(function(a){ return '• '+a.lama+' → '+a.nama.trim(); }).join('\n')+'\n\nKasus lama yang memakai nama lama ikut diganti. Lanjut?')) return;
+      b.disabled=true;
+      api('simpanAsal',{ daftar:L.map(function(a){ return { nama:a.nama, lama:a.lama, aktif:a.aktif }; }) }).then(function(j){
+        toast('Asal kasus tersimpan'+(j.kasusDiganti?' · '+j.kasusDiganti+' kasus diperbarui':'')); pgAsal(j.asal); muatData(true); })
+        .catch(function(e){ g.textContent=e.message; b.disabled=false; }); };
+  };
+  gambar();
 }
 function pgKAturan(nama, lanjut){
   var k=(PGK||[]).filter(function(x){ return x.nama===nama; })[0]; if(!k) return;
