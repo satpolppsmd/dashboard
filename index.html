@@ -70,6 +70,7 @@
 .pgNPrev div{word-break:break-word}
 .pgNR{padding:10px 0;border-top:1px solid var(--garis)}.pgNR:first-of-type{border-top:0;padding-top:2px}
 .pgNRk{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:2px}
+.atDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih);margin-top:4px}.atBaris{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--garis)}.atBaris:last-child{border-bottom:0}.atBaris span{flex:1;line-height:1.4}.atBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}.atTambah{display:grid;gap:6px;margin-top:6px}.atTambah select{width:100%}.atManual{display:flex;gap:6px}.atManual input{flex:1}.lblAt{font-size:13px;color:var(--abu);font-weight:500}.katAt{font-size:12.5px;color:var(--abu);margin-top:3px;line-height:1.35}
 .uBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:8px 0;border-radius:10px;background:var(--latar2);border:1px solid var(--garis)}.uBar[hidden]{display:none}tr.uPilih td{background:rgba(220,38,38,.06)}.uSampah{margin-top:14px}@media(max-width:600px){#listU .t th:last-child{width:auto!important}#listU .t td:last-child .btn{padding-left:8px;padding-right:8px}#listU .t td:first-child{padding-right:0}}.uSampah summary{cursor:pointer;padding:6px 0}
 .apDaftar{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--garis);border-radius:10px}
 .apBaris{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid var(--garis)}
@@ -516,8 +517,8 @@ function selisihHK(a,b){ if(a===b) return 0; var lib=liburSet(), m=a<b?1:-1, x=a
 function isAdmin(){ return ME && ME.peran!=='Lihat'; }
 function isUtama(){ return ME && ME.peran==='Admin Utama'; }
 function nm(u){ return u ? ((D && D.nama && D.nama[u]) || u) : ''; }
-function catatanTampil(c){ return String(c||'').replace(/\[(Penutupan|Dibuka kembali) (\d{4}-\d{2}-\d{2})(?: \u00b7 ([^\]]+))?\]/g, function(_,j,t,u){ return '['+j+' '+tglIndo(t)+(u?' \u00b7 '+nm(u):'')+']'; }); }
-var KHUSUS={'Penutupan Kasus':'tutup','Dibuka Kembali':'buka'};
+function catatanTampil(c){ return String(c||'').replace(/\[(Penutupan|Dibuka kembali|Diarsipkan|Dipulihkan dari arsip) (\d{4}-\d{2}-\d{2})(?: \u00b7 ([^\]]+))?\]/g, function(_,j,t,u){ return '['+j+' '+tglIndo(t)+(u?' \u00b7 '+nm(u):'')+']'; }); }
+var KHUSUS={'Penutupan Kasus':'tutup','Dibuka Kembali':'buka','Diarsipkan':'tutup','Dipulihkan dari Arsip':'buka'};
 function penutup(k){ var m=String(k.catatan||'').match(/\[Penutupan \d{4}-\d{2}-\d{2} \u00b7 [^\]]+\]/g); return m ? nm(m[m.length-1].replace(/^.* \u00b7 |\]$/g,'')) : nm(k.diubahOleh); }
 function lewat(k){ return k.status!=='Selesai' && k.tenggat && k.tenggat < D.hariIni; }
 /* Tenggat tahap saat ini dihitung x 24 jam (hari kalender)? Dilihat dari entri tahap terakhir kasus itu. */
@@ -820,14 +821,18 @@ function tandaSegar(on){
     e.style.cssText='position:fixed;right:12px;bottom:76px;z-index:240;background:#1f2a44;color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:.92;pointer-events:none';
     document.body.appendChild(e); }
 }
+/* Kasus diarsipkan (Admin Utama) dipisah: D.kasus = kasus aktif (dipakai Beranda, daftar Kasus, laporan, peta…),
+ * D.kasusArsip = yang diarsipkan, D.kasusSemua = semuanya (untuk membuka detail lewat nomor). */
+function pisahArsip(){ if(!D) return; var semua=D.kasusSemua||D.kasus||[]; D.kasusSemua=semua; D.kasus=semua.filter(function(k){ return !k.arsip; }); D.kasusArsip=semua.filter(function(k){ return k.arsip; }); }
+function kasusNo(no){ return (D.kasusSemua||D.kasus).filter(function(x){ return x.no===no; })[0]; }
 function muatData(diam){
   var dariSimpan=false;
   if(!diam && !D && ME){
     var c=ambil('ppud_data');
-    if(c && c.u===ME.username && c.d && Date.now()-(c.w||0) < 7*864e5){ D=c.d; D.me=ME; try{ render(); dariSimpan=true; tandaSegar(true); }catch(e){ D=null; } }
+    if(c && c.u===ME.username && c.d && Date.now()-(c.w||0) < 7*864e5){ D=c.d; D.me=ME; pisahArsip(); try{ render(); dariSimpan=true; tandaSegar(true); }catch(e){ D=null; } }
   }
   return ambilData().then(function(j){
-      var y=window.scrollY; D=j; ME=j.me; simpan('ppud_sesi',{token:TOKEN, me:ME}); simpan('ppud_data',{u:ME.username, w:Date.now(), d:j}); terakhirMuat=Date.now();
+      var y=window.scrollY; D=j; ME=j.me; simpan('ppud_sesi',{token:TOKEN, me:ME}); simpan('ppud_data',{u:ME.username, w:Date.now(), d:j}); terakhirMuat=Date.now(); pisahArsip();
       if(!(dariSimpan && sibuk())){ render(); if(diam||dariSimpan) window.scrollTo(0,y); }
       cekAduanBaru(); })
     .catch(function(err){ if(diam) return; if(dariSimpan){ toast('Gagal memperbarui: '+err.message+' · menampilkan data terakhir'); return; }
@@ -2377,7 +2382,7 @@ function prBarisYth(k){ var a=[]; if(k.pelanggar) a.push(k.pelanggar); if(k.obje
 /* Isian awal SP dari entri tahap: data kasus + SP sebelumnya (bila dibuat di sini) + butir pertimbangan otomatis. */
 function prDariTahap(idTahap){
   var e=D.riwayat.filter(function(x){ return x.id===idTahap; })[0]; if(!e) return null;
-  var k=D.kasus.filter(function(x){ return x.no===e.no; })[0]||{}, t=prTingkat(e.tahap), B=PeringatanDocx.BAWAAN;
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===e.no; })[0]||{}, t=prTingkat(e.tahap), B=PeringatanDocx.BAWAAN;
   var riw=riwayatKasus(e.no), iE=riw.indexOf(e);
   var lalu=riw.slice(0, iE<0?riw.length:iE).filter(function(x){ var j=PR_TAHAP_LALU.indexOf(x.tahap); if(x.tahap==='Pencegahan' && !imSuratDari(x.idSurat)) return false; return j>=0 && (prTingkat(x.tahap)===0 || prTingkat(x.tahap)<t); });
   var bi=-1, dasarSP=null; lalu.forEach(function(x,i){ var s=prSuratDari(x.idSurat); if(s){ bi=i; dasarSP=s.data; } });
@@ -2406,7 +2411,7 @@ function vPeringatanForm(id, idTahap){
   }
   SF.jenis=PR_JENIS; SF.dasar=SF.dasar||[]; SF.pertimbangan=SF.pertimbangan||[];
   var s0=SF.id?(SRD.surat||[]).filter(function(x){ return x.id===SF.id; })[0]:null;
-  var k=D.kasus.filter(function(x){ return x.no===SF.no; })[0], e2=D.riwayat.filter(function(x){ return x.id===SF.idTahap; })[0];
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===SF.no; })[0], e2=D.riwayat.filter(function(x){ return x.id===SF.idTahap; })[0];
   var tertaut=e2 && (!SF.id || e2.idSurat===SF.id);
   $('#isi').innerHTML='<div class="sub" style="display:flex;gap:14px;flex-wrap:wrap"><a href="#surat" style="text-decoration:none">‹ Semua surat</a>'+(k?'<a href="#kasus/'+encodeURIComponent(SF.no)+'" style="text-decoration:none">‹ Kasus '+esc(SF.no)+'</a>':'')+'</div>'+
     '<h1 style="margin-top:8px">Surat Peringatan '+SF.tingkat+(SF.id?'':' baru')+'</h1>'+
@@ -2523,7 +2528,7 @@ function imAturanKasus(k){
 }
 function imDariTahap(idTahap){
   var e=D.riwayat.filter(function(x){ return x.id===idTahap; })[0]; if(!e) return null;
-  var k=D.kasus.filter(function(x){ return x.no===e.no; })[0]||{};
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===e.no; })[0]||{};
   var o={ jenis:IM_JENIS, id:'', no:e.no, idTahap:e.id, tanggal:D.hariIni, di:'Tempat',
     lokasi:k.alamat||'', kecamatan:k.kecamatan||'', tglAwas:e.tanggal, bersama:'', aturan:imAturanKasus(k) };
   return imPakaiTemplat(o, imTemplatUntuk(k.kategori));
@@ -2543,7 +2548,7 @@ function vImbauanForm(id, idTahap){
   }
   SF.jenis=IM_JENIS; SF.aturan=SF.aturan||[]; SF.butir=SF.butir||[];
   var s0=SF.id?(SRD.surat||[]).filter(function(x){ return x.id===SF.id; })[0]:null;
-  var k=D.kasus.filter(function(x){ return x.no===SF.no; })[0], e2=D.riwayat.filter(function(x){ return x.id===SF.idTahap; })[0];
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===SF.no; })[0], e2=D.riwayat.filter(function(x){ return x.id===SF.idTahap; })[0];
   var tertaut=e2 && (!SF.id || e2.idSurat===SF.id), T=imTemplat();
   $('#isi').innerHTML='<div class="sub" style="display:flex;gap:14px;flex-wrap:wrap"><a href="#surat" style="text-decoration:none">‹ Semua surat</a>'+(k?'<a href="#kasus/'+encodeURIComponent(SF.no)+'" style="text-decoration:none">‹ Kasus '+esc(SF.no)+'</a>':'')+'</div>'+
     '<h1 style="margin-top:8px">Surat Imbauan'+(SF.id?'':' baru')+'</h1>'+
@@ -3040,8 +3045,8 @@ function itemKasus(k){
 }
 function kasusTersaring(){
   var f=filterKasus, q=f.q.toLowerCase();
-  return D.kasus.filter(function(k){
-    return (!f.status||k.status===f.status) && (!f.tahap||(f.tahap==='(belum)'?!k.tahap:k.tahap===f.tahap)) && (!f.kategori||k.kategori===f.kategori) &&
+  return (f.status==='Diarsipkan'?(D.kasusArsip||[]):D.kasus).filter(function(k){
+    return (!f.status||f.status==='Diarsipkan'||k.status===f.status) && (!f.tahap||(f.tahap==='(belum)'?!k.tahap:k.tahap===f.tahap)) && (!f.kategori||k.kategori===f.kategori) &&
       (!f.kecamatan||k.kecamatan===f.kecamatan) && (!f.per||perDalam(f.per, f.dasar==='selesai'?k.tanggalSelesai:k.tanggalDibuka)) && (!f.lewat||lewat(k)) &&
       (!q || [k.no,k.ringkasan,k.objek,k.pelanggar,k.uraian,k.aturan,k.desa,k.alamat,k.tiket.join(' ')].join(' ').toLowerCase().indexOf(q)>=0);
   }).sort(function(a,b){
@@ -3079,7 +3084,7 @@ function vKasus(){
     (f.per && f.dasar==='selesai' ? '<div class="sub perKet">Menampilkan kasus yang <b>selesai</b> di '+esc(perLabel(f.per))+' (dari kartu Beranda). <a href="javascript:void 0" id="perDibuka">Pakai tanggal dibuka</a></div>' : f.per ? '<div class="sub perKet">Kasus yang <b>dibuka</b> di '+esc(perLabel(f.per))+'.</div>' : '')+
     '<div class="alat"><input type="search" id="qK" placeholder="Cari no. kasus, objek, aturan, desa…" value="'+esc(f.q)+'">'+
     '<button class="btn only-mob" id="fTog" onclick="document.getElementById(\'fWrap\').classList.toggle(\'buka\')">Filter'+(function(n){ return n?' ('+n+')':''; })([f.tahap,f.kategori,f.kecamatan,f.lewat].filter(Boolean).length+(f.status!=='Berjalan'?1:0))+'</button>'+
-    '<div class="fwrap" id="fWrap"><select id="fS">'+opsi([['Berjalan','Berjalan'],['Selesai','Selesai']], f.status, 'Semua status')+'</select>'+
+    '<div class="fwrap" id="fWrap"><select id="fS">'+opsi([['Berjalan','Berjalan'],['Selesai','Selesai']].concat((D.kasusArsip||[]).length?[['Diarsipkan','Diarsipkan ('+D.kasusArsip.length+')']]:[]), f.status, 'Semua status')+'</select>'+
     '<select id="fT">'+opsi(D.tahap.concat([['(belum)','Belum ada tahap']]), f.tahap, 'Semua tahap')+'</select>'+
     '<select id="fKat">'+opsi(kat, f.kategori, 'Semua kategori')+'</select>'+
     '<select id="fKec">'+opsi(Object.keys(D.wilayah).sort(), f.kecamatan, 'Semua kecamatan')+'</select>'+
@@ -3117,16 +3122,25 @@ function tombolSP(k,r){
   if(k.status==='Selesai') return '';
   return '<div class="berkas"><button class="btn kecil utama" onclick="location.hash=\'surat/peringatan/'+esc(r.id)+'\'">📄 Buat SP'+m[1]+'</button></div>';
 }
+function arsipKasus(no, pulih){
+  modal((pulih?'Pulihkan kasus ':'Arsipkan kasus ')+no, '<p class="sub" style="margin-top:0">'+(pulih?'Kasus kembali tampil di daftar Kasus, Beranda, dan dihitung di laporan.':'Kasus disembunyikan dari daftar Kasus dan Beranda, dan <b>tidak dihitung di laporan</b>. Bisa dipulihkan kapan saja oleh Admin Utama.')+' Alasan dicatat di riwayat tahapan dan log.</p>'+
+    '<div class="f"><label class="pn wajib"><span>Alasan <i class="bt">*</i></span><textarea id="arsAl" style="min-height:70px" placeholder="'+(pulih?'mis. Diarsipkan karena keliru':'mis. Kasus ganda / data uji / bukan wewenang PPUD')+'"></textarea></label></div>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn '+(pulih?'utama':'bahaya')+'" id="ok">'+(pulih?'Pulihkan':'Arsipkan')+'</button></div>');
+  $('#ok').onclick=function(){ if(!$('#arsAl').value.trim()){ $('#mg').textContent='Alasan wajib diisi.'; return; }
+    kirim(this,'arsipKasus',{ no:no, alasan:$('#arsAl').value, pulihkan:!!pulih }, pulih?'Kasus dipulihkan':'Kasus diarsipkan', function(){ if(!pulih) location.hash='kasus'; else vDetail(no); }); };
+}
 function riwayatKasus(no){ return D.riwayat.filter(function(r){ return r.no===no; }).sort(function(a,b){ return a.tanggal===b.tanggal?(a.waktuDicatat<b.waktuDicatat?-1:1):(a.tanggal<b.tanggal?-1:1); }); }
 function vDetail(no){
-  var k=D.kasus.filter(function(x){ return x.no===no; })[0];
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===no; })[0];
   if(!k){ $('#isi').innerHTML='<div class="kosong">Kasus '+esc(no)+' tidak ditemukan. <a href="#kasus">Kembali</a></div>'; return; }
   var riw=riwayatKasus(no), idx=D.tahap.indexOf(k.tahap), dicapai={}; riw.forEach(function(r){ dicapai[r.tahap]=1; });
   var tombol = '<button class="btn" onclick="pdfKasus(\''+esc(no)+'\')">⬇ PDF</button>';
-  if(isAdmin()) tombol += k.status==='Selesai' ? '<button class="btn" onclick="bukaKembali(\''+esc(no)+'\')">Buka kembali</button>'
-    : '<button class="btn" onclick="formKasus(\''+esc(no)+'\')">Ubah data</button><button class="btn" onclick="formTutup(\''+esc(no)+'\')">Tutup kasus</button><button class="btn utama" onclick="formTahap(\''+esc(no)+'\')">+ Catat tahap</button>';
+  if(k.arsip){ if(isUtama()) tombol += '<button class="btn utama" onclick="arsipKasus(\''+esc(no)+'\', true)">Pulihkan dari arsip</button>'; }
+  else if(isAdmin()) tombol += (isUtama()?'<button class="btn bahaya" onclick="arsipKasus(\''+esc(no)+'\')">Arsipkan</button>':'') + (k.status==='Selesai' ? '<button class="btn" onclick="bukaKembali(\''+esc(no)+'\')">Buka kembali</button>'
+    : '<button class="btn" onclick="formKasus(\''+esc(no)+'\')">Ubah data</button><button class="btn" onclick="formTutup(\''+esc(no)+'\')">Tutup kasus</button><button class="btn utama" onclick="formTahap(\''+esc(no)+'\')">+ Catat tahap</button>');
   var aduan = k.tiket.length ? k.tiket.map(function(t){ var ada=D.aduan.some(function(a){return a.tiket===t;}); return ada?'<a href="javascript:void 0" onclick="bukaAduan(\''+esc(t)+'\')">'+esc(t)+'</a>':esc(t); }).join(', ') : '–';
   $('#isi').innerHTML='<p style="margin:0 0 6px"><a href="#kasus">← Daftar kasus</a></p>'+
+    (k.arsip?'<div class="kartu" style="border-color:var(--merahgaris);margin-bottom:10px"><b>Kasus ini diarsipkan</b> <span class="sub">('+esc(k.arsip)+')</span><div class="sub">Tidak dihitung di laporan, Beranda, dan daftar Kasus. Alasan ada di riwayat tahapan.</div></div>':'')+
     '<div class="kartu"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><div class="sub">'+esc(k.no)+' · dibuka '+esc(tglIndo(k.tanggalDibuka))+' · '+esc(k.asal)+'</div>'+
       '<h1 style="margin:2px 0 6px">'+esc(judulKasus(k))+'</h1><div style="display:flex;gap:6px;flex-wrap:wrap">'+pilTahap(k)+pilTenggat(k)+'<span class="pill">'+esc(k.kategori)+'</span></div></div>'+
       '<div class="aksi" style="margin:0">'+tombol+'</div></div>'+
@@ -3154,9 +3168,31 @@ function vDetail(no){
     '</div>';
 }
 
+/* ---------- Editor daftar aturan dilanggar (form kasus & Pengaturan › Kategori) ----------
+ * list: array teks (diubah di tempat). Pilih dari Dasar hukum (data surat) atau ketik manual; × untuk menghapus. */
+function aturanLines(t){ var o=[], ada={}; (Array.isArray(t)?t:String(t||'').split(/\n+/)).forEach(function(x){ x=String(x).trim(); var k=x.toLowerCase(); if(x&&!ada[k]){ ada[k]=1; o.push(x); } }); return o; }
+function editorAturan(wadah, list, ubah){
+  var el=typeof wadah==='string'?$(wadah):wadah; if(!el) return;
+  var gambar=function(){
+    var dasar=(typeof SRD!=='undefined'&&SRD&&SRD.dasar?SRD.dasar:[]).filter(function(d){ return d.aktif && list.map(function(x){ return x.toLowerCase(); }).indexOf(String(d.teks).toLowerCase())<0; });
+    el.innerHTML='<div class="atDaftar">'+(list.length?list.map(function(t,i){ return '<div class="atBaris"><span>'+esc(t)+'</span><button type="button" class="x" data-ati="'+i+'" aria-label="Hapus aturan" title="Hapus">×</button></div>'; }).join('')
+        :'<div class="sub" style="padding:6px 2px">Belum ada aturan.</div>')+'</div>'+
+      '<div class="atTambah"><select data-atp><option value="">'+(typeof SRD!=='undefined'&&SRD?'+ Pilih dari Dasar hukum…':'Memuat Dasar hukum…')+'</option>'+dasar.map(function(d){ return '<option value="'+esc(d.teks)+'">'+esc(d.teks)+'</option>'; }).join('')+'</select>'+
+      '<div class="atManual"><input data-atm maxlength="500" placeholder="atau ketik aturan, mis. … Pasal 12 ayat (1)"><button type="button" class="btn kecil" data-atk>Tambah</button></div></div>';
+    [].forEach.call(el.querySelectorAll('[data-ati]'), function(b){ b.onclick=function(){ list.splice(+b.getAttribute('data-ati'),1); gambar(); if(ubah) ubah(); }; });
+    var tambah=function(t){ t=String(t||'').trim(); if(!t) return; if(list.some(function(x){ return x.toLowerCase()===t.toLowerCase(); })){ toast('Aturan sudah ada'); return; } list.push(t); gambar(); if(ubah) ubah(); };
+    el.querySelector('[data-atp]').onchange=function(){ tambah(this.value); };
+    var m=el.querySelector('[data-atm]'); el.querySelector('[data-atk]').onclick=function(){ tambah(m.value); };
+    m.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); tambah(m.value); } };
+  };
+  gambar();
+  if(typeof SRD==='undefined'||!SRD){ if(typeof srMuatData==='function' && isAdmin()) srMuatData().then(function(){ if(document.body.contains(el)) gambar(); }).catch(function(){}); }
+  return { gambar:gambar };
+}
+
 /* ---------- form kasus ---------- */
 function formKasus(no, pre, tiket, dari){
-  var k = no ? D.kasus.filter(function(x){ return x.no===no; })[0] : Object.assign({ asal:'', kategori:'', tanggalDibuka:D.hariIni }, pre||{});
+  var k = no ? (D.kasusSemua||D.kasus).filter(function(x){ return x.no===no; })[0] : Object.assign({ asal:'', kategori:'', tanggalDibuka:D.hariIni }, pre||{});
   tiket = tiket || [];
   var kec=Object.keys(D.wilayah).sort();
   modal(no?'Ubah data '+no:'Kasus baru'+(tiket.length?' dari aduan '+tiket.join(', '):''),
@@ -3165,7 +3201,7 @@ function formKasus(no, pre, tiket, dari){
     '<label class="wajib"><span>Tanggal dibuka <i class="bt">*</i></span><input type="date" id="kTgl" value="'+esc(k.tanggalDibuka)+'"></label>'+
     '<label class="wajib"><span>Kategori <i class="bt">*</i></span><select id="kKat">'+opsi(D.kategori,k.kategori,'Pilih…')+'</select></label>'+
     '<label class="wajib"><span>Ringkasan kasus <i class="bt">*</i></span><input id="kRing" maxlength="200" placeholder="Contoh: Bangunan tanpa PBG di tepi jalan" value="'+esc(k.ringkasan)+'"></label>'+
-    '<label class="pn">Aturan yang dilanggar<textarea id="kAtur" style="min-height:60px" placeholder="Contoh: Perda Kab. Sumedang No. … Tahun … Pasal …">'+esc(k.aturan)+'</textarea></label>'+
+    '<div class="pn"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="lblAt">Aturan yang dilanggar</span><span class="sub" id="kAturKet"></span></div><div id="kAtur"></div></div>'+
     '<label class="pn">Uraian<textarea id="kUr">'+esc(k.uraian)+'</textarea></label>'+
     '<label class="wajib"><span>Nama pelanggar/pemilik <i class="bt">*</i> <span class="sub" style="font-weight:400">(isi salah satu)</span></span><input id="kPel" maxlength="150" value="'+esc(k.pelanggar)+'"></label>'+
     '<label class="wajib"><span>Nama usaha/objek <i class="bt">*</i> <span class="sub" style="font-weight:400">(isi salah satu)</span></span><input id="kObj" maxlength="150" value="'+esc(k.objek)+'"></label>'+
@@ -3179,6 +3215,17 @@ function formKasus(no, pre, tiket, dari){
       '<div class="cariT"><input type="search" id="kCari" maxlength="120" placeholder="Cari tempat, mis. McDonald\'s Jatinangor" enterkeyhint="search"><button type="button" class="btn kecil" id="kCariBtn">Cari</button></div><div class="hasilT" id="kHasil"></div><div id="petaPilih"></div><div class="sub" id="kTitik"></div></div>'+
     '<label class="pn">Catatan<textarea id="kCat" style="min-height:60px">'+esc(k.catatan)+'</textarea></label>'+
     '</div><div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">'+(no?'Simpan perubahan':'Buat kasus')+'</button></div>', true);
+  /* Aturan: terisi dari aturan bawaan kategori, tetap bisa ditambah/dikurangi per kasus */
+  var bawaanKat=function(kat){ return aturanLines((D.aturanKategori||{})[kat]||[]); };
+  var atur=aturanLines(k.aturan), katLama=k.kategori||'';
+  if(!no && !atur.length && katLama) atur=bawaanKat(katLama);
+  var sama=function(a,b){ return a.length===b.length && a.every(function(x,i){ return x.toLowerCase()===String(b[i]).toLowerCase(); }); };
+  var ketAtur=function(){ var b=bawaanKat($('#kKat').value); $('#kAturKet').textContent=!$('#kKat').value?'Pilih kategori untuk mengisi aturan bawaannya':!b.length?'Kategori ini belum punya aturan bawaan':sama(atur,b)?'Sesuai aturan bawaan kategori':'Disesuaikan dari aturan bawaan kategori'; };
+  editorAturan('#kAtur', atur, ketAtur); ketAtur();
+  $('#kKat').addEventListener('change', function(){ var baru=this.value, b=bawaanKat(baru);
+    var lama=bawaanKat(katLama), polos=!atur.length||sama(atur,lama);
+    if(polos || confirm('Ganti aturan yang dilanggar dengan aturan bawaan kategori "'+baru+'"?\n\nPilih Batal untuk mempertahankan aturan yang sudah diisi.')){ atur.splice.apply(atur,[0,atur.length].concat(b)); editorAturan('#kAtur', atur, ketAtur); }
+    katLama=baru; ketAtur(); });
   var isiDesa=function(v){ var d=(D.wilayah[$('#kKec').value]||[]).slice().sort(); $('#kDesa').innerHTML=opsi(d,v,'Pilih…'); };
   isiDesa(k.desa); $('#kKec').addEventListener('change', function(){ isiDesa(''); });
   var titik = k.lat && isFinite(+k.lat) && isFinite(+k.lng) && Math.abs(+k.lng) <= 180 ? [+k.lat,+k.lng] : null, mk=null;
@@ -3204,7 +3251,7 @@ function formKasus(no, pre, tiket, dari){
   } else { $('#petaPilih').innerHTML='<div class="kosong">Peta tidak dapat dimuat.</div>'; $('#kGps').onclick=$('#kHapusTitik').onclick=function(){}; }
   var idKirimK = buatIdKirim();
   $('#ok').onclick=function(){
-    var data={ asal:$('#kAsal').value, tanggalDibuka:$('#kTgl').value, kategori:$('#kKat').value, ringkasan:$('#kRing').value, aturan:$('#kAtur').value, uraian:$('#kUr').value,
+    var data={ asal:$('#kAsal').value, tanggalDibuka:$('#kTgl').value, kategori:$('#kKat').value, ringkasan:$('#kRing').value, aturan:atur.join('\n'), uraian:$('#kUr').value,
       pelanggar:$('#kPel').value, objek:$('#kObj').value, nik:$('#kNik').value, hp:$('#kHp').value, alamatPelanggar:$('#kAlP').value,
       kecamatan:$('#kKec').value, desa:$('#kDesa').value, alamat:$('#kAl').value, lat:titik?titik[0]:'', lng:titik?titik[1]:'', catatan:$('#kCat').value };
     if(no) kirim(this,'ubahKasus',{no:no, kasus:data},'Data kasus tersimpan');
@@ -3215,7 +3262,7 @@ function formKasus(no, pre, tiket, dari){
 /* ---------- form tahap ---------- */
 function formTahap(no, id){
   var r = id ? D.riwayat.filter(function(x){ return x.id===id; })[0] : { tahap:'', tanggal:D.hariIni, nomorSurat:'', petugas:'', catatan:'', berkas:[], hitungan:'Hari Kerja' };
-  var k = D.kasus.filter(function(x){ return x.no===no; })[0];
+  var k = (D.kasusSemua||D.kasus).filter(function(x){ return x.no===no; })[0];
   var saran = !id && k.tahap ? D.tahap[Math.min(D.tahap.indexOf(k.tahap)+1, D.tahap.length-1)] : '';
   var idKirim = buatIdKirim();
   modal((id?'Ubah tahap · ':'Catat tahap · ')+no,
@@ -3368,7 +3415,7 @@ function tampilHari(t){
 }
 function detailKegiatan(id){
   var k=(D.kegiatan||[]).filter(function(x){ return x.id===id; })[0]; if(!k){ toast('Kegiatan tidak ditemukan.'); return; }
-  var ks=k.noKasus?D.kasus.filter(function(x){ return x.no===k.noKasus; })[0]:null;
+  var ks=k.noKasus?(D.kasusSemua||D.kasus).filter(function(x){ return x.no===k.noKasus; })[0]:null;
   modal(k.nama,
     '<div style="margin:-4px 0 10px"><span class="pill" style="background:'+esc(warnaJenis(k.jenis))+';color:#fff">'+esc(k.jenis||'Tanpa jenis')+'</span></div>'+
     '<dl class="dl"><dt>Tanggal</dt><dd>'+esc(rentangKeg(k))+'</dd><dt>Waktu</dt><dd>'+esc(jamKeg(k))+'</dd>'+
@@ -3574,16 +3621,28 @@ function tpSimpan(){
 var PGK=null;
 function vPgKategori(){
   $('#isi').innerHTML=pgBar()+'<div class="kepalaB"><h2 style="margin:0">Kategori pelanggaran</h2><div class="alatB"><button class="btn utama" id="pgKBaru">+ Tambah kategori</button></div></div>'+
-    '<p class="sub">Centang <b>Form lapor</b> agar tampil di pilihan jenis pelanggaran pada Kanal Lapor publik, dan <b>Kasus</b> agar bisa dipilih saat membuat kasus. Kategori tidak dihapus (kasus lama tetap memakainya); cukup hapus kedua centang.</p><div id="pgKL" class="sub">Memuat…</div>';
+    '<p class="sub">Centang <b>Form lapor</b> agar tampil di pilihan jenis pelanggaran pada Kanal Lapor publik, dan <b>Kasus</b> agar bisa dipilih saat membuat kasus. Kategori tidak dihapus (kasus lama tetap memakainya); cukup hapus kedua centang. <b>Aturan dilanggar</b> tiap kategori otomatis mengisi form kasus baru (tetap bisa ditambah/dikurangi per kasus); laporan memakai aturan yang tercatat di tiap kasus.</p><div id="pgKL" class="sub">Memuat…</div>';
   $('#pgKBaru').onclick=pgKFormBaru;
   var isi=function(){ var L=(PGK||[]).slice().sort(function(a,b){ return a.nama.localeCompare(b.nama,'id'); });
-    $('#pgKL').innerHTML=L.length?'<table class="t"><thead><tr><th>Kategori</th><th style="width:100px;text-align:center">Form lapor</th><th style="width:80px;text-align:center">Kasus</th></tr></thead><tbody>'+
-      L.map(function(k){ return '<tr'+(k.lapor||k.kasus?'':' style="opacity:.55"')+'><td>'+esc(k.nama)+'</td><td style="text-align:center"><input type="checkbox" data-n="'+esc(k.nama)+'" data-k="lapor"'+(k.lapor?' checked':'')+'></td><td style="text-align:center"><input type="checkbox" data-n="'+esc(k.nama)+'" data-k="kasus"'+(k.kasus?' checked':'')+'></td></tr>'; }).join('')+'</tbody></table>'
+    $('#pgKL').innerHTML=L.length?'<table class="t"><thead><tr><th>Kategori &amp; aturan dilanggar</th><th style="width:100px;text-align:center">Form lapor</th><th style="width:80px;text-align:center">Kasus</th></tr></thead><tbody>'+
+      L.map(function(k){ var at=k.aturan||[]; return '<tr'+(k.lapor||k.kasus?'':' style="opacity:.55"')+'><td><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-weight:600">'+esc(k.nama)+'</b><button class="btn kecil" data-atur="'+esc(k.nama)+'">'+(at.length?'Ubah aturan':'+ Aturan')+'</button></div>'+
+        (at.length?at.map(function(t){ return '<div class="katAt">• '+esc(t)+'</div>'; }).join(''):(k.kasus?'<div class="katAt"><span class="pill p-kuning">Belum ada aturan</span></div>':''))+'</td><td style="text-align:center"><input type="checkbox" data-n="'+esc(k.nama)+'" data-k="lapor"'+(k.lapor?' checked':'')+'></td><td style="text-align:center"><input type="checkbox" data-n="'+esc(k.nama)+'" data-k="kasus"'+(k.kasus?' checked':'')+'></td></tr>'; }).join('')+'</tbody></table>'
       :'<div class="kartu kosong">Belum ada kategori.</div>';
     $$('#pgKL input[type=checkbox]').forEach(function(c){ c.onchange=function(){ var n=c.getAttribute('data-n'), k=(PGK||[]).filter(function(x){ return x.nama===n; })[0]; if(!k) return;
       var o={ nama:n, lapor:k.lapor, kasus:k.kasus }; o[c.getAttribute('data-k')]=c.checked; c.disabled=true;
-      api('simpanKategori',o).then(function(j){ PGK=j.kategori; toast('Tersimpan'); isi(); muatData(true); }).catch(function(e){ c.checked=!c.checked; c.disabled=false; toast(e.message); }); }; }); };
+      api('simpanKategori',o).then(function(j){ PGK=j.kategori; toast('Tersimpan'); isi(); muatData(true); }).catch(function(e){ c.checked=!c.checked; c.disabled=false; toast(e.message); }); }; });
+    $$('#pgKL [data-atur]').forEach(function(b){ b.onclick=function(){ pgKAturan(b.getAttribute('data-atur'), isi); }; }); };
   api('kategoriDaftar').then(function(j){ PGK=j.kategori; if(pgAktif()==='kategori') isi(); }).catch(function(e){ $('#pgKL').textContent=e.message; });
+}
+function pgKAturan(nama, lanjut){
+  var k=(PGK||[]).filter(function(x){ return x.nama===nama; })[0]; if(!k) return;
+  var list=aturanLines(k.aturan||[]);
+  modal('Aturan dilanggar · '+nama, '<p class="sub" style="margin-top:0">Satu aturan per baris. Mengisi otomatis "Aturan yang dilanggar" saat membuat kasus kategori ini; kasus lama tidak berubah.</p><div id="pgKAt"></div>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">Simpan</button></div>', true);
+  editorAturan('#pgKAt', list);
+  $('#ok').onclick=function(){ var b=this; b.disabled=true;
+    api('simpanKategori',{ nama:nama, lapor:k.lapor, kasus:k.kasus, aturan:list }).then(function(j){ PGK=j.kategori; tutupModal(); toast('Aturan tersimpan'); if(lanjut) lanjut(); muatData(true); })
+      .catch(function(e){ $('#mg').textContent=e.message; b.disabled=false; }); };
 }
 function pgKFormBaru(){
   modal('Tambah kategori','<div class="f"><label class="pn wajib"><span>Nama kategori <i class="bt">*</i></span><input id="kN" maxlength="100" placeholder="mis. Pedagang kaki lima"></label>'+
@@ -4577,7 +4636,7 @@ function agLihatBerkas(jenis, idSurat, id){
     if(w) w.location.href=url; else { var a=document.createElement('a'); a.href=url; a.download=j.nama; a.click(); } })
   .catch(function(e){ if(w) w.close(); toast(e.message); });
 }
-function agKasusLink(no){ return no ? '<a href="#kasus/'+encodeURIComponent(no)+'" onclick="tutupModal()">'+esc(no)+'</a>'+(D.kasus.some(function(k){ return k.no===no; })?' · '+esc(judulKasus(D.kasus.filter(function(k){ return k.no===no; })[0])):'') : '–'; }
+function agKasusLink(no){ return no ? '<a href="#kasus/'+encodeURIComponent(no)+'" onclick="tutupModal()">'+esc(no)+'</a>'+(kasusNo(no)?' · '+esc(judulKasus(kasusNo(no))):'') : '–'; }
 function agDetail(jenis, id){
   var x=agCari(jenis,id); if(!x){ toast('Surat tidak ditemukan.'); return; }
   var dl, aksi='';
@@ -4795,7 +4854,7 @@ function eksporPDF(){
   }).catch(function(e){ toast(e.message); });
 }
 function pdfKasus(no){
-  var k=D.kasus.filter(function(x){ return x.no===no; })[0], riw=riwayatKasus(no);
+  var k=(D.kasusSemua||D.kasus).filter(function(x){ return x.no===no; })[0], riw=riwayatKasus(no);
   pustakaPDF().then(function(){
     var doc=new jspdf.jsPDF({unit:'mm', format:'a4'});
     var y=kopPDF(doc,'Ringkasan Kasus '+k.no, judulKasus(k)+' · status '+k.status+(k.status==='Selesai'?' ('+k.hasil+')':''));
@@ -4899,7 +4958,8 @@ var LaporanData = (function () {
         if (ej[hasil]) { catat(lok, 'Hasil pemantauan "' + hasil + '"', 'Ganti menjadi "' + ej[hasil] + '"'); hasil = ej[hasil]; }
         if (ej[ket]) { catat(lok, 'Keterangan "' + ket + '"', 'Ganti menjadi "' + ej[ket] + '"'); ket = ej[ket]; }
         baku.push({ bulan: bi + 1, tanggal: tgl, subjek: bersih(r[K.subjek]), kecamatan: kecB || kec || 'Tidak tercatat',
-          perdaUtama: singkatPerda(r[K.perdaU]) || 'Tidak tercatat', perdaPendamping: singkatPerda(r[K.perdaP]),
+          perdaUtama: bersih(r[K.perdaU]) || 'Tidak tercatat', perdaPendamping: bersih(r[K.perdaP]),
+          aturan: [r[K.perdaU]].concat(String(r[K.perdaP] == null ? '' : r[K.perdaP]).split(/\n|;/)).map(bersih).filter(String),
           jenis: jenis || 'Tidak tercatat', jumlah: Math.round(n), hasil: hasil || null, keterangan: ket || null, lok: lok });
       }
     });
@@ -4934,21 +4994,22 @@ var LaporanData = (function () {
    * opsi: { mulaiBulan (1–12; 13 = tidak ada), kecualikan: [hasil akhir yang tidak dihitung] } */
   function dariKasus(kasus, riwayat, tahun, opsi) {
     opsi = opsi || {}; var mulai = opsi.mulaiBulan || 1, kecuali = opsi.kecualikan || ['Tidak Terbukti', 'Digabung ke Kasus Lain'];
-    var riw = {}; (riwayat || []).forEach(function (r) { var t = tanggal(r.tanggal); if (t) (riw[r.no] = riw[r.no] || []).push({ tahap: r.tahap, tanggal: t }); });
+    var riw = {}; (riwayat || []).forEach(function (r) { var t = tanggal(r.tanggal); if (t && r.tahap !== 'Diarsipkan' && r.tahap !== 'Dipulihkan dari Arsip') (riw[r.no] = riw[r.no] || []).push({ tahap: r.tahap, tanggal: t }); });
     Object.keys(riw).forEach(function (k) { riw[k].sort(function (a, b) { return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; }); });
     var baku = [], periksa = [], tanpa = { aturan: [], kec: [], kat: [], tgl: [] }, kecuali0 = 0;
     (kasus || []).forEach(function (k) {
       var t = tanggal(k.tanggalDibuka);
       if (!t) { tanpa.tgl.push(k.no); return; }
       if (+t.slice(0, 4) !== +tahun || +t.slice(5, 7) < mulai) return;
+      if (k.arsip) return;   // kasus diarsipkan tidak dihitung
       if (k.status === 'Selesai' && kecuali.indexOf(k.hasil) >= 0) { kecuali0++; return; }
-      var at = String(k.aturan || '').split(/\n+/).map(bersih).filter(String);
+      var at = String(k.aturan || '').split(/\n+/).map(bersih).filter(function (x, i, A) { return x && A.indexOf(x) === i; });
       var kec = bersih(k.kecamatan), kecB = kec ? cocokKec(kec) : null;
       if (!at.length) tanpa.aturan.push(k.no);
       if (!kecB) tanpa.kec.push(k.no + (kec ? ' (' + kec + ')' : ''));
       if (!bersih(k.kategori)) tanpa.kat.push(k.no);
       baku.push({ bulan: +t.slice(5, 7), tanggal: t, subjek: bersih(k.objek || k.ringkasan || k.no), kecamatan: kecB || kec || 'Tidak tercatat',
-        perdaUtama: at.length ? singkatPerda(at[0]) : 'Tidak tercatat', perdaPendamping: at.slice(1).map(singkatPerda).join('; '),
+        perdaUtama: at.length ? at[0] : 'Tidak tercatat', perdaPendamping: at.slice(1).join('; '), aturan: at,
         jenis: bersih(k.kategori) || 'Tidak tercatat', jumlah: 1, hasil: null, keterangan: null, lok: 'Kasus ' + k.no,
         kasus: { riw: riw[k.no] || [], status: k.status, hasil: k.hasil, selesai: tanggal(k.tanggalSelesai) } });
     });
@@ -5015,7 +5076,13 @@ var LaporanData = (function () {
     var Pr = baku.filter(function (x) { return x.bulan >= P.awal && x.bulan <= P.akhir; });
     var Ku = P.satu ? Pr : baku.filter(function (x) { return x.bulan <= P.akhir; });
     var totP = jml(Pr), totK = jml(Ku);
-    var kP = hit(Pr, 'kecamatan'), kK = hit(Ku, 'kecamatan'), jP = hit(Pr, 'jenis'), jK = hit(Ku, 'jenis'), pP = hit(Pr, 'perdaUtama'), pK = hit(Ku, 'perdaUtama');
+    /* aturan dilanggar: semua aturan tiap kejadian (kasus: "Aturan yang dilanggar" per kasus; Sheet: Perda utama + pendamping), teks persis.
+     * Satu kejadian bisa terkait beberapa aturan, jadi jumlah per aturan bisa melebihi total kejadian. */
+    var aturanX = function (x) { var a = Array.isArray(x.aturan) ? x.aturan : [x.perdaUtama].concat(String(x.perdaPendamping || '').split(/;\s*/));
+      a = a.map(bersih).filter(function (t, i, A) { return t && t !== 'Tidak tercatat' && A.indexOf(t) === i; }); return a.length ? a : ['Tidak tercatat']; };
+    var hitA = function (L) { var o = {}; L.forEach(function (x) { aturanX(x).forEach(function (a) { o[a] = (o[a] || 0) + (x.jumlah || 0); }); }); return o; };
+    var kP = hit(Pr, 'kecamatan'), kK = hit(Ku, 'kecamatan'), jP = hit(Pr, 'jenis'), jK = hit(Ku, 'jenis'), pP = hitA(Pr), pK = hitA(Ku);
+    var ganda = Ku.some(function (x) { return aturanX(x).length > 1; });
     var bK = {}; Ku.forEach(function (x) { bK[x.bulan] = (bK[x.bulan] || 0) + x.jumlah; });
     var kec = urut(kK, kP).map(function (k) { return { nama: k, p: kP[k] || 0, k: kK[k], kat: katKec(kK[k]) }; });
     var nihil = KEC26.filter(function (k) { return !kK[k]; });
@@ -5023,14 +5090,13 @@ var LaporanData = (function () {
     var dalam = bulan.filter(function (b) { return b.tw; }), puncak = null;
     bulan.forEach(function (b) { if (b.n > 0 && (!puncak || b.n > puncak.n)) puncak = b; });
     if (puncak) puncak.cat = 'Puncak Aktivitas (' + Math.round(100 * puncak.n / (totK || 1)) + '%)';
-    var reg = function (j) {
-      if (pad[j]) return { reg: pad[j], padan: true };
-      var c = hit(Ku.filter(function (x) { return x.jenis === j; }), 'perdaUtama'), t = urut(c)[0];
-      return { reg: t || '—', padan: false };
+    var reg = function (j) {   // semua aturan yang tercatat untuk jenis ini, dari yang paling sering
+      var c = hitA(Ku.filter(function (x) { return x.jenis === j; })), L = urut(c).filter(function (a) { return a !== 'Tidak tercatat'; });
+      return { reg: L.length ? L.join('; ') : 'Tidak tercatat', padan: true };
     };
     var jenis = urut(jK, jP).map(function (j) { var r = reg(j); return { nama: j, p: jP[j] || 0, k: jK[j], reg: r.reg, padan: r.padan }; });
     var perda = urut(pK, pP).map(function (p) { return { nama: p, p: pP[p] || 0, k: pK[p] }; });
-    var o = { P: P, totP: totP, totK: totK, kec: kec, nihil: nihil, bulan: bulan, dalam: dalam, puncak: puncak, jenis: jenis, perda: perda, baris: Pr.length };
+    var o = { P: P, totP: totP, totK: totK, kec: kec, nihil: nihil, bulan: bulan, dalam: dalam, puncak: puncak, jenis: jenis, perda: perda, aturanGanda: ganda, baris: Pr.length };
     if (P.tahunan) {
       o.tw = [1, 2, 3, 4].map(function (t) {
         var r = baku.filter(function (x) { return Math.ceil(x.bulan / 3) === t; });
@@ -5250,18 +5316,18 @@ var LaporanDocx = (function () {
     }
 
     sub('Berdasarkan Peraturan Perundang-undangan Daerah');
-    out.push(isi('Rincian berikut disusun dari Perda/Perkada utama yang tercatat pada setiap kejadian penegakan.'));
+    out.push(isi('Rincian berikut disusun dari aturan yang dilanggar yang tercatat pada setiap kejadian penegakan.'));
     var bp = h.perda.map(function (x, i) { return { sel: [i + 1, x.nama].concat(dua(x.p, x.k)) }; });
     bp.push({ sel: ['', 'Jumlah'].concat(dua(T, K)), b: true, bg: BIRU_BG });
-    out.push(tabel([{ t: 'No', w: 600, al: 'center' }, { t: 'Peraturan Daerah / Peraturan Bupati (Perda Utama tercatat)', w: 5226 }].concat(kolDua(1400, 1800)), bp), kosong());
+    out.push(tabel([{ t: 'No', w: 600, al: 'center' }, { t: 'Peraturan yang Dilanggar', w: 5226 }].concat(kolDua(1400, 1800)), bp));
+    if (h.aturanGanda) out.push(catatan('Satu kejadian dapat terkait lebih dari satu peraturan, sehingga jumlah per baris bisa melebihi total kejadian.'));
+    out.push(kosong());
 
     sub('Berdasarkan Jenis Penegakan');
     if ((n.jenis || []).length) { out.push(isi('Jenis penegakan terbanyak pada ' + P.label + ':')); n.jenis.forEach(function (t) { out.push(p(t, { num: 2, after: 60 })); }); out.push(kosong(60)); }
-    var adaTanpa = false;
-    var bj = h.jenis.map(function (j, i) { if (!j.padan) adaTanpa = true; return { sel: [i + 1, j.nama].concat(dua(j.p, j.k), [j.padan ? j.reg : j.reg + ' **']) }; });
+    var bj = h.jenis.map(function (j, i) { return { sel: [i + 1, j.nama].concat(dua(j.p, j.k), [j.reg]) }; });
     bj.push({ sel: ['', 'Jumlah'].concat(dua(T, K), ['']), b: true, bg: BIRU_BG });
     out.push(tabel([{ t: 'No', w: 600, al: 'center' }, { t: 'Jenis Penegakan', w: 2300 }, { t: kolP, w: 1100, al: 'center' }].concat(satu ? [] : [{ t: 'Kumulatif', w: 1326, al: 'center' }], [{ t: 'Regulasi Terkait', w: 3700 }]), bj));
-    if (adaTanpa) out.push(catatan('** Belum ada di tabel padanan; sementara memakai Perda utama yang paling sering tercatat untuk jenis ini.'));
 
     if (tah) {
       sub('Perbandingan Antartriwulan'); out.push(isi(n.tw));
@@ -5495,7 +5561,7 @@ function lpGambarHasil(){
       '<div class="grid '+(tren?'g2':'')+' lpGrafik"><img id="lpGKec" alt="Grafik per kecamatan">'+(tren?'<img id="lpGBln" alt="Grafik bulanan">':'')+'</div>'+
       '<div class="grid g2" style="margin-top:10px">'+
         tbl('Kecamatan', h.kec.map(function(k){ return '<tr><td>'+esc(k.nama)+' <span class="sub">'+esc(k.kat)+'</span></td><td>'+k.p+'</td>'+(satu?'':'<td>'+k.k+'</td>')+'</tr>'; }).join('')+'<tr><td><b>Jumlah</b></td><td><b>'+h.totP+'</b></td>'+(satu?'':'<td><b>'+h.totK+'</b></td>')+'</tr>')+
-        tbl('Jenis penegakan', h.jenis.map(function(j){ return '<tr><td>'+esc(j.nama)+(j.padan?'':(isUtama()?' <a href="javascript:void 0" class="pill p-kuning" title="Belum ada di tabel padanan regulasi. Klik untuk mengatur." onclick="lpAturPadanan()">padanan? · atur</a>':' <span class="pill p-kuning" title="Belum ada di tabel padanan regulasi">padanan?</span>'))+'</td><td>'+j.p+'</td>'+(satu?'':'<td>'+j.k+'</td>')+'</tr>'; }).join(''))+
+        tbl('Jenis penegakan', h.jenis.map(function(j){ return '<tr><td>'+esc(j.nama)+(j.reg==='Tidak tercatat'?' <span class="pill p-kuning" title="Kasus jenis ini belum mencatat aturan yang dilanggar">aturan kosong</span>':'')+'</td><td>'+j.p+'</td>'+(satu?'':'<td>'+j.k+'</td>')+'</tr>'; }).join(''))+
       '</div></div>'+
     '<div class="kartu lpK"><div class="kepalaB" style="align-items:center"><div class="lpJ">5 · Narasi laporan</div><button class="btn kecil" id="lpReset">↺ Kembalikan teks otomatis</button></div>'+
       '<div class="sub" style="margin:-4px 0 10px">Disusun otomatis dari angka. Boleh disunting; suntingan hilang bila periode atau data berganti.</div>'+
@@ -5606,7 +5672,7 @@ function lpTetap(){ var a=(LPA&&LPA.tetap)||{}, T=LaporanDocx.TETAP;
 function lpKetKategori(){ var k=lpOpsi().ambangKec; return 'Tinggi ≥ '+k.tinggi+', Sedang '+k.sedang+'–'+(k.tinggi-1)+', Rendah '+(k.sedang>2?'1–'+(k.sedang-1):'1')+', Nihil 0 kejadian.'; }
 function lpKop(){ var t=window.TP_AKTIF||{}, B=window.TP_BAWAAN, g=function(k){ return t[k]!=null ? String(t[k]) : B[k]; };
   return { teks1:g('kop1'), teks2:g('kop2')||B.kop2, baris:[g('kop3'),g('kop4')].filter(function(x){ return String(x).trim(); }) }; }
-function lpAturPadanan(){ LP_TAMBAH_JENIS = LP.h ? LP.h.jenis.filter(function(j){ return !j.padan; }).map(function(j){ return j.nama; }) : []; location.hash='pengaturan/laporan'; }
+function lpAturPadanan(){ location.hash='pengaturan/kategori'; }
 
 /* ---------- Pengaturan › Laporan ---------- */
 var PGL = null;
@@ -5626,11 +5692,8 @@ function vPgLaporan(){
 function pglGambar(){
   var P=PGL, th=+D.hariIni.slice(0,4), kosong=P.pad.filter(function(p){ return !p[1].trim(); }).length;
   $('#pglIsi').className=''; $('#pglIsi').innerHTML=
-    '<section class="kartu lpK"><div class="lpJ">Tabel padanan jenis penegakan → regulasi</div>'+
-      '<div class="sub" style="margin:-4px 0 10px">Dipakai di tabel "Jenis Penegakan" dan narasi laporan. Jenis tanpa padanan memakai Perda utama yang paling sering tercatat (bertanda **). Baris dengan regulasi kosong tidak disimpan.</div>'+
-      '<div class="alat"><select id="pglTh">'+opsi(Object.keys((LPA&&LPA.sumber)||{}).concat([String(th)]).filter(function(x,i,L){ return L.indexOf(x)===i; }).sort().reverse(),String(th))+'</select><button class="btn kecil" id="pglAmbil">⟳ Ambil jenis dari Sheet rekap</button><button class="btn kecil" id="pglKat">+ Kategori kasus</button>'+(kosong?'<span class="pill p-kuning">'+kosong+' belum diisi</span>':'')+'</div>'+
-      '<div id="pglPad">'+P.pad.map(function(r,i){ return '<div class="pglR pad'+(r[1].trim()?'':' blm')+'"><input data-i="'+i+'" data-f="pad0" value="'+esc(r[0])+'" maxlength="80" placeholder="Jenis penegakan"><input data-i="'+i+'" data-f="pad1" value="'+esc(r[1])+'" maxlength="300" placeholder="Regulasi terkait, mis. Perda No. 7 Tahun 2014 (Ketertiban Umum)"><button class="btn kecil" data-hapus="pad" data-i="'+i+'" title="Hapus">✕</button></div>'; }).join('')+'</div>'+
-      '<button class="btn kecil" id="pglPadTambah">+ Tambah jenis</button></section>'+
+    '<section class="kartu lpK"><div class="lpJ">Aturan yang dilanggar</div>'+
+      '<div class="sub" style="margin:-4px 0 0">Laporan memakai <b>Aturan yang dilanggar</b> yang tercatat di tiap kasus (semua baris, teks persis). Aturan bawaan per kategori diatur di <a href="#pengaturan/kategori">Pengaturan › Kategori</a> dan otomatis mengisi kasus baru. Bulan dari Sheet rekap memakai kolom Perda utama &amp; pendamping di Sheet. (Tabel padanan lama tidak dipakai lagi.)</div></section>'+
     '<section class="kartu lpK"><div class="lpJ">Penyatuan nama</div><div class="lpSubJ" style="margin-top:-4px">Jenis penegakan</div>'+
       '<div class="sub" style="margin:-4px 0 10px">Menggabungkan nama berbeda (kategori kasus, jenis di Excel/Sheet) menjadi satu nama di laporan. Beda huruf besar/kecil atau spasi otomatis digabung. Tabel padanan regulasi memakai nama hasil penyatuan.</div>'+
       '<datalist id="pglNama">'+(D.kategori||[]).concat(P.pad.map(function(p){ return p[0]; })).filter(function(x,i,L){ return x&&L.indexOf(x)===i; }).map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>'+
@@ -5663,9 +5726,9 @@ function pglGambar(){
     if(bw){ var k=bw.getAttribute('data-bawaan'), T=LaporanDocx.TETAP; P[k]=k==='dasar'?T.dasar.join('\n'):k==='gambaran'?T.gambaran.join('\n\n'):T[k]; P.ubah=true; pglGambar(); } });
   $('#pglSatTambah').onclick=function(){ P.sat.push(['','']); P.ubah=true; pglGambar(); var L=$$('#pglSat input[data-f="sat0"]'); if(L.length) L[L.length-1].focus(); };
   $('#pglSahTambah').onclick=function(){ P.sah.push(['','']); P.ubah=true; pglGambar(); var L=$$('#pglSah input[data-f="sah0"]'); if(L.length) L[L.length-1].focus(); };
-  $('#pglPadTambah').onclick=function(){ P.pad.push(['','']); P.ubah=true; pglGambar(); var L=$$('#pglPad input[data-f="pad0"]'); if(L.length) L[L.length-1].focus(); };
-  $('#pglAmbil').onclick=function(){ pglAmbilJenis(this); };
-  $('#pglKat').onclick=function(){ var L=(D.kategori||[]).map(pglSatu).filter(function(k,i,A){ return A.indexOf(k)===i; }).filter(function(k){ return !P.pad.some(function(p){ return p[0].trim().toLowerCase()===String(k).toLowerCase(); }); });
+  if($('#pglPadTambah')) $('#pglPadTambah').onclick=function(){ P.pad.push(['','']); P.ubah=true; pglGambar(); var L=$$('#pglPad input[data-f="pad0"]'); if(L.length) L[L.length-1].focus(); };
+  if($('#pglAmbil')) $('#pglAmbil').onclick=function(){ pglAmbilJenis(this); };
+  if($('#pglKat')) $('#pglKat').onclick=function(){ var L=(D.kategori||[]).map(pglSatu).filter(function(k,i,A){ return A.indexOf(k)===i; }).filter(function(k){ return !P.pad.some(function(p){ return p[0].trim().toLowerCase()===String(k).toLowerCase(); }); });
     L.forEach(function(k){ P.pad.push([k,'']); }); if(L.length) P.ubah=true; toast(L.length?L.length+' kategori kasus ditambahkan':'Semua kategori kasus sudah ada di tabel'); pglGambar(); };
   $('#pglSimpan').onclick=function(){ pglSimpan(this); };
   $('#pglReset').onclick=function(){ vPgLaporan(); toast('Perubahan dibatalkan'); };
@@ -5701,7 +5764,6 @@ function pglSimpan(btn){
   var atur={ satukanHasil:sah, satukan:sat, mulaiKasus:P.mulai||null, padanan:pad, ambangKec:P.ak, ambangBln:P.ab, tetap:{ dasar:sama(dasar,T.dasar)||!dasar.length?null:dasar, gambaran:sama(gamb,T.gambaran)||!gamb.length?null:gamb,
     kegiatan:P.kegiatan.trim()===T.kegiatan?null:P.kegiatan.trim(), maksud:P.maksud.trim()===T.maksud?null:P.maksud.trim() } };
   var buang=P.pad.filter(function(r){ return r[0].trim()&&!r[1].trim(); }).length;
-  if(buang && !confirm(buang+' jenis belum diisi regulasinya dan tidak akan disimpan. Lanjut simpan?')) return;
   kirim(btn,'simpanLaporanAtur',{ atur:atur },'Pengaturan laporan disimpan', function(j){ LPA=j.atur; if(LP) LP.ubah={}; vPgLaporan(); });
 }
 
