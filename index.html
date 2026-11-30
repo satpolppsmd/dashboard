@@ -880,6 +880,8 @@ var SuratDocx = (function () {
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var FONT = 'Bookman Old Style';
   var KEPALA_LAMPIRAN = 'Surat Perintah Kepala Satpol PP Kab. Sumedang';
+  var JUDUL_LAMPIRAN = 'DAFTAR NAMA YANG DITUGASKAN';   // judul bawaan halaman lampiran; bisa diganti per surat (s.judulLampiran)
+  function judulLampiran(s) { return String((s && s.judulLampiran) || '').trim() || JUDUL_LAMPIRAN; }
   var KEPADA_BANYAK = 'Nama-nama yang tercantum dalam Surat Perintah ini';
   var TUTUP_UNTUK = ' yang akan dilaksanakan pada :';
 
@@ -958,6 +960,7 @@ var SuratDocx = (function () {
       out.push(para(b[0] + '\t: ' + b[1], { tabs: [1418], ind: [1560, 1560] }));
     });
     out.push(para(''));
+    out.push(para([[judulLampiran(s), { b: true, u: true }]], { jc: 'center', keep: true, after: 240 }));
     var L = [680, 4820, 4420];
     (s.jadwal || []).forEach(function (j, ji) {
       if (banyak) {
@@ -1111,7 +1114,7 @@ var SuratDocx = (function () {
 
   return { pasang: function (o) { Object.keys(o).forEach(function (k) { LIB[k] = o[k]; }); },
     isiDraf: isiDraf, docxCadangan: docxCadangan, teksSalin: teksSalin, validasi: validasi, namaBerkas: namaBerkas,
-    tglPanjang: tglPanjang, hari: hari, pukul: pukul, teksUntuk: teksUntuk };
+    tglPanjang: tglPanjang, hari: hari, pukul: pukul, teksUntuk: teksUntuk, judulLampiran: judulLampiran, JUDUL_LAMPIRAN: JUDUL_LAMPIRAN };
 })();
 /* Surat Undangan — pengisi draf "Surat Biasa" kosong dari e-office & pembuat .docx cadangan (tanpa server).
  * Satu penerima: Yth. langsung nama penerima, Lampiran "-".
@@ -1844,10 +1847,13 @@ function vSuratForm(id){
     '<section class="kartu"><h2>3. Jadwal &amp; personel</h2><div id="srJadwal"></div><button class="btn" onclick="srTambahJadwal()">+ Tambah jadwal</button></section>'+
     '<section class="kartu"><h2>4. Lampiran</h2><div class="sub" style="margin-bottom:6px">Penulisan koordinator di kolom Jabatan</div>'+
       '<div class="seg" id="srGaya"><button data-g="B">Koordinator Tim (jabatan)</button><button data-g="A">Koordinator / Anggota</button></div>'+
-      '<div id="srGayaContoh" class="sub" style="margin-top:6px"></div></section>'+
+      '<div id="srGayaContoh" class="sub" style="margin-top:6px"></div>'+
+      '<label class="f" style="display:block;margin-top:10px"><span class="sub">Judul lampiran</span><input id="srJudulLmp" maxlength="150" placeholder="'+esc(SuratDocx.JUDUL_LAMPIRAN)+'"></label>'+
+      '<div class="sub" style="margin-top:4px">Dikosongkan = “'+esc(SuratDocx.JUDUL_LAMPIRAN)+'”. Ditulis di tengah, tebal, bergaris bawah di atas tabel. Halaman lampiran hanya dibuat bila personel lebih dari 1 orang.</div></section>'+
     '<section class="kartu" id="srHasil"></section>'+
     '</div>';
-  $('#srUntuk').value=SF.untuk||''; $('#srTutup').checked=SF.tutupPada!==false;
+  $('#srUntuk').value=SF.untuk||''; $('#srTutup').checked=SF.tutupPada!==false; $('#srJudulLmp').value=SF.judulLampiran||'';
+  $('#srJudulLmp').oninput=function(){ SF.judulLampiran=this.value; srUbah(true); };
   $('#srUntuk').oninput=function(){ SF.untuk=this.value; srUbah(true); };
   $('#srTutup').onchange=function(){ SF.tutupPada=this.checked; srUbah(true); };
   [].forEach.call($('#srGaya').children, function(b){ b.onclick=function(){ SF.gaya=b.getAttribute('data-g'); srUbah(); srGambarGaya(); }; });
