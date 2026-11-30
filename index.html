@@ -70,6 +70,7 @@
 .pgNPrev div{word-break:break-word}
 .pgNR{padding:10px 0;border-top:1px solid var(--garis)}.pgNR:first-of-type{border-top:0;padding-top:2px}
 .pgNRk{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:2px}
+.uBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:8px 0;border-radius:10px;background:var(--latar2);border:1px solid var(--garis)}.uBar[hidden]{display:none}tr.uPilih td{background:rgba(220,38,38,.06)}.uSampah{margin-top:14px}@media(max-width:600px){#listU .t th:last-child{width:auto!important}#listU .t td:last-child .btn{padding-left:8px;padding-right:8px}#listU .t td:first-child{padding-right:0}}.uSampah summary{cursor:pointer;padding:6px 0}
 .apDaftar{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--garis);border-radius:10px}
 .apBaris{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid var(--garis)}
 .apBaris:first-child{border-top:0}
@@ -3747,16 +3748,53 @@ function vLibur(){
 function vPengguna(){
   if(!isUtama()){ location.hash='beranda'; return; }
   $('#isi').innerHTML=pgBar()+'<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Pengguna</h2><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" onclick="akunPegawai()">+ Dari Data pegawai</button><button class="btn utama" onclick="formPengguna()">+ Tambah pengguna</button></div></div><div id="listU" class="sub">Memuat…</div>';
-  api('daftarPengguna').then(function(j){ D.pengguna=j.pengguna; isiPengguna(); }).catch(function(e){ $('#listU').textContent=e.message; });
+  api('daftarPengguna').then(function(j){ setPengguna(j); D.pilihU={}; isiPengguna(); }).catch(function(e){ $('#listU').textContent=e.message; });
 }
+function setPengguna(j){ D.pengguna=j.pengguna||D.pengguna; if(j.sampah) D.sampah=j.sampah; if(j.sampahHari) D.sampahHari=j.sampahHari; }
 function isiPengguna(){
-  $('#listU').innerHTML='<table class="t"><thead><tr><th>Nama</th><th class="only-desk">Username</th><th>Peran</th><th class="only-desk">Login terakhir</th><th style="width:170px"></th></tr></thead><tbody>'+D.pengguna.map(function(u){
-    return '<tr><td><b>'+esc(u.nama)+'</b><div class="sub">'+esc(u.jabatan)+'<span class="only-mob"> · '+esc(u.username)+'</span></div>'+(!u.aktif?'<span class="pill">Nonaktif</span> ':'')+(u.wajibGanti?'<span class="pill p-kuning">Belum ganti password</span>':'')+
+  D.pilihU=D.pilihU||{}; Object.keys(D.pilihU).forEach(function(k){ if(!D.pengguna.some(function(u){ return u.username===k; })) delete D.pilihU[k]; });
+  var nPilih=Object.keys(D.pilihU).filter(function(k){ return D.pilihU[k]; }).length, SB=D.sampah||[];
+  $('#listU').innerHTML='<div class="uBar"'+(nPilih?'':' hidden')+'><span><b>'+nPilih+'</b> akun dipilih</span><span style="display:flex;gap:6px"><button class="btn kecil" onclick="D.pilihU={};isiPengguna()">Batal pilih</button><button class="btn kecil bahaya" onclick="hapusU()">Hapus terpilih</button></span></div>'+
+    '<table class="t"><thead><tr><th style="width:34px"></th><th>Nama</th><th class="only-desk">Username</th><th class="only-desk">Peran</th><th class="only-desk">Login terakhir</th><th style="width:170px"></th></tr></thead><tbody>'+D.pengguna.map(function(u){
+    var sendiri=u.username===ME.username;
+    return '<tr'+(D.pilihU[u.username]?' class="uPilih"':'')+'><td>'+(sendiri?'':'<input type="checkbox" class="uCek" data-u="'+esc(u.username)+'"'+(D.pilihU[u.username]?' checked':'')+' aria-label="Pilih '+esc(u.username)+'">')+'</td><td><b>'+esc(u.nama)+'</b><div class="sub">'+esc(u.jabatan)+'<span class="only-mob"> · '+esc(u.username)+' · '+esc(u.peran)+'</span></div>'+(!u.aktif?'<span class="pill">Nonaktif</span> ':'')+(u.wajibGanti?'<span class="pill p-kuning">Belum ganti password</span>':'')+
       (u.ingat&&u.ingat.length?' <span class="pill p-biru" title="'+esc(u.ingat.map(function(x){ return x.p+' · terakhir '+new Date(x.t).toLocaleDateString('id-ID',{ day:'numeric', month:'short' }); }).join('\n'))+'">Diingat di '+u.ingat.length+' perangkat</span>':'')+'</td>'+
-      '<td class="only-desk">'+esc(u.username)+'</td><td>'+esc(u.peran)+'</td><td class="only-desk sub">'+esc(waktuIndo(u.loginTerakhir))+'</td>'+
+      '<td class="only-desk">'+esc(u.username)+'</td><td class="only-desk">'+esc(u.peran)+'</td><td class="only-desk sub">'+esc(waktuIndo(u.loginTerakhir))+'</td>'+
       '<td><div style="display:flex;flex-wrap:wrap;gap:4px"><button class="btn kecil" onclick="formPengguna(\''+esc(u.username)+'\')">Ubah</button><button class="btn kecil" onclick="resetPw(\''+esc(u.username)+'\')">Reset password</button>'+
-      (u.username!==ME.username?'<button class="btn kecil bahaya" title="Keluarkan dari semua perangkat" onclick="keluarkanU(\''+esc(u.username)+'\')">Keluarkan</button>':'')+'</div></td></tr>'; }).join('')+'</tbody></table>'+
-    '<p class="sub">Reset password mengembalikan password menjadi sama dengan username; pengguna wajib menggantinya saat login. Reset password, menonaktifkan akun, dan <b>Keluarkan dari semua perangkat</b> membuat akun itu keluar di semua perangkat (termasuk yang memakai "Ingat saya") dan berhenti menerima notifikasi HP.</p>';
+      (u.username!==ME.username?'<button class="btn kecil bahaya" title="Keluarkan dari semua perangkat" onclick="keluarkanU(\''+esc(u.username)+'\')">Keluarkan</button><button class="btn kecil bahaya" title="Hapus akun (masuk Sampah)" onclick="hapusU(\''+esc(u.username)+'\')">Hapus</button>':'')+'</div></td></tr>'; }).join('')+'</tbody></table>'+
+    '<p class="sub">Reset password mengembalikan password menjadi sama dengan username; pengguna wajib menggantinya saat login. Reset password, menonaktifkan akun, dan <b>Keluarkan dari semua perangkat</b> membuat akun itu keluar di semua perangkat (termasuk yang memakai "Ingat saya") dan berhenti menerima notifikasi HP. <b>Hapus</b> memindahkan akun ke Sampah: langsung keluar dari semua perangkat dan tidak bisa login; bisa dipulihkan persis seperti semula dalam '+(D.sampahHari||30)+' hari, setelah itu terhapus permanen otomatis.</p>'+
+    (SB.length?'<details class="uSampah"'+(D.bukaSampah?' open':'')+' ontoggle="D.bukaSampah=this.open"><summary><b>Sampah akun ('+SB.length+')</b></summary><table class="t"><thead><tr><th>Nama</th><th class="only-desk">Username</th><th class="only-desk">Dihapus</th><th class="only-desk">Sisa</th><th style="width:170px"></th></tr></thead><tbody>'+
+      SB.map(function(x){ return '<tr><td><b>'+esc(x.nama)+'</b><div class="sub">'+esc(x.peran)+'<span class="only-mob"> · '+esc(x.username)+' · sisa '+x.sisaHari+' hari</span></div></td><td class="only-desk">'+esc(x.username)+'</td><td class="only-desk sub">'+esc(waktuIndo(x.dihapus))+(x.oleh?' oleh '+esc(x.oleh):'')+'</td><td class="only-desk sub">'+x.sisaHari+' hari</td>'+
+        '<td><div style="display:flex;flex-wrap:wrap;gap:4px"><button class="btn kecil" onclick="pulihkanU(\''+esc(x.username)+'\')">Pulihkan</button><button class="btn kecil bahaya" onclick="hapusPermanenU(\''+esc(x.username)+'\')">Hapus permanen</button></div></td></tr>'; }).join('')+'</tbody></table></details>':'');
+  $$('#listU .uCek').forEach(function(c){ c.onchange=function(){ D.pilihU[c.getAttribute('data-u')]=c.checked; isiPengguna(); }; });
+}
+/* Konfirmasi ketik: satu akun = ketik username-nya; banyak akun = ketik HAPUS. */
+function konfirmKetik(judul, isiHtml, kata, label, lanjut){
+  modal(judul, isiHtml+'<label class="f" style="display:block;margin-top:10px"><span class="sub">Ketik <b>'+esc(kata)+'</b> untuk melanjutkan</span><input id="kkIn" autocapitalize="none" autocomplete="off" spellcheck="false"></label>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn bahaya" id="kkOk" disabled>'+esc(label)+'</button></div>');
+  var inp=$('#kkIn'), ok=$('#kkOk'); inp.focus();
+  inp.oninput=function(){ ok.disabled=inp.value.trim().toLowerCase()!==kata.toLowerCase(); };
+  inp.onkeydown=function(e){ if(e.key==='Enter' && !ok.disabled) ok.click(); };
+  ok.onclick=function(){ ok.disabled=true; $('#mg').textContent=''; lanjut().then(function(){ tutupModal(); }).catch(function(e){ $('#mg').textContent=e.message; ok.disabled=false; }); };
+}
+function hapusU(username){
+  var daftar=username?[username]:Object.keys(D.pilihU||{}).filter(function(k){ return D.pilihU[k]; });
+  if(!daftar.length) return;
+  var nama=function(u){ var x=D.pengguna.filter(function(p){ return p.username===u; })[0]; return x?x.nama:u; };
+  var satu=daftar.length===1;
+  konfirmKetik(satu?'Hapus akun?':'Hapus '+daftar.length+' akun?',
+    (satu?'<p>Akun <b>'+esc(nama(daftar[0]))+'</b> ('+esc(daftar[0])+') akan dipindah ke Sampah.</p>':'<div class="apDaftar" style="max-height:180px">'+daftar.map(function(u){ return '<div class="apBaris"><div class="apNama"><b>'+esc(nama(u))+'</b><div class="sub" style="font-size:12.5px">'+esc(u)+'</div></div></div>'; }).join('')+'</div>')+
+    '<p class="sub">Akun langsung keluar dari semua perangkat, notifikasi HP-nya berhenti, dan tidak bisa login. Bisa dipulihkan dalam '+(D.sampahHari||30)+' hari.</p>',
+    satu?daftar[0]:'HAPUS', satu?'Hapus akun':'Hapus '+daftar.length+' akun',
+    function(){ return api('hapusPengguna',{ daftar:daftar }).then(function(j){ setPengguna(j); D.pilihU={}; D.bukaSampah=true; isiPengguna(); toast(j.pesan); }); });
+}
+function pulihkanU(username){
+  api('pulihkanPengguna',{ daftar:[username] }).then(function(j){ setPengguna(j); isiPengguna(); toast(j.pesan); }).catch(function(e){ toast(e.message); });
+}
+function hapusPermanenU(username){
+  var x=(D.sampah||[]).filter(function(p){ return p.username===username; })[0]||{ nama:username };
+  konfirmKetik('Hapus permanen?', '<p>Akun <b>'+esc(x.nama)+'</b> ('+esc(username)+') dihapus permanen dan <b>tidak bisa dipulihkan</b>. Catatan di Log aktivitas tetap ada.</p>', username, 'Hapus permanen',
+    function(){ return api('hapusPermanenPengguna',{ daftar:[username] }).then(function(j){ setPengguna(j); isiPengguna(); toast(j.pesan); }); });
 }
 function formPengguna(username){
   var u = username ? D.pengguna.filter(function(x){ return x.username===username; })[0] : { username:'', nama:'', jabatan:'', peran:'Lihat', aktif:true };
@@ -3768,7 +3806,7 @@ function formPengguna(username){
     '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">Simpan</button></div>');
   $('#ok').onclick=function(){ var b=this, g=$('#mg'); b.disabled=true; g.textContent='';
     api('simpanPengguna',{ baru:!username, username:$('#uU').value, nama:$('#uN').value, jabatan:$('#uJ').value, peran:$('#uP').value, aktif:$('#uA').checked })
-      .then(function(j){ D.pengguna=j.pengguna; tutupModal(); toast('Pengguna tersimpan'); isiPengguna(); }).catch(function(e){ g.textContent=e.message; }).finally(function(){ b.disabled=false; }); };
+      .then(function(j){ setPengguna(j); tutupModal(); toast('Pengguna tersimpan'); isiPengguna(); }).catch(function(e){ g.textContent=e.message; }).finally(function(){ b.disabled=false; }); };
 }
 /* Buat akun dari Data pegawai: username = NIP, password awal = NIP (wajib ganti), peran bawaan Lihat; yang sudah punya akun dilewati. */
 function akunPegawai(){
@@ -3782,7 +3820,7 @@ function akunPegawai(){
       var tampak=P.filter(function(p){ var q=saring.cari.toLowerCase(); return (!saring.bidang || p.bidang===saring.bidang) && (!q || (p.nama+' '+p.nip+' '+p.jabatan).toLowerCase().indexOf(q)>=0); });
       var n=P.filter(function(p){ return bisa(p) && pilih[p.id]; }).length;
       $('#apDaftar').innerHTML=tampak.length?tampak.map(function(p){
-        var ket=!p.aktif?'Pegawai tidak aktif':p.nip.length<8?'NIP kosong — buat manual lewat + Tambah pengguna':p.akun?'Sudah punya akun: <b>'+esc(p.akun)+'</b>':'';
+        var ket=!p.aktif?'Pegawai tidak aktif':p.nip.length<8?'NIP kosong — buat manual lewat + Tambah pengguna':p.akun?(/di Sampah/.test(p.akun)?'Akun ada di Sampah: <b>'+esc(p.akun.replace(' · di Sampah',''))+'</b> (pulihkan dari Sampah)':'Sudah punya akun: <b>'+esc(p.akun)+'</b>'):'';
         return '<div class="apBaris'+(bisa(p)?'':' apLewat')+'"><label class="apCek"><input type="checkbox" data-ap="'+esc(p.id)+'"'+(bisa(p)?(pilih[p.id]?' checked':''):' disabled')+'></label>'+
           '<div class="apNama"><b>'+esc(p.nama)+'</b><div class="sub" style="font-size:12.5px">'+(p.nip?'NIP '+esc(p.nip):'tanpa NIP')+' · '+esc(p.jabatan||'-')+(p.seksi?' · '+esc(p.seksi):'')+'</div>'+(ket?'<div class="sub" style="font-size:12.5px;color:var(--abu)">'+ket+'</div>':'')+'</div>'+
           (bisa(p)?'<select data-apr="'+esc(p.id)+'">'+['Lihat','Admin','Admin Utama'].map(function(r){ return '<option'+(peran[p.id]===r?' selected':'')+'>'+r+'</option>'; }).join('')+'</select>':'')+'</div>'; }).join(''):'<div class="sub">Tidak ada pegawai yang cocok.</div>';
@@ -3808,7 +3846,7 @@ function akunPegawai(){
       if(!confirm('Buat '+daftar.length+' akun baru?\n\nUsername dan password awal = NIP masing-masing (wajib diganti saat login pertama).')) return;
       var b=this; b.disabled=true; $('#apG').textContent='';
       api('buatAkunPegawai',{ daftar:daftar, idKirim:buatIdKirim() }).then(function(r){
-        D.pengguna=r.pengguna; if($('#listU')) isiPengguna();
+        setPengguna(r); if($('#listU')) isiPengguna();
         var teks=r.dibuat.map(function(x){ return x.nama.split(',')[0]+'\nUsername: '+x.username+'\nPassword awal: '+x.username+' (wajib diganti)'; }).join('\n\n');
         $('#apIsi').innerHTML='<p><b>'+r.dibuat.length+' akun dibuat.</b> Login di https://ppud.my.id/dashboard/ dengan NIP sebagai username dan password awal.</p>'+
           (r.dibuat.length?'<div class="apDaftar">'+r.dibuat.map(function(x){ return '<div class="apBaris"><div class="apNama"><b>'+esc(x.nama)+'</b><div class="sub" style="font-size:12.5px">'+esc(x.username)+' · '+esc(x.peran)+'</div></div></div>'; }).join('')+'</div>':'')+
