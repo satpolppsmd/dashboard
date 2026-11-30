@@ -70,7 +70,7 @@
 .pgNPrev div{word-break:break-word}
 .pgNR{padding:10px 0;border-top:1px solid var(--garis)}.pgNR:first-of-type{border-top:0;padding-top:2px}
 .pgNRk{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:2px}
-.atDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih);margin-top:4px}.atBaris{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--garis)}.atBaris:last-child{border-bottom:0}.atBaris span{flex:1;line-height:1.4}.atBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}.atTambah{display:grid;gap:6px;margin-top:6px}.atTambah select{width:100%}.atManual{display:flex;gap:6px}.atManual input{flex:1}.lblAt{font-size:13px;color:var(--abu);font-weight:500}.katAt{font-size:12.5px;color:var(--abu);margin-top:3px;line-height:1.35}
+.atDaftar{border:1px solid var(--garis);border-radius:10px;background:var(--putih);margin-top:4px}.atBaris{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--garis)}.atBaris:last-child{border-bottom:0}.atBaris span{flex:1;line-height:1.4}.atBaris .x{border:0;background:none;font-size:20px;line-height:1;color:var(--merah);cursor:pointer;padding:0 4px}.cariSel{margin-bottom:4px;font-size:14px;background:var(--latar2)!important;border-style:dashed!important;min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}.atTambah{display:grid;gap:6px;margin-top:6px}.atTambah select{width:100%}.atManual{display:flex;gap:6px}.atManual input{flex:1}.lblAt{font-size:13px;color:var(--abu);font-weight:500}.katAt{font-size:12.5px;color:var(--abu);margin-top:3px;line-height:1.35}
 .uBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:8px 0;border-radius:10px;background:var(--latar2);border:1px solid var(--garis)}.uBar[hidden]{display:none}tr.uPilih td{background:rgba(220,38,38,.06)}.uSampah{margin-top:14px}@media(max-width:600px){#listU .t th:last-child{width:auto!important}#listU .t td:last-child .btn{padding-left:8px;padding-right:8px}#listU .t td:first-child{padding-right:0}}.uSampah summary{cursor:pointer;padding:6px 0}
 .apDaftar{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--garis);border-radius:10px}
 .apBaris{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid var(--garis)}
@@ -3168,6 +3168,36 @@ function vDetail(no){
     '</div>';
 }
 
+/* ---------- Kotak cari di atas dropdown (form kasus & pemilih aturan) ----------
+ * Menyaring pilihan <select> tanpa mengganti dropdown-nya. Semua kata harus ada (urutan bebas), huruf besar/kecil diabaikan;
+ * angka dicocokkan utuh ("7" tidak cocok dengan "17"); singkatan perda/perbup/uu/pp/permendagri/no/thn dikenali.
+ * Opsi kosong ("Pilih…") dan yang sedang terpilih selalu tetap ada. Enter = pilih hasil pertama. */
+var CARI_SINGKAT={ perda:'peraturan daerah', perbup:'peraturan bupati', perkada:'peraturan kepala daerah', uu:'undang undang', pp:'peraturan pemerintah',
+  permendagri:'peraturan menteri dalam negeri', permen:'peraturan menteri', perpres:'peraturan presiden', kab:'kabupaten', no:'nomor', thn:'tahun', th:'tahun', ttg:'tentang' };
+function cariNormal(t){ return ' '+String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' '; }
+function cariCocok(teks, q){
+  var h=cariNormal(teks), k=cariNormal(q).trim().split(' ').filter(String);
+  return k.every(function(w){ var x=CARI_SINGKAT[w]; if(x) return h.indexOf(' '+x+' ')>=0 || h.indexOf(' '+w+' ')>=0; return /^\d+$/.test(w) ? h.indexOf(' '+w+' ')>=0 : h.indexOf(w)>=0; });
+}
+function cariSelect(sel, ph){
+  if(typeof sel==='string') sel=$(sel); if(!sel) return;
+  var inp=sel._cari;
+  if(!inp){ inp=document.createElement('input'); inp.type='search'; inp.className='cariSel'; inp.setAttribute('autocomplete','off'); inp.setAttribute('enterkeyhint','search');
+    sel.parentNode.insertBefore(inp, sel); sel._cari=inp;
+    inp.addEventListener('input', function(){ saring(); });
+    inp.addEventListener('keydown', function(e){ if(e.key!=='Enter') return; e.preventDefault();
+      var o=[].filter.call(sel.options, function(x){ return x.value!==''; })[0]; if(!o) return;
+      sel.value=o.value; sel.dispatchEvent(new Event('change',{ bubbles:true })); }); }
+  sel._semua=[].map.call(sel.options, function(o){ return { v:o.value, t:o.textContent }; });
+  inp.placeholder=ph||'🔍 Cari…';
+  var saring=function(){ var q=inp.value.trim(), kini=sel.value;
+    var L=sel._semua.filter(function(o){ return o.v==='' || o.v===kini || !q || cariCocok(o.t, q); });
+    var n=L.filter(function(o){ return o.v!=='' && o.v!==kini; }).length;
+    sel.innerHTML=L.map(function(o){ return '<option value="'+esc(o.v)+'">'+esc(o.v===''&&q?(n?o.t+' ('+n+' cocok)':'Tidak ada yang cocok'):o.t)+'</option>'; }).join('');
+    sel.value=kini; };
+  if(inp.value) saring();
+}
+
 /* ---------- Editor daftar aturan dilanggar (form kasus & Pengaturan › Kategori) ----------
  * list: array teks (diubah di tempat). Pilih dari Dasar hukum (data surat) atau ketik manual; × untuk menghapus. */
 function aturanLines(t){ var o=[], ada={}; (Array.isArray(t)?t:String(t||'').split(/\n+/)).forEach(function(x){ x=String(x).trim(); var k=x.toLowerCase(); if(x&&!ada[k]){ ada[k]=1; o.push(x); } }); return o; }
@@ -3182,6 +3212,7 @@ function editorAturan(wadah, list, ubah){
     [].forEach.call(el.querySelectorAll('[data-ati]'), function(b){ b.onclick=function(){ list.splice(+b.getAttribute('data-ati'),1); gambar(); if(ubah) ubah(); }; });
     var tambah=function(t){ t=String(t||'').trim(); if(!t) return; if(list.some(function(x){ return x.toLowerCase()===t.toLowerCase(); })){ toast('Aturan sudah ada'); return; } list.push(t); gambar(); if(ubah) ubah(); };
     el.querySelector('[data-atp]').onchange=function(){ tambah(this.value); };
+    cariSelect(el.querySelector('[data-atp]'), '🔍 Cari dasar hukum, mis. perda 7 2014');
     var m=el.querySelector('[data-atm]'); el.querySelector('[data-atk]').onclick=function(){ tambah(m.value); };
     m.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); tambah(m.value); } };
   };
@@ -3226,8 +3257,9 @@ function formKasus(no, pre, tiket, dari){
     var lama=bawaanKat(katLama), polos=!atur.length||sama(atur,lama);
     if(polos || confirm('Ganti aturan yang dilanggar dengan aturan bawaan kategori "'+baru+'"?\n\nPilih Batal untuk mempertahankan aturan yang sudah diisi.')){ atur.splice.apply(atur,[0,atur.length].concat(b)); editorAturan('#kAtur', atur, ketAtur); }
     katLama=baru; ketAtur(); });
-  var isiDesa=function(v){ var d=(D.wilayah[$('#kKec').value]||[]).slice().sort(); $('#kDesa').innerHTML=opsi(d,v,'Pilih…'); };
+  var isiDesa=function(v){ var d=(D.wilayah[$('#kKec').value]||[]).slice().sort(); $('#kDesa').innerHTML=opsi(d,v,'Pilih…'); if($('#kDesa')._cari) $('#kDesa')._cari.value=''; cariSelect('#kDesa','🔍 Cari desa/kelurahan'); };
   isiDesa(k.desa); $('#kKec').addEventListener('change', function(){ isiDesa(''); });
+  cariSelect('#kKat','🔍 Cari kategori'); cariSelect('#kKec','🔍 Cari kecamatan');
   var titik = k.lat && isFinite(+k.lat) && isFinite(+k.lng) && Math.abs(+k.lng) <= 180 ? [+k.lat,+k.lng] : null, mk=null;
   if(window.L){
   var pp = L.map('petaPilih').setView(titik||[-6.86,107.95], titik?16:10);
