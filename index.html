@@ -7396,7 +7396,7 @@ var Chat=(function(){
     p.innerHTML=h;
     var isi=function(){ var q=($('#chCariOrang').value||'').toLowerCase();
       $('#chOrang').innerHTML=(S.R?S.R.akun:[]).filter(function(a){ return a.u!==ME.username && (!q || (a.n+' '+a.u).toLowerCase().indexOf(q)>=0); }).map(function(a){
-        return '<button type="button" class="chR" data-orang="'+esc(a.u)+'"><span class="chAv" style="background:'+warna(a.n)+'">'+esc(inisial(a.n))+'</span><span class="chRt"><span class="chR1"><b>'+esc(a.n)+'</b></span><span class="chR2"><span>'+esc(a.p)+'</span></span></span></button>'; }).join('')||'<div class="chKosong">Tidak ditemukan.</div>'; };
+        return '<button type="button" class="chR" data-orang="'+esc(a.u)+'"><span class="chAv" style="background:'+warna(a.n)+'">'+esc(inisial(a.n))+'</span><span class="chRt"><span class="chR1"><b>'+esc(a.n)+'</b></span>'+(isUtama()&&a.p?'<span class="chR2"><span>'+esc(a.p)+'</span></span>':'')+'</span></button>'; }).join('')||'<div class="chKosong">Tidak ditemukan.</div>'; };
     $('#chCariOrang').oninput=isi; isi();
   }
   function formGrup(r){
@@ -7410,7 +7410,7 @@ var Chat=(function(){
       $('#chGN').textContent='('+Object.keys(pilih).length+' dipilih)';
       $('#chGL').innerHTML=(S.R?S.R.akun:[]).filter(function(a){ return !q || (a.n+' '+a.u).toLowerCase().indexOf(q)>=0; }).map(function(a){
         var saya=a.u===ME.username && !r;
-        return '<label class="chCek"><input type="checkbox" data-u="'+esc(a.u)+'"'+(pilih[a.u]?' checked':'')+(saya?' disabled':'')+'><span class="chAv kecil" style="background:'+warna(a.n)+'">'+esc(inisial(a.n))+'</span><span><b>'+esc(a.n)+'</b>'+(saya?' (Anda)':'')+'<small>'+esc(a.p)+'</small></span></label>'; }).join(''); };
+        return '<label class="chCek"><input type="checkbox" data-u="'+esc(a.u)+'"'+(pilih[a.u]?' checked':'')+(saya?' disabled':'')+'><span class="chAv kecil" style="background:'+warna(a.n)+'">'+esc(inisial(a.n))+'</span><span><b>'+esc(a.n)+'</b>'+(saya?' (Anda)':'')+(isUtama()&&a.p?'<small>'+esc(a.p)+'</small>':'')+'</span></label>'; }).join(''); };
     $('#chGCari').oninput=isi; isi();
     $('#chGL').onchange=function(e){ var u=e.target.getAttribute('data-u'); if(!u) return; if(e.target.checked) pilih[u]=1; else delete pilih[u]; $('#chGN').textContent='('+Object.keys(pilih).length+' dipilih)'; };
     $('#chGSimpan').onclick=function(){ var b=this, nama=$('#chGNama').value.trim(); $('#chGGalat').textContent='';
