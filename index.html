@@ -7092,7 +7092,7 @@ var PiketDocx = (function(){
     out.push(p('',{ after:mx?40:160, line:mx?120:260 }));
     ['JADWAL PIKET MALAM','BIDANG PENEGAKAN PERUNDANG-UNDANGAN DAERAH','BULAN '+o.judulBulan].forEach(function(t,i){ out.push(p([[t,{ b:true, sz:mx?(i?18:22):(i?22:26) }]],{ al:'center', line:mx?250:276 })); });
     out.push(p('',{ after:mx?40:160, line:mx?100:260 }));
-    if(mx){ out.push(matriks(o.matriks)); out.push(kakiMatriks(o.matriks, o)); }
+    if(mx){ out.push(matriks(o.matriks)); out.push(p('',{ after:0, line:120 })); out.push(kakiMatriks(o.matriks, o)); }   // paragraf pemisah: tanpa ini Google Docs menggabungkan dua tabel
     else out.push(tabel([{t:'No',w:5,al:'center'},{t:'Hari, Tanggal',w:24},{t:'Kelompok',w:15},{t:'Nama Petugas',w:38},{t:'Keterangan',w:18}],
       o.baris.map(function(z,i){ var r=z.r; return { bg:r.libur?'FDECEC':null, sel:[String(i+1), z.hari+', '+z.tgl, r.kelompok+(r.urut>1?' (tambahan)':''),
         (r.anggota||[]).map(function(a,k){ return (k+1)+'. '+a.nama+(a.ganti?' (pengganti '+pkPendek(a.ganti)+')':''); }), [r.libur?'Libur':'', String(r.ubah||'').replace('Ganti petugas','Pengganti'), r.catatan].filter(String).join('; ') ] }; })));
