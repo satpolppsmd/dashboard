@@ -665,6 +665,11 @@ body:has(#modalBg) .barAntri,body:has(#lembarMenu) .barAntri{display:none}
   .chGb{max-width:86%}
   .chMenu{opacity:.7}
 }
+.chSm{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-bottom:1px solid var(--garis);background:var(--latar2)}.chSm.hide{display:none}
+.chSmI{display:flex;gap:8px;align-items:flex-start;text-align:left;background:none;border:0;padding:4px 2px;color:var(--teks);font:inherit;font-size:13px;cursor:pointer;width:100%}
+.chSmI span:last-child{overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}.chSmI b{margin-right:6px}.chSmP{flex:0 0 auto}
+.chSmT{align-self:flex-start;background:none;border:0;color:var(--biru2);font:inherit;font-size:12px;padding:2px;cursor:pointer}
+.chHc mark{background:rgba(250,204,21,.45);color:inherit;border-radius:3px;padding:0 1px}
 /* ---- /chat ---- */
 </style>
 </head>
@@ -5856,7 +5861,7 @@ var RP_PER=null, RP_URUT='tahap';
 function vPersonel(){
   if(!isUtama()){ vBeranda(); return; }
   if(!RP_PER) RP_PER=perSalin(perBersama());
-  $('#isi').innerHTML='<div class="kepalaB"><h1>Rekap Personel</h1><div class="alatB"><button class="btn" id="rpXls" disabled>⬇ Excel</button></div></div>'+
+  $('#isi').innerHTML='<div class="kepalaB"><h1>Rekap Personel <span class="sub" style="font-size:14px;font-weight:500">· Bidang PPUD</span></h1><div class="alatB"><button class="btn" id="rpXls" disabled>⬇ Excel</button></div></div>'+
     perAlat('rpPer', RP_PER, false)+'<div id="rpIsi" style="margin-top:12px">Memuat…</div>';
   perPasang('rpPer', RP_PER, function(q){ RP_PER=q; perSetel(q); vPersonel(); });
   var r=perRentang(RP_PER), p=perSalin(RP_PER);
@@ -5892,7 +5897,7 @@ function rpGambar(j, p){
     '<div class="only-desk"><table class="t" id="rpTbl"><thead><tr>'+th+'</tr></thead><tbody>'+L.map(baris).join('')+'</tbody></table></div>'+
     '<div class="only-mob"><div class="sub" style="font-size:12px;margin-bottom:4px">Urutkan menurut</div><div class="seg rpUrutM" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none">'+kol.map(function(c){ return '<button type="button" data-u="'+c[0]+'" class="'+(RP_URUT===c[0]?'on':'')+'">'+c[1].replace('Rata-rata selesai','Rata-rata').replace('Kasus ditangani','Kasus').replace('Entri tahap','Tahap')+'</button>'; }).join('')+'</div>'+L.map(kartu).join('')+'</div>'+
     (catatan.length?'<p class="sub" style="margin-top:10px">'+esc(catatan.join(' '))+'</p>':'')+
-    (j.luar.length?'<details class="kartu" style="margin-top:12px"><summary><b>Nama di luar daftar pegawai</b> <span class="sub">('+j.luar.length+')</span></summary><p class="sub">Tertulis di kolom petugas tetapi tidak cocok dengan Data pegawai, jadi tidak masuk rekap per orang.</p>'+
+    (j.luar.length?'<details class="kartu" style="margin-top:12px"><summary><b>Nama tidak dikenali</b> <span class="sub">('+j.luar.length+')</span></summary><p class="sub">Tertulis di kolom petugas tetapi tidak cocok dengan siapa pun di Data pegawai, jadi tidak masuk rekap.</p>'+
       j.luar.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--garis)"><span>'+esc(x.nama)+'</span><span class="sub">'+x.n+' entri</span></div>'; }).join('')+'</details>':'');
   el.onclick=function(e){ var a=e.target.closest('[data-u]'); if(!a) return; RP_URUT=a.getAttribute('data-u'); rpGambar(j, p); };
   var bx=$('#rpXls'); if(bx){ bx.disabled=false; bx.onclick=function(){ rpExcel(j, p); }; }
@@ -5901,7 +5906,7 @@ function rpExcel(j, p){
   toast('Menyiapkan Excel…');
   muatSkrip('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js').then(function(){
     var L=rpUrut(j.baris), wb=XLSX.utils.book_new();
-    var aoa=[['Rekap Personel · '+perLabel(p)],['Periode '+tglIndo(j.dari,true)+' – '+tglIndo(j.sampai,true)],['Dibuat '+(function(d){ var z=function(x){ return ('0'+x).slice(-2); }; return waktuIndo(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); })(new Date())+' · '+(ME.nama||ME.username)],[],
+    var aoa=[['Rekap Personel Bidang '+(j.bidang||'PPUD')+' · '+perLabel(p)],['Periode '+tglIndo(j.dari,true)+' – '+tglIndo(j.sampai,true)],['Dibuat '+(function(d){ var z=function(x){ return ('0'+x).slice(-2); }; return waktuIndo(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); })(new Date())+' · '+(ME.nama||ME.username)],[],
       ['No','Nama','Jabatan','Status','Entri tahap sebagai petugas','Kasus ditangani','Kasus selesai (ditutup dalam periode)','Rata-rata hari kerja sampai selesai','Piket malam (sudah lewat)']];
     L.forEach(function(x,i){ aoa.push([i+1, x.nama, x.jabatan, x.aktif?'Aktif':'Tidak aktif', x.tahap, x.kasus, x.selesai, x.rata==null?'':x.rata, x.piket]); });
     aoa.push([]); aoa.push(['Keterangan: hari kerja tidak menghitung Sabtu, Minggu, dan hari libur. Piket dihitung untuk petugas yang benar-benar bertugas (pengganti).']);
@@ -5932,6 +5937,8 @@ function petugasCocok(teks, peg){
   });
   return { ids:ids, luar:luar };
 }
+function ptPPUD(p){ return String(p.bidang||'').trim().toUpperCase()==='PPUD'; }
+function ptUrut(P){ return P.filter(ptPPUD).concat(P.filter(function(p){ return !ptPPUD(p); })); }
 function petugasPilihHTML(r){
   var P=D.pegawaiPilih||[];
   if(!P.length) return '<label>Petugas pelaksana<input id="tPet" maxlength="300" value="'+esc(r.petugas)+'"></label>';
@@ -5940,8 +5947,9 @@ function petugasPilihHTML(r){
     lain=c.luar.filter(function(t){ return !ids.some(function(id){ return nama[id] && String(nama[id]).indexOf(t)===0; }); }).join(', '); }
   else { ids=c.ids; lain=c.luar.join(', '); }
   return '<div class="pn ptW" style="grid-column:1/-1"><span class="ptJ">Petugas pelaksana</span><div class="ptPil" id="ptPil"></div>'+
-    '<input type="search" id="ptCari" placeholder="Cari nama pegawai…" autocomplete="off">'+
-    '<div class="ptDaftar" id="ptDaftar">'+P.map(function(p){ return '<label class="ptB"><input type="checkbox" value="'+esc(p.id)+'"'+(ids.indexOf(p.id)>=0?' checked':'')+'><span><b>'+esc(p.nama)+'</b>'+(p.jabatan?'<small>'+esc(p.jabatan)+'</small>':'')+'</span></label>'; }).join('')+'</div>'+
+    '<input type="search" id="ptCari" placeholder="Cari nama pegawai (bidang lain juga)…" autocomplete="off">'+
+    '<div class="ptDaftar" id="ptDaftar">'+ptUrut(P).map(function(p){ var lain=!ptPPUD(p);   // bidang lain: muncul saat dicari atau bila sudah dicentang
+      return '<label class="ptB'+(lain?' ptLuar'+(ids.indexOf(p.id)>=0?'':' sembunyi'):'')+'"><input type="checkbox" value="'+esc(p.id)+'"'+(ids.indexOf(p.id)>=0?' checked':'')+'><span><b>'+esc(p.nama)+'</b>'+((p.jabatan||lain)?'<small>'+esc([p.jabatan, lain?(p.bidang||'Bidang lain'):''].filter(String).join(' · '))+'</small>':'')+'</span></label>'; }).join('')+'</div>'+
     '<span class="sub" style="font-size:13px;margin-top:4px">Petugas lain di luar daftar (opsional)</span><input id="ptLain" maxlength="200" value="'+esc(lain)+'" placeholder="mis. Polsek Jatinangor, Kecamatan"></div>';
 }
 function petugasPilihPasang(){
@@ -5951,7 +5959,8 @@ function petugasPilihPasang(){
     $('#ptPil').innerHTML=on.length?on.map(function(id){ return '<button type="button" class="ptChip" data-id="'+esc(id)+'">'+esc(String(nama[id]||id).split(',')[0])+' ×</button>'; }).join(''):'<span class="sub">Belum ada yang dipilih</span>'; };
   D2.addEventListener('change', pil);
   $('#ptPil').addEventListener('click', function(e){ var b=e.target.closest('.ptChip'); if(!b) return; var c=D2.querySelector('input[value="'+b.getAttribute('data-id')+'"]'); if(c){ c.checked=false; pil(); } });
-  $('#ptCari').addEventListener('input', function(){ var q=this.value.toLowerCase().trim(); $$('#ptDaftar .ptB').forEach(function(l){ l.classList.toggle('sembunyi', !!q && l.textContent.toLowerCase().indexOf(q)<0); }); });
+  $('#ptCari').addEventListener('input', function(){ var q=this.value.toLowerCase().trim(); $$('#ptDaftar .ptB').forEach(function(l){ var c=l.querySelector('input').checked;
+    l.classList.toggle('sembunyi', q ? l.textContent.toLowerCase().indexOf(q)<0 : (l.classList.contains('ptLuar') && !c)); }); });
   pil();
 }
 function petugasNilai(){
@@ -8045,7 +8054,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='59544530d660';
+var VERSI_HALAMAN='1d216e35f610';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
@@ -8065,10 +8074,14 @@ function barVersiBaru(){
    Pesan disimpan di Worker ppud (D1), lewat izin baca CF yang sama (cfKunci). Lampiran (foto/berkas ≤ 10 MB) diunggah ke
    Drive lewat Apps Script (chatUnggah / chatBerkas). Ruang: PPUD (semua akun), grup (dibuat Admin/Admin Utama),
    chat pribadi, dan diskusi per kasus. Admin Utama: tab "Pantau" (hanya baca) untuk grup & chat pribadi orang lain.
-   Pembaruan: ringkasan tiap 45 dtk (15 dtk saat panel terbuka), ruang yang sedang dibuka tiap 4 dtk; berhenti saat halaman tersembunyi. */
+   Pembaruan: ringkasan tiap 45 dtk (15 dtk saat panel terbuka), ruang yang sedang dibuka tiap 4 dtk; berhenti saat halaman tersembunyi.
+   Cari: kotak cari di daftar menyaring nama ruang + mencari isi pesan di semua chat milik akun (chatCari, ≥ 2 huruf); hasil membuka
+   ruang tepat di pesannya (chatAmbil ke). Sematan: maks. 3 per ruang, bilah 📌 di atas pesan. Chat pribadi bisa disembunyikan
+   (muncul lagi bila ada pesan baru). Pesan diskusi kasus tidak dapat dihapus; lampiran pesan yang dihapus masuk Sampah Drive. */
 var Chat=(function(){
   var S={ buka:false, tampil:'daftar', tab:'chat', cari:'', R:null, ruang:null, info:null, pesan:[], balasC:{}, versi:0, lagi:false,
-    balas:null, ubah:null, lampiran:[], sebut:{}, pantau:null, tR:null, tP:null, sibuk:false, tandai:false, kartu:{} };
+    balas:null, ubah:null, lampiran:[], sebut:{}, pantau:null, tR:null, tP:null, sibuk:false, tandai:false, kartu:{},
+    cariH:null, tC:null, sematan:[], sematBuka:false };
   var UBAH_MS=3600e3, IKON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.5h8M8 12h5"/></svg>';
   function cf(aksi, o){
     var kirimK=function(k){ return cfPost(Object.assign({ action:aksi, kunci:k, token:TOKEN, aktif: diamSelama() < BATAS_DIAM }, o||{})); };
@@ -8149,7 +8162,7 @@ var Chat=(function(){
       '<div class="chTab seg">'+tabs.map(function(t){ var n=0; if(S.R && t[0]==='kasus') S.R.kasus.forEach(function(k){ if(k.ikut) n+=k.bisu?k.sebut:k.belum; });
         if(S.R && t[0]==='chat') S.R.ruang.forEach(function(r){ n+=r.bisu?r.sebut:r.belum; });
         return '<button type="button" data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+(n?' <span class="chN">'+n+'</span>':'')+'</button>'; }).join('')+'</div>'+
-      '<div class="chCari"><input type="search" id="chCari" placeholder="Cari…" value="'+esc(S.cari)+'"></div><div class="chL" id="chL">';
+      '<div class="chCari"><input type="search" id="chCari" placeholder="Cari chat & isi pesan…" value="'+esc(S.cari)+'"></div><div class="chL" id="chL">';
     var l=null;
     if(!S.R) h+='<div class="chKosong">Memuat…</div>';
     else {
@@ -8162,14 +8175,34 @@ var Chat=(function(){
         l=l.filter(function(r){ return !q || namaRuang(r).toLowerCase().indexOf(q)>=0; });
         if(S.tab==='pantau') h+='<div class="chInfo">Grup dan chat pribadi yang Anda tidak ikuti. Hanya dapat dibaca.</div>';
         if(S.tab==='kasus') h+='<div class="chInfo">Diskusi dibuka dari halaman kasus (kartu <b>Diskusi</b>). Angka belum dibaca hanya untuk diskusi yang Anda ikuti.</div>';
+        if(q.length>=2 && l.length) h+='<div class="chSub">Percakapan</div>';
         h+= l.length ? l.map(function(r){ var n=r.bisu?r.sebut:r.belum;
           return '<button type="button" class="chR'+(r.belum?' baru':'')+'" data-ruang="'+esc(r.id)+'">'+avatar(r)+'<span class="chRt"><span class="chR1"><b>'+esc(namaRuang(r))+'</b><small>'+esc(waktuDaftar(r.akhirWaktu))+'</small></span>'+
             '<span class="chR2"><span>'+cuplik(r.akhir)+'</span>'+(r.bisu?'<i class="chBisu" title="Dibisukan">🔕</i>':'')+(r.sebut?'<em class="chAt">@</em>':'')+(n||r.belum?'<em class="chN'+(r.bisu&&!r.sebut?' abu':'')+'">'+(r.belum||n)+'</em>':'')+(S.tab==='kasus'&&!r.ikut?'<em class="chTipis">tidak diikuti</em>':'')+'</span></span></button>'; }).join('')
-          : '<div class="chKosong">'+(q?'Tidak ditemukan.':S.tab==='kasus'?'Belum ada diskusi kasus.':S.tab==='pantau'?'Tidak ada chat lain.':'Belum ada chat.')+'</div>';
+          : (q.length>=2 && S.tab!=='pantau' ? '' : '<div class="chKosong">'+(q?'Tidak ditemukan.':S.tab==='kasus'?'Belum ada diskusi kasus.':S.tab==='pantau'?'Tidak ada chat lain.':'Belum ada chat.')+'</div>');
+        if(q.length>=2 && S.tab!=='pantau') h+=hasilCariHTML(q);
       }
     }
     p.innerHTML=h+'</div>';
     var c=$('#chCari'); c.oninput=function(){ S.cari=c.value; var pos=c.selectionStart; gambarDaftar(); var c2=$('#chCari'); c2.focus(); try{ c2.setSelectionRange(pos,pos); }catch(e){} };
+  }
+  /* cari isi pesan (semua chat milik akun) */
+  function tandaiCari(t, q){ var e=esc(t), k=esc(q); if(!k) return e; var i=e.toLowerCase().indexOf(k.toLowerCase()); return i<0 ? e : e.slice(0,i)+'<mark>'+e.slice(i,i+k.length)+'</mark>'+e.slice(i+k.length); }
+  function hasilCariHTML(q){
+    var key=q.toLowerCase().trim(), H=S.cariH;
+    if(!H || H.q!==key){ clearTimeout(S.tC); S.tC=setTimeout(function(){ cariPesan(key); }, 350); return '<div class="chSub">Pesan</div><div class="chKosong">Mencari pesan…</div>'; }
+    if(H.galat) return '<div class="chSub">Pesan</div><div class="chKosong">'+esc(H.galat)+'</div>';
+    if(!H.hasil.length) return '<div class="chSub">Pesan</div><div class="chKosong">Tidak ada pesan yang cocok.</div>';
+    var R={}; H.ruang.forEach(function(r){ R[r.id]=r; });
+    return '<div class="chSub">Pesan ('+H.hasil.length+(H.hasil.length>=40?'+':'')+')</div>'+H.hasil.map(function(x){ var r=R[x.ruang]||{ id:x.ruang, jenis:x.ruang==='umum'?'umum':x.ruang.slice(0,2)==='k:'?'kasus':x.ruang.slice(0,2)==='p:'?'pribadi':'grup' };
+      return '<button type="button" class="chR chHc" data-cari-ruang="'+esc(x.ruang)+'" data-cari-pesan="'+x.id+'">'+avatar(r)+'<span class="chRt"><span class="chR1"><b>'+esc(namaRuang(r))+'</b><small>'+esc(waktuDaftar(x.w))+'</small></span>'+
+        '<span class="chR2"><span>'+esc(x.u===ME.username?'Anda':akun(x.u).split(' ')[0])+': '+tandaiCari(x.t, q)+'</span></span></span></button>'; }).join('');
+  }
+  function cariPesan(key){
+    if(S.tampil!=='daftar' || S.cari.toLowerCase().trim()!==key) return;
+    cf('chatCari', { q:key }).then(function(j){ S.cariH={ q:key, hasil:j.hasil||[], ruang:j.ruang||[] }; })
+      .catch(function(e){ S.cariH={ q:key, hasil:[], ruang:[], galat:e.message }; })
+      .then(function(){ if(S.tampil==='daftar' && S.cari.toLowerCase().trim()===key){ var c=$('#chCari'), pos=c?c.selectionStart:0, fokus=document.activeElement===c; gambarDaftar(); if(fokus){ var c2=$('#chCari'); c2.focus(); try{ c2.setSelectionRange(pos,pos); }catch(e){} } } });
   }
   /* ---- pilih orang (chat pribadi) & form grup ---- */
   function menuBaru(){
@@ -8205,15 +8238,16 @@ var Chat=(function(){
         .catch(function(e){ b.disabled=false; $('#chGGalat').textContent=e.message; }); };
   }
   /* ---- ruang ---- */
-  function bukaRuang(id){
+  function bukaRuang(id, ke){
     clearTimeout(S.tP);
-    S.ruang=id; S.pesan=[]; S.balasC={}; S.versi=0; S.lagi=false; S.balas=null; S.ubah=null; S.lampiran=[]; S.sebut={}; S.info=null; S.tampil='ruang';
+    S.ruang=id; S.pesan=[]; S.balasC={}; S.versi=0; S.lagi=false; S.balas=null; S.ubah=null; S.lampiran=[]; S.sebut={}; S.info=null; S.tampil='ruang'; S.sematan=[]; S.sematBuka=false;
     var r0=S.R && S.R.ruang.concat(S.R.kasus, S.pantau||[]).filter(function(x){ return x.id===id; })[0];
     panel().innerHTML=kepala('<button class="chB" data-c="daftar" aria-label="Kembali">‹</button>', esc(r0?namaRuang(r0):'Memuat…'), '')+'<div class="chM" id="chM"><div class="chKosong">Memuat…</div></div>';
-    cf('chatAmbil', { ruang:id, tandai:true }).then(function(j){
+    cf('chatAmbil', ke ? { ruang:id, tandai:true, ke:ke } : { ruang:id, tandai:true }).then(function(j){
       if(S.ruang!==id) return;
-      S.info=j.ruang; S.pesan=j.pesan; Object.assign(S.balasC, j.balas||{}); S.versi=j.versi; S.lagi=j.lagi;
+      S.info=j.ruang; S.pesan=j.pesan; Object.assign(S.balasC, j.balas||{}); S.versi=j.versi; S.lagi=j.lagi; S.sematan=j.sematan||[];
       gambarRuang(true); setTimeout(function(){ ringkas(); }, 600); jadwalRuang();
+      if(ke){ if(j.keJauh) toast('Pesan itu jauh di belakang. Ketuk "Muat pesan lebih lama".'); else sorot(ke); }
     }).catch(function(e){ if(S.ruang!==id) return; $('#chM').innerHTML='<div class="chKosong">'+esc(e.message)+'</div>'; });
   }
   function jadwalRuang(){ clearTimeout(S.tP); if(!S.buka || !S.ruang) return; S.tP=setTimeout(function(){ tarik().then(jadwalRuang); }, 4000); }
@@ -8221,6 +8255,7 @@ var Chat=(function(){
     var id=S.ruang; if(!id || document.hidden || !S.info) return Promise.resolve();
     return cf('chatAmbil', { ruang:id, sejak:S.versi, tandai:S.tandai }).then(function(j){
       if(S.ruang!==id) return; S.tandai=false;
+      if(JSON.stringify(j.sematan||[])!==JSON.stringify(S.sematan)){ S.sematan=j.sematan||[]; gambarSemat(); }
       if(!j.pesan.length) return;
       var baru=false; Object.assign(S.balasC, j.balas||{});
       j.pesan.forEach(function(p){ var i=-1; S.pesan.forEach(function(x,k){ if(x.id===p.id) i=k; }); if(i>=0) S.pesan[i]=p; else { S.pesan.push(p); if(p.u!==ME.username) baru=true; } });
@@ -8230,7 +8265,18 @@ var Chat=(function(){
     }).catch(function(){});
   }
   function bolehUbah(p){ return p.u===ME.username && !p.h && Date.now()-p.w < UBAH_MS && S.info.akses==='anggota'; }
-  function bolehHapus(p){ return !p.h && ((p.u===ME.username && Date.now()-p.w < UBAH_MS) || isUtama()); }
+  function bolehHapus(p){ return !p.h && S.info.jenis!=='kasus' && ((p.u===ME.username && Date.now()-p.w < UBAH_MS) || isUtama()); }   // diskusi kasus: tidak dapat dihapus
+  function sorot(id){ var t=$('#chP'+id); if(!t){ toast('Pesan itu belum dimuat. Ketuk "Muat pesan lebih lama".'); return; }
+    t.scrollIntoView({ block:'center' }); t.classList.add('sorot'); setTimeout(function(){ t.classList.remove('sorot'); }, 1800); }
+  /* bilah sematan */
+  function gambarSemat(){
+    var e=$('#chSemat'); if(!e) return; var L=S.sematan||[];
+    if(!L.length){ e.innerHTML=''; e.classList.add('hide'); return; }
+    e.classList.remove('hide');
+    var tampil=S.sematBuka?L:L.slice(0,1);
+    e.innerHTML=tampil.map(function(x){ return '<button type="button" class="chSmI" data-semat="'+x.id+'"><span class="chSmP">📌</span><span><b>'+esc(x.u===ME.username?'Anda':akun(x.u))+'</b>'+esc(x.t||'')+'</span></button>'; }).join('')+
+      (L.length>1?'<button type="button" class="chSmT" data-c="sematBuka">'+(S.sematBuka?'Ringkas ▴':'+'+(L.length-1)+' lagi ▾')+'</button>':'');
+  }
   function teksPesan(p){
     var t=esc(p.t);
     t=t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -8260,7 +8306,7 @@ var Chat=(function(){
     var m=$('#chM'); if(!m) return;
     var dekat=m.scrollHeight-m.scrollTop-m.clientHeight<80, h='';
     if(S.lagi) h+='<div class="chLama"><button class="btn kecil" data-c="lama">Muat pesan lebih lama</button></div>';
-    if(S.info.jenis==='kasus') h+='<div class="chInfo kasus">Diskusi ini dapat dibaca semua pengguna dashboard. Jangan menulis data pribadi (NIK, nomor HP, alamat lengkap) pelapor atau pelanggar.</div>';
+    if(S.info.jenis==='kasus') h+='<div class="chInfo kasus">Diskusi ini dapat dibaca semua pengguna dashboard dan pesannya tidak dapat dihapus. Jangan menulis data pribadi (NIK, nomor HP, alamat lengkap) pelapor atau pelanggar.</div>';
     if(S.info.akses==='pantau') h+='<div class="chInfo">Mode pantau — hanya baca.</div>';
     if(!S.pesan.length) h+='<div class="chKosong">Belum ada pesan. '+(S.info.akses==='anggota'?'Mulai percakapan di bawah.':'')+'</div>';
     var hari='';
@@ -8277,8 +8323,8 @@ var Chat=(function(){
     else sub='Diskusi kasus'+(r.ikut?' · diikuti':'');
     var kanan=(r.akses==='anggota'?'<button class="chIk" data-c="info" aria-label="Info ruang" title="Info ruang">ⓘ</button>':'');
     p.innerHTML=kepala('<button class="chB" data-c="daftar" aria-label="Kembali">‹</button>', esc(namaRuang(r))+(r.bisu?' <span title="Dibisukan">🔕</span>':''), esc(sub), kanan)+
-      '<div class="chM" id="chM"></div>'+(r.akses==='anggota'?komposer():'');
-    gambarPesan(keBawah);
+      '<div class="chSm hide" id="chSemat"></div><div class="chM" id="chM"></div>'+(r.akses==='anggota'?komposer():'');
+    gambarSemat(); gambarPesan(keBawah);
     if(r.akses==='anggota') pasangKomposer();
   }
   function komposer(){
@@ -8384,6 +8430,8 @@ var Chat=(function(){
     if(!p.h && S.info.akses==='anggota') op.push(['balas','Balas']);
     if(!p.h && p.t) op.push(['salin','Salin teks']);
     if(bolehUbah(p) && p.t!=null) op.push(['ubah','Ubah']);
+    var tersemat=(S.sematan||[]).some(function(x){ return x.id===p.id; });
+    if(!p.h && S.info.akses==='anggota') op.push(['semat', tersemat?'Lepas sematan':'Sematkan']);
     if(bolehHapus(p) && (S.info.akses==='anggota' || isUtama())) op.push(['hapus', p.u===ME.username?'Hapus':'Hapus (Admin Utama)']);
     if(!op.length) return;
     var e=document.createElement('div'); e.className='chMn'; e.id='chMn';
@@ -8397,7 +8445,8 @@ var Chat=(function(){
       if(a==='balas'){ S.ubah=null; S.balas={ id:p.id, u:p.u, t:p.t||((p.l&&p.l.length)?(p.l[0].gambar?'📷 Foto':'📎 '+p.l[0].nama):'') }; gambarPrev(); $('#chTeks').focus(); }
       if(a==='salin'){ (navigator.clipboard?navigator.clipboard.writeText(p.t):Promise.reject()).then(function(){ toast('Teks disalin'); }, function(){ toast('Tidak dapat menyalin'); }); }
       if(a==='ubah'){ S.balas=null; S.ubah={ id:p.id }; var t=$('#chTeks'); t.value=p.t; t.oninput(); gambarPrev(); t.focus(); }
-      if(a==='hapus'){ if(!confirm('Hapus pesan ini? Pesan akan tampil sebagai "Pesan ini dihapus".')) return;
+      if(a==='semat'){ cf('chatSemat', { ruang:S.ruang, pesan:p.id, lepas:tersemat }).then(function(j){ S.sematan=j.sematan||[]; gambarSemat(); toast(tersemat?'Sematan dilepas':'Pesan disematkan'); }).catch(function(er){ toast(er.message); }); }
+      if(a==='hapus'){ if(!confirm('Hapus pesan ini? Pesan akan tampil sebagai "Pesan ini dihapus".'+((p.l&&p.l.length)?'\n\nLampirannya ('+p.l.length+' berkas) ikut dipindah ke Sampah Google Drive.':''))) return;
         cf('chatHapus', { id:p.id }).then(function(j){ ganti(j.pesan); toast('Pesan dihapus'); }).catch(function(er){ toast(er.message); }); }
     };
   }
@@ -8437,7 +8486,8 @@ var Chat=(function(){
         return '<div class="chCek"><span class="chAv kecil" style="background:'+warna(n)+'">'+esc(inisial(n))+'</span><span><b>'+esc(n)+'</b>'+(u===ME.username?' (Anda)':'')+(u===r.pembuat&&r.jenis==='grup'?'<small>Pembuat ruang</small>':'')+'</span></div>'; }).join(''); }
     if(r.jenis==='umum') h+='<p class="sub">Ruang bersama semua akun dashboard.</p>';
     h+='</div><div class="chBawah">'+(kelola?'<button class="btn" data-c="ubahGrup">Ubah nama & anggota</button><button class="btn bahaya" data-c="hapusGrup">Hapus ruang</button>':'')+
-      (r.jenis==='grup'?'<button class="btn" data-c="keluarGrup">Keluar dari ruang</button>':'')+'</div>';
+      (r.jenis==='grup'?'<button class="btn" data-c="keluarGrup">Keluar dari ruang</button>':'')+
+      (r.jenis==='pribadi'&&r.akses==='anggota'?'<button class="btn" data-c="sembunyi">Sembunyikan chat ini</button><p class="sub" style="font-size:12.5px;margin:6px 0 0">Hilang dari daftar chat Anda saja dan muncul lagi bila ada pesan baru. Riwayat tidak terhapus.</p>':'')+'</div>';
     p.innerHTML=h;
     var atur=function(o, el){ el.disabled=true; cf('chatAtur', Object.assign({ ruang:r.id }, o)).then(function(j){ r.bisu=j.bisu; r.ikut=j.ikut; toast('Tersimpan'); ringkas(); })
       .catch(function(e){ el.checked=!el.checked; toast(e.message); }).finally(function(){ el.disabled=false; }); };
@@ -8450,6 +8500,8 @@ var Chat=(function(){
     if(!e.target.closest('#chMn') && !e.target.closest('[data-menu]')) tutupMenu();
     var c=e.target.closest('[data-c]'), x;
     if(x=e.target.closest('[data-tab]')){ S.tab=x.getAttribute('data-tab'); if(S.tab==='pantau') S.pantau=null; gambarDaftar(); return; }
+    if(x=e.target.closest('[data-cari-ruang]')){ bukaRuang(x.getAttribute('data-cari-ruang'), +x.getAttribute('data-cari-pesan')); return; }
+    if(x=e.target.closest('[data-semat]')){ var sid=+x.getAttribute('data-semat'); if($('#chP'+sid)) sorot(sid); else bukaRuang(S.ruang, sid); return; }
     if(x=e.target.closest('[data-ruang]')){ bukaRuang(x.getAttribute('data-ruang')); return; }
     if(x=e.target.closest('[data-orang]')){ var u=x.getAttribute('data-orang'), dua=[ME.username,u].sort(); bukaRuang('p:'+dua.join('|')); return; }
     if(x=e.target.closest('[data-menu]')){ menuPesan(+x.getAttribute('data-menu'), x); return; }
@@ -8463,6 +8515,9 @@ var Chat=(function(){
     else if(a==='baru') menuBaru();
     else if(a==='grupBaru') formGrup(null);
     else if(a==='lama') muatLama();
+    else if(a==='sematBuka'){ S.sematBuka=!S.sematBuka; gambarSemat(); }
+    else if(a==='sembunyi'){ if(!confirm('Sembunyikan chat ini dari daftar Anda? Chat muncul lagi bila ada pesan baru.')) return;
+      cf('chatSembunyi', { ruang:S.info.id }).then(function(){ toast('Chat disembunyikan'); clearTimeout(S.tP); S.ruang=null; S.info=null; return ringkas().then(gambarDaftar); }).catch(function(er){ toast(er.message); }); }
     else if(a==='batalBalas'){ S.balas=null; gambarPrev(); }
     else if(a==='batalUbah'){ S.ubah=null; var t2=$('#chTeks'); t2.value=''; t2.oninput(); gambarPrev(); }
     else if(a==='info') gambarInfo();
