@@ -530,6 +530,15 @@ nav.tab a.navMenu{display:none}
 .lbT.on{border-color:var(--aksen);color:var(--aksen);box-shadow:inset 0 0 0 1px var(--aksen)}
 .lbT .n{position:absolute;top:6px;right:8px;background:var(--merah);color:#fff;border-radius:999px;font-size:11px;line-height:17px;padding:0 6px}
 .lbT.bahaya{color:var(--merah)}
+/* ---- antrian tanpa sinyal ---- */
+.barAntri{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:255;display:flex;align-items:center;gap:8px;
+  background:#1d2433;color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;border:0;max-width:92vw;white-space:nowrap;animation:toastMasuk .22s var(--kurva)}
+.barAntri.gagal{background:#8a1c1c}
+body:has(#modalBg) .barAntri,body:has(#lembarMenu) .barAntri{display:none}
+@media (min-width:761px){ .barAntri{bottom:24px} }
+.antriI{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.antriI .aksi{margin-top:8px;justify-content:flex-start}
+.antriKasus{border:1px dashed var(--garis2);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;background:var(--latar2)}
 /* ---- pencarian global ---- */
 .btnCari svg{display:block}
 .modal.cariM{max-width:640px;width:100%;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:min(80vh,720px)}
@@ -905,7 +914,7 @@ function keluar(pesan){
   if(!pesan) Notif.hapus(); Notif.tutupTawaran();   // Keluar = perangkat ini berhenti menerima notifikasi akun ini   // lampiran perangkat milik surat/laporan yang sudah jadi
   var cfk=ambil('ppud_cf'); if(cfk && cfk.k) cfPost({ action:'keluar', kunci:cfk.k }).catch(function(){}); simpan('ppud_cf', null); simpan('ppud_cfmin', null);
   try{ Chat.henti(); }catch(e){}
-  TOKEN=null; ME=null; D=null; SRD=null; SF=null; tiketDikenal=null; simpan('ppud_sesi', null); simpan('ppud_data', null); simpan('ppud_bs', null); simpan('ppud_rb', null); tandaSegar(false);
+  TOKEN=null; ME=null; D=null; SRD=null; SF=null; try{ Antrian.perbarui(); }catch(e){} tiketDikenal=null; simpan('ppud_sesi', null); simpan('ppud_data', null); simpan('ppud_bs', null); simpan('ppud_rb', null); tandaSegar(false);
   try{ var bk=JSON.parse(localStorage.getItem('bestie_bd')||'null'); if(bk && bk.k) bdPost({ action:'adminKeluar', kunciAdmin:bk.k }).catch(function(){}); }catch(e){} simpan('bestie_bd', null); var nb=$('#notif'); if(nb) nb.remove();
   tampil('layarLogin'); $('#lgGalat').textContent = pesan||''; $('#lgPass').value='';
 }
@@ -960,6 +969,7 @@ function masuk(){
   if(Date.now()-terakhirGoogle > 60*1000) jagaSesi(true);
   setTimeout(function(){ if(ME) Notif.setelahMasuk(); }, 1500);
   setTimeout(function(){ if(ME) Chat.mulai(); }, 800);
+  setTimeout(function(){ if(ME) Antrian.mulai(); }, 1200);
 }
 $('#btnAkun').addEventListener('click', function(e){ e.stopPropagation(); $('#menuAkun').classList.toggle('hide'); });
 document.addEventListener('click', function(){ $('#menuAkun').classList.add('hide'); });
@@ -970,7 +980,7 @@ document.addEventListener('click', function(e){ var b=e.target.closest && e.targ
   r.classList.add('gantiTema'); try{ localStorage.setItem('ppud_tema', ke); }catch(x){} terapkanTema();
   setTimeout(function(){ r.classList.remove('gantiTema'); }, 320); }, true);
 $('#menuAkun').addEventListener('click', function(e){ var a=e.target.getAttribute('data-aksi'); if(!a) return;
-  if(a==='keluar') keluar(); if(a==='ganti') bukaGanti(false); if(a==='muatUlang') muatData(); if(a==='pengaturan') location.hash='pengaturan/tampilan'; if(a==='notif') Notif.panel(); });
+  if(a==='keluar') Antrian.keluar(); if(a==='ganti') bukaGanti(false); if(a==='muatUlang') muatData(); if(a==='pengaturan') location.hash='pengaturan/tampilan'; if(a==='notif') Notif.panel(); });
 
 /* ---------- Notifikasi HP (Web Push) ----------
    Setiap perangkat yang login mendaftarkan langganan push ke Worker ppud (aksi pushDaftar, memakai izin baca CF).
@@ -3082,6 +3092,7 @@ function render(){
     bestie: bag[1] ? function(){ vBestieSesi(decodeURIComponent(bag[1])); } : vBestie,
     surat: function(){ rSurat(bag); }, laporan: vLaporan, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja }[bag[0]] || vBeranda;
   f(); window.scrollTo(0,0); animasiHalaman(h, hantu); geserGarisNav();
+  Antrian.tandaiHalaman(bag);
   var aktif=$('#nav a.on'); if(aktif && aktif.scrollIntoView && window.innerWidth<=760){ var n=$('#nav'), ke=Math.max(0, aktif.offsetLeft-(n.clientWidth-aktif.offsetWidth)/2); if(n.scrollTo && !gerakDikurangi()) n.scrollTo({ left:ke, behavior:'smooth' }); else n.scrollLeft=ke; }
 }
 
@@ -3656,7 +3667,11 @@ function kunciGulir(on){
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') tutupModal(); });
 function kirim(btn, aksi, data, pesan, lanjut){
   var g=$('#mg'); if(g) g.textContent=''; btn.disabled=true;
-  api(aksi, data).then(function(j){ tutupModal(); if(pesan) toast(pesan); return muatData().then(function(){ if(lanjut) lanjut(j); }); })
+  if(Antrian.boleh(aksi) && navigator.onLine===false){ Antrian.simpan(aksi, data).then(function(){ btn.disabled=false; tutupModal(); }, function(e){ btn.disabled=false; if(g) g.textContent=e.message; }); return; }
+  api(aksi, data).catch(function(err){
+      if(Antrian.boleh(aksi) && Antrian.galatJaringan(err)) return Antrian.simpan(aksi, data).then(function(){ tutupModal(); return { _antri:true }; });
+      throw err; })
+    .then(function(j){ if(j && j._antri) return; tutupModal(); if(pesan) toast(pesan); return muatData().then(function(){ if(lanjut) lanjut(j); }); })
     .catch(function(err){ if(g) g.textContent=err.message; else toast(err.message); })
     .finally(function(){ btn.disabled=false; });
 }
@@ -7533,6 +7548,104 @@ document.addEventListener('animationend', function(e){ if(e.target && e.target.i
 
 
 
+/* ---------- ANTRIAN TANPA SINYAL ----------
+   Data BARU (catat tahap + berkas, kasus baru) yang disimpan saat tidak ada sinyal disimpan di HP (IndexedDB "ppud-antrian",
+   per akun) lalu dikirim otomatis begitu ada sinyal / dashboard dibuka. Ubah/hapus/tutup tetap perlu sinyal.
+   Saat dikirim belakangan, catatan diberi tanda "[Dikirim tertunda · dicatat <waktu> tanpa sinyal]" — tetap menjadi entri
+   baru (tidak menimpa apa pun). idKirim yang sama mencegah dobel bila kiriman sempat sampai tapi balasannya hilang.
+   Keluar (manual) dengan antrian berisi → diperingatkan; keluar paksa (sesi habis) → antrian tetap, dikirim saat akun itu login lagi. */
+var Antrian=(function(){
+  var BOLEH={ catatTahap:'Catat tahap', buatKasus:'Kasus baru' }, dbP=null, sedang=false, daftarC=[];
+  function db(){ if(dbP) return dbP; dbP=new Promise(function(ok,gagal){ if(!window.indexedDB) return gagal(new Error('Penyimpanan HP tidak tersedia.'));
+      var r=indexedDB.open('ppud-antrian',1); r.onupgradeneeded=function(){ r.result.createObjectStore('a',{ keyPath:'id' }); }; r.onsuccess=function(){ ok(r.result); }; r.onerror=function(){ gagal(r.error||new Error('Penyimpanan HP gagal dibuka.')); }; });
+    return dbP; }
+  function tx(mode, fn){ return db().then(function(d){ return new Promise(function(ok,gagal){ var t=d.transaction('a',mode), st=t.objectStore('a'), hasil=fn(st); t.oncomplete=function(){ ok(hasil && hasil.result!==undefined ? hasil.result : hasil); }; t.onerror=function(){ gagal(t.error); }; t.onabort=function(){ gagal(t.error||new Error('Penyimpanan HP penuh atau gagal.')); }; }); }); }
+  function semua(){ return tx('readonly', function(st){ return st.getAll(); }).then(function(l){ return (l||[]).sort(function(a,b){ return a.waktu-b.waktu; }); }); }
+  function milikSaya(){ return semua().then(function(l){ return l.filter(function(x){ return ME && x.u===ME.username; }); }); }
+  function label(aksi, data){ return aksi==='catatTahap' ? 'Tahap "'+(data.tahap||'')+'" · '+data.no : 'Kasus baru · '+((data.kasus&&(data.kasus.objek||data.kasus.ringkasan||data.kasus.pelanggar))||'(tanpa judul)'); }
+  function waktuStr(ms){ var d=new Date(ms+7*3600e3).toISOString(); return tglIndo(d.slice(0,10),true)+' '+d.slice(11,16); }
+  function galatJaringan(e){ return navigator.onLine===false || /Tidak dapat terhubung ke server/.test(String(e&&e.message||e)); }
+  function simpanItem(aksi, data){
+    var x={ id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), aksi:aksi, data:JSON.parse(JSON.stringify(data)), u:ME.username, waktu:Date.now(), label:label(aksi,data), galat:'' };
+    if(!x.data.idKirim) x.data.idKirim=buatIdKirim();
+    return tx('readwrite', function(st){ st.put(x); }).then(function(){ toast('Tanpa sinyal · disimpan di HP'); perbarui(); });
+  }
+  function hapus(id){ return tx('readwrite', function(st){ st.delete(id); }); }
+  function tandaTertunda(x){
+    var d=JSON.parse(JSON.stringify(x.data)), cat='[Dikirim tertunda · dicatat '+waktuStr(x.waktu)+' tanpa sinyal]';
+    if(x.aksi==='catatTahap') d.catatan=(d.catatan?d.catatan+'\n':'')+cat;
+    else if(d.kasus) d.kasus.catatan=(d.kasus.catatan?d.kasus.catatan+'\n':'')+cat;
+    return d;
+  }
+  function kirimSemua(manual){
+    if(sedang || !ME || !TOKEN || navigator.onLine===false) return Promise.resolve();
+    sedang=true; var terkirim=0;
+    return milikSaya().then(function(l){
+      if(!manual) l=l.filter(function(x){ return !x.galat; });   // yang ditolak server tidak diulang otomatis
+      return l.reduce(function(p, x){ return p.then(function(){
+        return api(x.aksi, tandaTertunda(x)).then(function(j){ terkirim++; return hapus(x.id).then(function(){ if(x.aksi==='buatKasus' && j && j.no) toast('Terkirim: kasus '+j.no); }); },
+          function(e){ if(galatJaringan(e)) throw e;   // masih tanpa sinyal: hentikan, coba lagi nanti
+            x.galat=String(e&&e.message||e).slice(0,300); return tx('readwrite', function(st){ st.put(x); }); }); }); }, Promise.resolve());
+    }).catch(function(){}).then(function(){ sedang=false;
+      if(terkirim){ toast(terkirim+' data tertunda terkirim'); muatData(true); }
+      return perbarui(); });
+  }
+  function perbarui(){
+    if(!ME){ var b0=$('#barAntri'); if(b0) b0.remove(); daftarC=[]; return Promise.resolve(); }
+    return milikSaya().then(function(l){ daftarC=l;
+      var b=$('#barAntri'), gagal=l.filter(function(x){ return x.galat; }).length;
+      if(!l.length){ if(b) b.remove(); return; }
+      if(!b){ b=document.createElement('button'); b.type='button'; b.id='barAntri'; b.className='barAntri'; b.onclick=bukaDaftar; document.body.appendChild(b); }
+      b.classList.toggle('gagal', !!gagal);
+      b.textContent=gagal ? '⚠️ '+gagal+' data tertunda gagal dikirim · ketuk' : '⏳ '+l.length+' data menunggu sinyal · ketuk';
+      if($('#antriDaftar')) gambarDaftar();
+      if(/^kasus\//.test(location.hash.replace(/^#\/?/,''))) tandaiHalaman(location.hash.replace(/^#\/?/,'').split('/'));
+    }).catch(function(){});
+  }
+  function gambarDaftar(){
+    var el=$('#antriDaftar'); if(!el) return;
+    el.innerHTML=daftarC.length ? daftarC.map(function(x){ return '<div class="antriI"><b>'+esc(x.label)+'</b><div class="sub">Dicatat '+esc(waktuStr(x.waktu))+(x.data.berkas&&x.data.berkas.length?' · '+x.data.berkas.length+' berkas':'')+'</div>'+
+      (x.galat?'<div class="galat" style="margin-top:6px">Gagal dikirim: '+esc(x.galat)+'</div>':'<div class="sub">Menunggu sinyal…</div>')+
+      '<div class="aksi"><button class="btn kecil" data-buang="'+esc(x.id)+'">Batalkan</button></div></div>'; }).join('') : '<div class="kosong">Semua data sudah terkirim.</div>';
+  }
+  function bukaDaftar(){
+    modal('Data belum terkirim','<p class="sub" style="margin-top:0">Disimpan di HP ini. Dikirim otomatis begitu ada sinyal atau saat dashboard dibuka.</p><div id="antriDaftar"></div>'+
+      '<div class="aksi"><button class="btn" onclick="tutupModal()">Tutup</button><button class="btn utama" id="antriKirim">Kirim sekarang</button></div>');
+    gambarDaftar();
+    $('#antriDaftar').addEventListener('click', function(e){ var b=e.target.closest('[data-buang]'); if(!b) return;
+      if(!confirm('Batalkan data ini? Data akan dihapus dari HP dan tidak dikirim.')) return;
+      hapus(b.getAttribute('data-buang')).then(perbarui); });
+    $('#antriKirim').onclick=function(){ if(navigator.onLine===false){ toast('Masih tidak ada sinyal.'); return; }
+      var t=this; t.disabled=true; t.textContent='Mengirim…';
+      daftarC.forEach(function(x){ x.galat=''; });
+      Promise.all(daftarC.map(function(x){ return tx('readwrite', function(st){ st.put(x); }); })).then(function(){ return kirimSemua(true); })
+        .then(function(){ t.disabled=false; t.textContent='Kirim sekarang'; if(!daftarC.length) tutupModal(); }); };
+  }
+  function tandaiHalaman(bag){
+    var lama=$('#antriKasus'); if(lama) lama.remove();
+    if(bag[0]!=='kasus' || !bag[1]) return;
+    var no=decodeURIComponent(bag[1]), l=daftarC.filter(function(x){ return x.aksi==='catatTahap' && x.data.no===no; });
+    if(!l.length) return;
+    var d=document.createElement('div'); d.id='antriKasus'; d.className='antriKasus';
+    d.innerHTML='⏳ <b>'+l.length+' tahap belum terkirim</b> untuk kasus ini: '+l.map(function(x){ return esc(x.data.tahap)+' ('+esc(tglIndo(x.data.tanggal))+')'; }).join(', ')+'. Dikirim otomatis saat ada sinyal.';
+    var isi=$('#isi'); isi.insertBefore(d, isi.firstChild);
+  }
+  function keluarCek(){
+    milikSaya().then(function(l){
+      if(!l.length) return keluar();
+      modal('Masih ada data belum terkirim','<p>Ada <b>'+l.length+' data</b> yang tersimpan di HP ini dan belum terkirim ke server. Keluar sekarang akan <b>membuang</b> data itu.</p>'+
+        '<div class="aksi"><button class="btn bahaya" id="antriBuang">Buang & keluar</button><button class="btn utama" onclick="tutupModal()">Tetap masuk</button></div>');
+      $('#antriBuang').onclick=function(){ Promise.all(l.map(function(x){ return hapus(x.id); })).then(function(){ tutupModal(); daftarC=[]; perbarui(); keluar(); }); };
+    }, function(){ keluar(); });
+  }
+  window.addEventListener('online', function(){ setTimeout(function(){ kirimSemua(); }, 1500); });
+  window.addEventListener('offline', perbarui);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) kirimSemua(); });
+  setInterval(function(){ if(daftarC.length) kirimSemua(); }, 30000);
+  return { boleh:function(a){ return !!BOLEH[a] && !!window.indexedDB; }, galatJaringan:galatJaringan, simpan:simpanItem, kirimSemua:kirimSemua, perbarui:perbarui,
+    keluar:keluarCek, tandaiHalaman:tandaiHalaman, mulai:function(){ perbarui().then(function(){ kirimSemua(); }); } };
+})();
+
 /* ---------- MENU HP (4 tab utama + lembar Menu) ----------
    HP (≤760 px): bilah bawah hanya Beranda, Aduan, Kasus, Kalender + "Menu". Menu membuka lembar dari bawah berisi semua
    halaman per kelompok (Penegakan, Jadwal, Surat); urusan akun tetap di tombol akun header. Desktop tidak berubah (semua tab tetap di atas). */
@@ -7783,7 +7896,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='4289b059df2e';
+var VERSI_HALAMAN='a34b258259f2';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
