@@ -797,7 +797,7 @@ var nMuat=0; function muat(on){ nMuat+=on?1:-1; var b=$('.muat'); if(nMuat>0&&!b
 
 /* Permintaan baca diulang sekali (jeda 1 dtk) bila gagal tersambung; permintaan simpan tidak diulang supaya tidak dobel.
    Setiap permintaan dicatat (aksi, lama, lama di server, dari simpanan/tidak) untuk halaman #kinerja. */
-var API_BACA = { cadanganDaftar:1, cadanganUnduh:1, laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
+var API_BACA = { laporanOtomatisDaftar:1, laporanOtomatisUnduh:1, cadanganDaftar:1, cadanganUnduh:1, laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
 function catatKinerja(x){ try{ var l=JSON.parse(localStorage.getItem('ppud_kinerja')||'[]'); l.push(x); if(l.length>200) l=l.slice(-200); localStorage.setItem('ppud_kinerja', JSON.stringify(l)); }catch(e){} }
 /* ---------- Ingat saya: tetap masuk 30 hari di perangkat ini ----------
    Kunci perangkat (ppud_ingat {u, r, s}) dipakai untuk meminta sesi baru (aksi loginIngat) saat sesi 1 jam berakhir;
@@ -5850,6 +5850,7 @@ function vLaporan(){
   lpMuatAtur().then(function(){ if((location.hash||'').indexOf('#laporan')!==0) return; lpSumberGambar(); if(LP.data) lpHitung(); }).catch(function(){});
   var th=+D.hariIni.slice(0,4), tahun=[]; for(var y=th; y>=Math.max(2024,th-4); y--) tahun.push(String(y));
   $('#isi').innerHTML='<div class="kepalaB"><h1>Laporan Penegakan</h1></div>'+
+    '<div class="kartu lpK" id="lpOto"><div class="lpJ">Laporan bulanan otomatis</div><div class="sub">Memuat…</div></div>'+
     '<div class="kartu lpK"><div class="lpJ">1 · Periode</div>'+
       '<div class="alat"><div class="seg" id="lpSeg">'+[['bulanan','Bulanan'],['triwulan','Triwulan'],['tahunan','Tahunan']].map(function(x){ return '<button data-j="'+x[0]+'" class="'+(LP.jenis===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>'+
       '<select id="lpTh" aria-label="Tahun">'+opsi(tahun,String(LP.tahun))+'</select>'+
@@ -5869,8 +5870,38 @@ function vLaporan(){
   $('#lpCk').onchange=function(){ LP.cakupan=this.value; LP.ubah={}; lpHitung(); };
   $('#lpSb').addEventListener('click', function(e){ var s=e.target.getAttribute('data-s'); if(!s||s===LP.sumber) return; LP.sumber=s;
     [].forEach.call(this.children, function(b){ b.classList.toggle('on', b.getAttribute('data-s')===s); }); lpSumberGambar(); if(s==='kasus' && !(LP.data&&LP.data.asal==='kasus')) lpAmbilKasus(); });
+  lpOtoGambar();
   lpSumberGambar(); lpHitung();
   if(LP.sumber==='kasus') lpAmbilKasus();   // selalu dihitung ulang dari data kasus terkini saat halaman dibuka
+}
+/* ---- Laporan bulanan otomatis (dibuat Apps Script tiap tanggal 1 jam 07.00 WIB; PDF + Word di Drive) ---- */
+var LP_OTO=null;
+function lpOtoGambar(){
+  var el=$('#lpOto'); if(!el) return;
+  var isi=function(j){ var el2=$('#lpOto'); if(!el2) return; LP_OTO=j;
+    var L=j.daftar||[], blnNama=function(p){ return LaporanData.BULAN[+p.slice(5,7)-1]+' '+p.slice(0,4); };
+    var h='<div class="lpJ">Laporan bulanan otomatis</div><div class="sub" style="margin:-2px 0 10px">Dibuat otomatis tiap tanggal 1 jam 0'+(j.jam||7)+'.00 WIB untuk bulan sebelumnya (data kasus, bulan itu saja, penandatangan Kabid PPUD).</div>';
+    if(j.galat) h+='<div class="lpWarn" style="margin-bottom:8px">Pembuatan otomatis terakhir gagal: '+esc(j.galat)+'</div>';
+    h+=L.length ? '<div class="daftar">'+L.map(function(x){ return '<div class="item" style="cursor:default"><div class="a"><b>'+esc(blnNama(x.periode))+'</b><span class="sub">'+esc(waktuIndo(x.waktu))+'</span></div>'+
+        '<div class="sub">'+(x.oleh==='otomatis'?'Otomatis':'Dibuat ulang oleh '+esc(nm(x.oleh)))+(x.periksa?' · <span style="color:var(--merah)">'+x.periksa+' data perlu diperiksa</span>':'')+(x.ttd===false?' · nama penandatangan kosong':'')+'</div>'+
+        '<div class="aksi" style="justify-content:flex-start;margin-top:6px"><button class="btn kecil" data-oto="'+esc(x.periode)+'" data-j="pdf">⬇ PDF</button><button class="btn kecil" data-oto="'+esc(x.periode)+'" data-j="docx">⬇ Word</button></div></div>'; }).join('')+'</div>'
+      : '<div class="kosong" style="padding:12px">Belum ada laporan otomatis. Laporan pertama dibuat tanggal 1 bulan depan.</div>';
+    if(isUtama()){ var t=D.hariIni, opsiB=[]; for(var i=1;i<=12;i++){ var y=+t.slice(0,4), m=+t.slice(5,7)-i; while(m<1){ m+=12; y--; } var p=y+'-'+('0'+m).slice(-2); opsiB.push([p, blnNama(p)]); }
+      h+='<div class="alat" style="margin-top:10px"><select id="lpOtoBl" aria-label="Bulan">'+opsi(opsiB, opsiB[0][0])+'</select><button class="btn" id="lpOtoBuat">Buat ulang sekarang</button></div>'+
+        '<div class="sub">Untuk memperbaiki laporan setelah data kasus dibetulkan. Berkas lama bulan itu diganti.</div>'; }
+    el2.innerHTML=h;
+    el2.onclick=function(e){ var b=e.target.closest('[data-oto]'); if(!b) return; var lama=b.textContent; b.disabled=true; b.textContent='Mengunduh…';
+      api('laporanOtomatisUnduh',{ periode:b.getAttribute('data-oto'), jenis:b.getAttribute('data-j') }).then(function(r){ var bin=atob(r.data), arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+          var ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+          var u=URL.createObjectURL(new Blob([arr],{ type: ios?'application/octet-stream':r.mime })), a=document.createElement('a'); a.href=u; a.download=r.nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); })
+        .catch(function(er){ toast(er.message); }).finally(function(){ b.disabled=false; b.textContent=lama; }); };
+    var bb=$('#lpOtoBuat'); if(bb) bb.onclick=function(){ var p=$('#lpOtoBl').value; if(!confirm('Buat ulang laporan '+blnNama(p)+' sekarang? Berkas lama bulan itu (bila ada) diganti.')) return;
+      bb.disabled=true; bb.textContent='Membuat… (±30 dtk)';
+      api('laporanOtomatisBuat',{ periode:p }).then(function(r){ toast('Laporan '+blnNama(p)+' dibuat'); isi({ daftar:r.daftar, jam:j.jam }); })
+        .catch(function(er){ toast(er.message); bb.disabled=false; bb.textContent='Buat ulang sekarang'; }); };
+  };
+  if(LP_OTO) isi(LP_OTO);
+  api('laporanOtomatisDaftar',{}).then(isi).catch(function(e){ var el2=$('#lpOto'); if(el2) el2.innerHTML='<div class="lpJ">Laporan bulanan otomatis</div><div class="galat">'+esc(e.message)+'</div>'; });
 }
 function lpPeriode(){ return LaporanData.periode(LP.jenis, LP.jenis==='bulanan'?LP.bulan:LP.jenis==='triwulan'?LP.tw:0, LP.tahun, LP.cakupan); }
 function lpOpsiCakupan(){ var x=LP.jenis==='bulanan'?'Bulan':'Triwulan'; return [['periode',x+' itu saja'],['kumulatif','Kumulatif dari Januari'],['keduanya',x+' + kolom kumulatif']]; }
@@ -7896,7 +7927,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='a34b258259f2';
+var VERSI_HALAMAN='cc7da16d1da1';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
