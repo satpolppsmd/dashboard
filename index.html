@@ -5114,7 +5114,7 @@ var LaporanData = (function () {
       if (!bersih(k.kategori)) tanpa.kat.push(k.no);
       baku.push({ bulan: +t.slice(5, 7), tanggal: t, subjek: bersih(k.objek || k.ringkasan || k.no), kecamatan: kecB || kec || 'Tidak tercatat',
         perdaUtama: at.length ? at[0] : 'Tidak tercatat', perdaPendamping: at.slice(1).join('; '), aturan: at,
-        jenis: bersih(k.kategori) || 'Tidak tercatat', jumlah: 1, hasil: null, keterangan: null, lok: 'Kasus ' + k.no,
+        jenis: bersih(k.kategori) || 'Tidak tercatat', asalKasus: bersih(k.asal) || 'Tidak tercatat', jumlah: 1, hasil: null, keterangan: null, lok: 'Kasus ' + k.no,
         kasus: { riw: riw[k.no] || [], status: k.status, hasil: k.hasil, selesai: tanggal(k.tanggalSelesai) } });
     });
     var daftarNo = function (L) { return L.slice(0, 6).join(', ') + (L.length > 6 ? ', … (' + L.length + ' kasus)' : ''); };
@@ -5144,6 +5144,7 @@ var LaporanData = (function () {
       ket: kum ? 'kumulatif sejak awal tahun' : '', blnAkhir: BULAN[akhir - 1], tahunan: jenis === 'tahunan' };
   }
 
+  var ASAL_SHEET = 'Tidak tercatat (Sheet rekap)';
   function hit(rows, key) { var o = {}; rows.forEach(function (x) { var k = x[key] || 'Belum dicatat'; o[k] = (o[k] || 0) + x.jumlah; }); return o; }
   function jml(rows) { return rows.reduce(function (a, x) { return a + x.jumlah; }, 0); }
   function urut(o, o2) { return Object.keys(o).sort(function (a, b) { return (o[b] - o[a]) || ((o2 && (o2[b] || 0) - (o2[a] || 0)) || 0) || a.localeCompare(b, 'id'); }); }
@@ -5200,7 +5201,15 @@ var LaporanData = (function () {
     };
     var jenis = urut(jK, jP).map(function (j) { var r = reg(j); return { nama: j, p: jP[j] || 0, k: jK[j], reg: r.reg, padan: r.padan }; });
     var perda = urut(pK, pP).map(function (p) { return { nama: p, p: pP[p] || 0, k: pK[p] }; });
-    var o = { P: P, totP: totP, totK: totK, kec: kec, nihil: nihil, bulan: bulan, dalam: dalam, puncak: puncak, jenis: jenis, perda: perda, aturanGanda: ganda, baris: Pr.length };
+    /* asal kasus: hanya data kasus dashboard yang mencatatnya; baris Sheet rekap/unggahan masuk "Tidak tercatat (Sheet rekap)".
+     * Urutan: asal aktif (Pengaturan › Kategori › Asal kasus, termasuk yang 0), lalu asal lain yang muncul, lalu baris Sheet. */
+    var LBL_S = ASAL_SHEET, asalX = function (x) { return x.kasus ? (x.asalKasus || 'Tidak tercatat') : LBL_S; };
+    var hitAs = function (L) { var o = {}; L.forEach(function (x) { var a = asalX(x); o[a] = (o[a] || 0) + (x.jumlah || 0); }); return o; };
+    var sP = hitAs(Pr), sK = hitAs(Ku), dafA = (opsi.asal || []).filter(function (a, i, A) { return a && A.indexOf(a) === i; });
+    urut(sK, sP).forEach(function (a) { if (dafA.indexOf(a) < 0 && a !== LBL_S) dafA.push(a); });
+    if (sK[LBL_S]) dafA.push(LBL_S);
+    var asal = dafA.map(function (a) { return { nama: a, p: sP[a] || 0, k: sK[a] || 0, sheet: a === LBL_S }; });
+    var o = { P: P, totP: totP, totK: totK, kec: kec, nihil: nihil, bulan: bulan, dalam: dalam, puncak: puncak, jenis: jenis, perda: perda, asal: asal, aturanGanda: ganda, baris: Pr.length };
     if (P.tahunan) {
       o.tw = [1, 2, 3, 4].map(function (t) {
         var r = baku.filter(function (x) { return Math.ceil(x.bulan / 3) === t; });
@@ -5229,6 +5238,7 @@ var LaporanData = (function () {
       n.kec = 'Tidak ada penegakan yang tercatat di kecamatan mana pun pada periode ini.';
       n.bulan = 'Tidak ada kegiatan penegakan yang tercatat pada periode ini.';
       n.jenis = [];
+      n.asal = 'Tidak ada penegakan yang tercatat pada periode ini.';
       n.penutup = 'Pada periode ini tidak tercatat kegiatan penegakan. Laporan ini diharapkan dapat menjadi bahan evaluasi dan pertimbangan bagi pimpinan dalam menyusun rencana dan program kerja periode berikutnya.';
       if (tah) { n.tw = 'Tidak ada kegiatan penegakan yang tercatat pada tahun ini.'; n.hasil = 'Belum ada hasil pemantauan yang tercatat.'; }
       return n;
@@ -5255,6 +5265,11 @@ var LaporanData = (function () {
       n.bulan = 'Bulan dengan penegakan terbanyak pada periode ini adalah ' + blnP.bulan + ' (' + blnP.n + ' kejadian). Puncak kegiatan sejak Januari ' + P.tahun + ' terjadi pada bulan ' + h.puncak.bulan + ' (' + h.puncak.n + ' kejadian).';
     }
     n.jenis = jenP.slice(0, 3).map(function (j) { return j.nama + ': ' + j.p + ' kejadian (' + pct(j.p, T) + '%' + (satu ? '' : '; kumulatif ' + j.k + ' kejadian') + '), regulasi terkait ' + j.reg + '.'; });
+    var asP = (h.asal || []).filter(function (a) { return a.p > 0 && !a.sheet && a.nama !== 'Tidak tercatat'; }).sort(function (a, b) { return b.p - a.p; }), asS = (h.asal || []).filter(function (a) { return a.sheet; })[0];
+    n.asal = asP.length ? 'Berdasarkan asal kasus, penegakan pada ' + L + ' paling banyak berasal dari ' + asP[0].nama + ' (' + asP[0].p + ' kejadian, ' + pct(asP[0].p, T) + '%)' +
+        (asP.length > 1 ? ', diikuti ' + daftar(asP.slice(1, 3).map(function (a) { return a.nama + ' (' + a.p + ')'; })) : '') + '.' +
+        (asS && asS.p ? ' Sebanyak ' + asS.p + ' kejadian bersumber dari Sheet rekap yang tidak mencatat asal kasus.' : '')
+      : 'Asal kasus belum dapat dirinci untuk ' + L + ' karena data penegakan pada periode ini bersumber dari Sheet rekap yang tidak mencatat asal kasus.';
     n.penutup = 'Berdasarkan hasil rekapitulasi dan analisis data, pelaksanaan penegakan pada ' + (tah ? 'tahun ' + P.tahun : 'periode ini') + ' didominasi oleh ' + jenP[0].nama.toLowerCase() + ' (' + pct(jenP[0].p, T) + '% dari kejadian) dan terpusat di Kecamatan ' + daftar(kecP.slice(0, 3).map(function (k) { return k.nama; })) +
       '. Hasil analisis dalam laporan ini diharapkan dapat menjadi bahan evaluasi dan pertimbangan bagi pimpinan dalam menentukan arah kebijakan, menetapkan prioritas kegiatan, mengoptimalkan sumber daya manusia, serta menyusun rencana dan program kerja periode berikutnya.';
     if (tah) {
@@ -5432,6 +5447,16 @@ var LaporanDocx = (function () {
     var bj = h.jenis.map(function (j, i) { return { sel: [i + 1, j.nama].concat(dua(j.p, j.k), [j.reg]) }; });
     bj.push({ sel: ['', 'Jumlah'].concat(dua(T, K), ['']), b: true, bg: BIRU_BG });
     out.push(tabel([{ t: 'No', w: 600, al: 'center' }, { t: 'Jenis Penegakan', w: 2300 }, { t: kolP, w: 1100, al: 'center' }].concat(satu ? [] : [{ t: 'Kumulatif', w: 1326, al: 'center' }], [{ t: 'Regulasi Terkait', w: 3700 }]), bj));
+
+    if (h.asal && h.asal.length) {
+      sub('Berdasarkan Asal Kasus'); out.push(isi(n.asal || ''));
+      var ba = h.asal.map(function (a, i) { return { sel: [i + 1, a.nama, a.p, pct(a.p, T) + '%'].concat(satu ? [] : [a.k]), i: a.sheet }; });
+      ba.push({ sel: ['', 'Jumlah', T, T ? '100%' : '0%'].concat(satu ? [] : [K]), b: true, bg: BIRU_BG });
+      out.push(tabel([{ t: 'No', w: 600, al: 'center' }, { t: 'Asal Kasus', w: 3926 }, { t: kolP, w: 1500, al: 'center' }, { t: '%', w: 1000, al: 'center' }].concat(satu ? [] : [{ t: kolK, w: 2000, al: 'center' }]), ba));
+      if (h.asal.some(function (a) { return a.sheet; })) out.push(catatan('Asal kasus hanya tercatat pada data kasus dashboard; data dari Sheet rekap tidak memuat asal kasus.'));
+      if (o.grafik && o.grafik.asal) { out.push(p([gambar(o.grafik.asal.png, o.grafik.asal.w, o.grafik.asal.h, 9300)], { al: 'center', before: 120, after: 60, line: 240 })); judulGb('Jumlah penegakan per asal kasus' + (satu ? '' : ', ' + N + ' dan kumulatif')); }
+      out.push(kosong());
+    }
 
     if (tah) {
       sub('Perbandingan Antartriwulan'); out.push(isi(n.tw));
@@ -5656,7 +5681,7 @@ function lpGambarHasil(){
   var stat=function(l,v,s){ return '<div class="stat" style="cursor:default"><div class="l">'+esc(l)+'</div><div class="v">'+esc(v)+'</div>'+(s?'<div class="sub">'+esc(s)+'</div>':'')+'</div>'; };
   var ta=function(k,baris,label){ var v=Array.isArray(LP.n[k])?LP.n[k].join('\n'):(LP.n[k]||''); return '<label class="pn">'+esc(label)+(LP.ubah[k]?' <span class="pill p-biru">disunting</span>':'')+'<textarea data-k="'+k+'" rows="'+baris+'">'+esc(v)+'</textarea></label>'; };
   var kol=satu?'':'<th>Kumulatif</th>';
-  var tbl=function(judul, rows){ return '<div><div class="lpSubJ">'+esc(judul)+'</div><div class="lpTblW"><table class="t lpT"><tr><th>'+(judul==='Kecamatan'?'Kecamatan':'Jenis penegakan')+'</th><th>'+(satu?'Jumlah':esc(P.nama))+'</th>'+kol+'</tr>'+rows+'</table></div></div>'; };
+  var tbl=function(judul, rows){ return '<div><div class="lpSubJ">'+esc(judul)+'</div><div class="lpTblW"><table class="t lpT"><tr><th>'+esc(judul)+'</th><th>'+(satu?'Jumlah':esc(P.nama))+'</th>'+kol+'</tr>'+rows+'</table></div></div>'; };
   el.innerHTML = periksa +
     '<div class="kartu lpK"><div class="lpJ">4 · Pratinjau angka</div>'+
       '<div class="grid g4 lpStat">'+stat(tah?'Total '+P.tahun:P.nama+(P.kum?' (Jan–'+P.blnAkhir.slice(0,3)+')':''), h.totP+' kejadian')+(satu?'':stat('Kumulatif s.d. '+P.blnAkhir, h.totK+' kejadian'))+
@@ -5666,11 +5691,14 @@ function lpGambarHasil(){
       '<div class="grid g2" style="margin-top:10px">'+
         tbl('Kecamatan', h.kec.map(function(k){ return '<tr><td>'+esc(k.nama)+' <span class="sub">'+esc(k.kat)+'</span></td><td>'+k.p+'</td>'+(satu?'':'<td>'+k.k+'</td>')+'</tr>'; }).join('')+'<tr><td><b>Jumlah</b></td><td><b>'+h.totP+'</b></td>'+(satu?'':'<td><b>'+h.totK+'</b></td>')+'</tr>')+
         tbl('Jenis penegakan', h.jenis.map(function(j){ return '<tr><td>'+esc(j.nama)+(j.reg==='Tidak tercatat'?' <span class="pill p-kuning" title="Kasus jenis ini belum mencatat aturan yang dilanggar">aturan kosong</span>':'')+'</td><td>'+j.p+'</td>'+(satu?'':'<td>'+j.k+'</td>')+'</tr>'; }).join(''))+
+      '</div><div class="grid g2" style="margin-top:10px">'+
+        tbl('Asal kasus', h.asal.map(function(a){ return '<tr><td>'+(a.sheet?'<i class="sub">'+esc(a.nama)+'</i>':esc(a.nama))+'</td><td>'+a.p+' <span class="sub">('+(h.totP?Math.round(100*a.p/h.totP):0)+'%)</span></td>'+(satu?'':'<td>'+a.k+'</td>')+'</tr>'; }).join('')+'<tr><td><b>Jumlah</b></td><td><b>'+h.totP+'</b></td>'+(satu?'':'<td><b>'+h.totK+'</b></td>')+'</tr>')+
+        '<div><img id="lpGAsal" alt="Grafik per asal kasus" style="width:100%;border:1px solid var(--garis);border-radius:8px;background:#fff"></div>'+
       '</div></div>'+
     '<div class="kartu lpK"><div class="kepalaB" style="align-items:center"><div class="lpJ">5 · Narasi laporan</div><button class="btn kecil" id="lpReset">↺ Kembalikan teks otomatis</button></div>'+
       '<div class="sub" style="margin:-4px 0 10px">Disusun otomatis dari angka. Boleh disunting; suntingan hilang bila periode atau data berganti.</div>'+
       '<div class="f">'+ta('ringkasan',5,'A. Ringkasan')+ta('kec',4,'B.1 Berdasarkan wilayah kecamatan')+(tren?ta('bulan',3,'B.2 Berdasarkan tren bulanan'):'')+
-        ta('jenis',4,'B.'+(nb+1)+' Jenis penegakan terbanyak (satu butir per baris)')+(tah?ta('tw',3,'B.'+(nb+2)+' Perbandingan antartriwulan')+ta('hasil',3,'B.'+(nb+3)+' Rekap hasil dan tindak lanjut'):'')+ta('penutup',4,'V. Penutup (paragraf kedua)')+'</div></div>'+
+        ta('jenis',4,'B.'+(nb+1)+' Jenis penegakan terbanyak (satu butir per baris)')+ta('asal',3,'B.'+(nb+2)+' Berdasarkan asal kasus')+(tah?ta('tw',3,'B.'+(nb+3)+' Perbandingan antartriwulan')+ta('hasil',3,'B.'+(nb+4)+' Rekap hasil dan tindak lanjut'):'')+ta('penutup',4,'V. Penutup (paragraf kedua)')+'</div></div>'+
     '<div class="kartu lpK"><div class="lpJ">6 · Penandatangan</div><div class="f">'+
       '<label>Penandatangan<select id="lpTtd">'+opsi(LP_TTD.map(function(t){ return [t[0],t[1]]; }),LP.ttd)+'</select></label>'+
       '<label>Tanggal laporan<input type="date" id="lpTgl" value="'+esc(LP.tanggal)+'"></label>'+
@@ -5687,6 +5715,7 @@ function lpGambarHasil(){
   lpTtdGambar();
   Lampiran.panel($('#lpLampiran'), lpKunciLmp(), { judulFoto:'Foto Dokumentasi', kapanJadi:'setelah Word/PDF laporan periode ini diunduh' });
   var gk=lpGrafikKec(h); $('#lpGKec').src=gk.toDataURL('image/png'); if(tren) $('#lpGBln').src=lpGrafikBln(h).toDataURL('image/png');
+  $('#lpGAsal').src=lpGrafikAsal(h).toDataURL('image/png');
 }
 /* Penandatangan dicocokkan dari sheet Pegawai (pegawai aktif, kolom Jabatan; boleh awalan Plt./Plh.) */
 function lpTtdData(){
@@ -5721,6 +5750,22 @@ function lpGrafikKec(h){
   x.strokeStyle='#999'; x.lineWidth=s; x.beginPath(); x.moveTo(kiri,top); x.lineTo(kiri,top+L.length*rowH); x.stroke();
   return c;
 }
+function lpGrafikAsal(h){
+  var satu=h.P.satu, L=h.asal&&h.asal.length?h.asal:[{nama:'(belum ada data)',p:0,k:0}], s=2, rowH=(satu?24:32)*s, top=34*s, kiri=190*s, W=1240, H=top+L.length*rowH+12*s;
+  var ck=lpKanvas(W,H), c=ck[0], x=ck[1], mx=Math.max(1,Math.max.apply(null,L.map(function(a){ return satu?a.p:a.k; }))), lebar=W-kiri-50*s;
+  x.font='600 '+(12*s)+'px '+LP_HURUF; x.fillStyle='#333'; x.textBaseline='middle'; x.fillText('Jumlah penegakan per asal kasus', 4*s, 12*s);
+  if(!satu){ x.font=(10*s)+'px '+LP_HURUF; x.fillStyle=LP_GELAP; x.fillRect(W-250*s,7*s,10*s,10*s); x.fillStyle='#333'; x.fillText(h.P.nama, W-236*s, 12*s);
+    x.fillStyle=LP_MUDA; x.fillRect(W-130*s,7*s,10*s,10*s); x.fillStyle='#333'; x.fillText('Kumulatif', W-116*s, 12*s); }
+  L.forEach(function(a,i){
+    var y=top+i*rowH, nm=a.nama.length>30?a.nama.slice(0,29)+'…':a.nama; x.font=(a.sheet?'italic ':'')+(11*s)+'px '+LP_HURUF; x.fillStyle='#333'; x.textAlign='right'; x.fillText(nm, kiri-8*s, y+rowH/2); x.textAlign='left';
+    var bar=function(v,yy,hh,warna){ var w=Math.max(v?2*s:0, v/mx*lebar); x.fillStyle=warna; x.fillRect(kiri,yy,w,hh); x.font=(10*s)+'px '+LP_HURUF; x.fillStyle=warna===LP_MUDA?'#555':LP_GELAP; x.fillText(String(v), kiri+w+4*s, yy+hh/2); };
+    var gelap=a.sheet?'#8a94a6':LP_GELAP;
+    if(satu) bar(a.p, y+4*s, rowH-8*s, gelap);
+    else { bar(a.k, y+3*s, (rowH-8*s)/2, LP_MUDA); bar(a.p, y+3*s+(rowH-8*s)/2+2*s, (rowH-8*s)/2, gelap); }
+  });
+  x.strokeStyle='#999'; x.lineWidth=s; x.beginPath(); x.moveTo(kiri,top); x.lineTo(kiri,top+L.length*rowH); x.stroke();
+  return c;
+}
 function lpGrafikBln(h){
   var s=2, W=1240, H=300*s/1.4, B=h.bulan, top=40*s, bawah=26*s, ck=lpKanvas(W,H), c=ck[0], x=ck[1];
   var mx=Math.max(1,Math.max.apply(null,B.map(function(b){ return b.n; }))), lb=(W-20*s)/B.length, tinggi=H-top-bawah;
@@ -5751,7 +5796,7 @@ function lpUnduh(jenis, btn){
       var n=Object.assign({}, LP.n); n.jenis=(LP.n.jenis||[]).slice();
       return LaporanDocx.buat({ h:LP.h, n:n, ttd:{ jabatan:t.jabatan, nama:t.nama, pangkat:t.pangkat, nip:t.nip },
         tetap:lpTetap(), ketKategori:lpKetKategori(), tempatTanggal:'Sumedang, '+(function(t){ var q=t.split('-'); return (+q[2])+' '+LaporanData.BULAN[+q[1]-1]+' '+q[0]; })(LP.tanggal), kop: Object.assign(lpKop(), logo?{ logo:logo.png, logoW:logo.w, logoH:logo.h }:{}),
-        grafik:{ kec:lpPng(lpGrafikKec(LP.h)), bln:LP.h.bulan.length>1?lpPng(lpGrafikBln(LP.h)):null }, lampiran:lmp });
+        grafik:{ kec:lpPng(lpGrafikKec(LP.h)), bln:LP.h.bulan.length>1?lpPng(lpGrafikBln(LP.h)):null, asal:lpPng(lpGrafikAsal(LP.h)) }, lampiran:lmp });
     })
     .then(function(bytes){
       if(jenis==='docx'){ srUnduh(bytes, nama); toast('Word diunduh'); lpJadi(kunci); return; }
@@ -5770,7 +5815,7 @@ function lpUnduh(jenis, btn){
 var LPA = null, LP_TAMBAH_JENIS = [];
 function lpMuatAtur(){ return api('laporanAtur',{}).then(function(j){ LPA=j.atur||{}; return LPA; }); }
 function lpOpsi(){ var a=LPA||{}, B=LaporanData.BAWAAN;
-  return { padanan: a.v ? (a.padanan||{}) : B.padanan, satukan: a.satukan || B.satukan, satukanHasil: a.satukanHasil || B.satukanHasil, ambangKec: a.ambangKec||B.ambangKec, ambangBln: a.ambangBln||B.ambangBln }; }
+  return { padanan: a.v ? (a.padanan||{}) : B.padanan, satukan: a.satukan || B.satukan, satukanHasil: a.satukanHasil || B.satukanHasil, ambangKec: a.ambangKec||B.ambangKec, ambangBln: a.ambangBln||B.ambangBln, asal: (D&&D.asal)||[] }; }
 function lpTetap(){ var a=(LPA&&LPA.tetap)||{}, T=LaporanDocx.TETAP;
   return { dasar:a.dasar||T.dasar, gambaran:a.gambaran||T.gambaran, kegiatan:a.kegiatan||T.kegiatan, maksud:a.maksud||T.maksud }; }
 function lpKetKategori(){ var k=lpOpsi().ambangKec; return 'Tinggi ≥ '+k.tinggi+', Sedang '+k.sedang+'–'+(k.tinggi-1)+', Rendah '+(k.sedang>2?'1–'+(k.sedang-1):'1')+', Nihil 0 kejadian.'; }
