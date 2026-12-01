@@ -955,7 +955,7 @@ function masuk(){
   if(ME.wajibGanti){ bukaGanti(true); return; }
   tampil('aplikasi');
   $('#btnAkun').textContent = ME.nama.split(' ')[0] + ' ▾';
-  $('#infoAkun').innerHTML = '<b style="color:var(--teks)">'+esc(ME.nama)+'</b><br>'+esc(ME.username)+' · '+esc(ME.peran)+'<br><small style="font-size:12px;opacity:.85">'+(Ingat.ada()?'Diingat di perangkat ini sampai '+new Date(Ingat.data().s).toLocaleDateString('id-ID',{ day:'numeric', month:'short', year:'numeric' })+' (diperpanjang saat dibuka)':'Keluar otomatis setelah 1 jam tanpa aktivitas')+'</small>';
+  $('#infoAkun').innerHTML = '<b style="color:var(--teks)">'+esc(ME.nama)+'</b><br>'+esc(ME.username)+(isAdmin()?' · '+esc(ME.peran):'')+'<br><small style="font-size:12px;opacity:.85">'+(Ingat.ada()?'Diingat di perangkat ini sampai '+new Date(Ingat.data().s).toLocaleDateString('id-ID',{ day:'numeric', month:'short', year:'numeric' })+' (diperpanjang saat dibuka)':'Keluar otomatis setelah 1 jam tanpa aktivitas')+'</small>';
   muatData();
   if(Date.now()-terakhirGoogle > 60*1000) jagaSesi(true);
   setTimeout(function(){ if(ME) Notif.setelahMasuk(); }, 1500);
@@ -5012,7 +5012,7 @@ function agPulihkan(jenis, id, btn){
 }
 function agBerkasHTML(x, jenis){
   var h=x.berkas.map(function(b){ return '<button class="btn kecil" onclick="agLihatBerkas(\''+jenis+'\',\''+esc(x.id)+'\',\''+esc(b.id)+'\')">📎 '+esc(b.nama)+'</button>'; }).join('');
-  if(x.berkasTerkunci) h+='<span class="sub">🔒 '+x.berkasTerkunci+' berkas · surat rahasia tidak dapat dibuka dengan akun Lihat</span>';
+  if(x.berkasTerkunci) h+='<span class="sub">🔒 '+x.berkasTerkunci+' berkas tidak tersedia</span>';
   return h ? '<div class="berkas" style="margin-top:0">'+h+'</div>' : '–';
 }
 function agLihatBerkas(jenis, idSurat, id){
@@ -5186,7 +5186,7 @@ function agEkspor(){
     XLSX.utils.book_append_sheet(wb, lebar(XLSX.utils.json_to_sheet(rk.length?rk:[{'No. Agenda':'(tidak ada data)'}]),rk), 'Surat Keluar');
     var f=filterAgenda, ket=[f.tahun?'Tahun '+f.tahun:'', f.bulan?'Bulan '+AG_BULAN[+f.bulan-1]:'', f.sifat?'Sifat '+f.sifat:'', f.status?'Status '+f.status+' (surat masuk)':'', f.q?'Cari "'+f.q+'"':''].filter(String).join(', ')||'Semua';
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Buku Agenda Surat · '+tpNilai('nama')+' '+tpNilai('organisasi')],['Diunduh',waktuIndo(new Date(Date.now()+7*3600e3).toISOString().replace('T',' '))],
-      ['Oleh',ME.nama+' ('+ME.peran+')'],['Saringan',ket],['Surat masuk',m.length],['Surat keluar',k.length]].concat(ME.peran==='Lihat'?[['Catatan','Nama pengirim perorangan disamarkan']]:[])), 'Info');
+      ['Oleh',ME.nama+(isAdmin()?' ('+ME.peran+')':'')],['Saringan',ket],['Surat masuk',m.length],['Surat keluar',k.length]]), 'Info');
     XLSX.writeFile(wb, 'agenda-surat-ppud-'+D.hariIni+'.xlsx');
   }).catch(function(e){ toast(e.message); });
 }
@@ -5211,7 +5211,7 @@ function eksporExcel(){
     var ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'No. Kasus':'(tidak ada data)'}]); ws['!cols']=Object.keys(rows[0]||{a:1}).map(function(){ return {wch:18}; });
     XLSX.utils.book_append_sheet(wb, ws, 'Kasus');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(riw.length?riw:[{'No. Kasus':'(tidak ada data)'}]), 'Riwayat Tahapan');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Rekap kasus'+(filterKasus.per?' · '+perLabel(filterKasus.per):'')+' · '+tpNilai('nama')+' · '+tpNilai('organisasi')],['Diunduh',waktuIndo(new Date(Date.now()+7*3600e3).toISOString().replace('T',' ')),],['Oleh',ME.nama+' ('+ME.peran+')'],['Filter',ketFilter()],['Jumlah kasus',list.length]]), 'Info');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Rekap kasus'+(filterKasus.per?' · '+perLabel(filterKasus.per):'')+' · '+tpNilai('nama')+' · '+tpNilai('organisasi')],['Diunduh',waktuIndo(new Date(Date.now()+7*3600e3).toISOString().replace('T',' ')),],['Oleh',ME.nama+(isAdmin()?' ('+ME.peran+')':'')],['Filter',ketFilter()],['Jumlah kasus',list.length]]), 'Info');
     XLSX.writeFile(wb, namaFile('xlsx'));
   }).catch(function(e){ toast(e.message); });
 }
@@ -7552,7 +7552,7 @@ function bukaMenuHP(){
   var kel=[['Penegakan',['beranda','aduan','kasus','bestie','laporan']],['Jadwal',['kalender','piket']],['Surat',['agenda','surat']]];
   var h2=kel.map(function(k){ var isi=k[1].map(tab).join(''); return isi?'<h3>'+k[0]+'</h3><div class="lbGrid">'+isi+'</div>':''; }).join('');
   var bg=document.createElement('div'); bg.className='lembarBg'; bg.id='lembarMenu';
-  bg.innerHTML='<div class="lembar" role="dialog" aria-modal="true" aria-label="Menu"><div class="pegang"></div><div class="lbKep"><div><b>'+esc(ME.nama||ME.username)+'</b><span class="sub">'+esc(ME.peran)+'</span></div>'+
+  bg.innerHTML='<div class="lembar" role="dialog" aria-modal="true" aria-label="Menu"><div class="pegang"></div><div class="lbKep"><div><b>'+esc(ME.nama||ME.username)+'</b>'+(isAdmin()?'<span class="sub">'+esc(ME.peran)+'</span>':'')+'</div>'+
     '<button type="button" class="x" aria-label="Tutup">×</button></div>'+h2+'</div>';
   document.body.appendChild(bg); kunciGulir(true);
   bg.addEventListener('click', function(e){
@@ -7783,7 +7783,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='09ce97332b93';
+var VERSI_HALAMAN='4289b059df2e';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
@@ -7998,7 +7998,7 @@ var Chat=(function(){
     var m=$('#chM'); if(!m) return;
     var dekat=m.scrollHeight-m.scrollTop-m.clientHeight<80, h='';
     if(S.lagi) h+='<div class="chLama"><button class="btn kecil" data-c="lama">Muat pesan lebih lama</button></div>';
-    if(S.info.jenis==='kasus') h+='<div class="chInfo kasus">Diskusi ini dapat dibaca semua akun, termasuk akun Lihat. Jangan menulis data pribadi (NIK, nomor HP, alamat lengkap) pelapor atau pelanggar.</div>';
+    if(S.info.jenis==='kasus') h+='<div class="chInfo kasus">Diskusi ini dapat dibaca semua pengguna dashboard. Jangan menulis data pribadi (NIK, nomor HP, alamat lengkap) pelapor atau pelanggar.</div>';
     if(S.info.akses==='pantau') h+='<div class="chInfo">Mode pantau — hanya baca.</div>';
     if(!S.pesan.length) h+='<div class="chKosong">Belum ada pesan. '+(S.info.akses==='anggota'?'Mulai percakapan di bawah.':'')+'</div>';
     var hari='';
