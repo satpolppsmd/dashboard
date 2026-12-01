@@ -403,6 +403,9 @@ input:-webkit-autofill{animation-name:lgOto;animation-duration:1ms}@keyframes lg
 @media print{header.top,nav.tab,.alat,.aksi,.btn{display:none!important}main{padding:0}}
 /* Laporan penegakan */
 .lpK{margin-bottom:12px}.lpJ{font-weight:600;margin-bottom:10px}.lpSubJ{font-weight:600;font-size:13px;margin:4px 0 6px;color:var(--abu)}
+.ptW{display:flex;flex-direction:column;gap:6px}.ptJ{font-weight:600;font-size:14px}.ptPil{display:flex;flex-wrap:wrap;gap:6px;min-height:24px}.ptChip{border:1px solid var(--garis);background:var(--latar2);color:var(--teks);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.ptDaftar{max-height:200px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--garis);border-radius:10px;background:var(--putih)}.ptB{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--garis);font-weight:400!important;cursor:pointer;margin:0}.ptB:last-child{border-bottom:0}.ptB.sembunyi{display:none!important}.ptB input{width:auto!important;min-height:0!important;margin-top:3px}.ptB small{display:block;color:var(--abu);font-size:12px}
+.rpK{margin-bottom:8px;padding:12px}.rpAng{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center}.rpAng span{font-size:11px;color:var(--abu)}.rpAng i{display:block;font-style:normal;font-size:18px;font-weight:700;color:var(--teks)}.rpStat .v{font-variant-numeric:tabular-nums}.rpUrutM button{font-size:12px;white-space:nowrap;flex:0 0 auto}.rpUrutM::-webkit-scrollbar{display:none}
 .lpTblW{overflow-x:auto}.lpT{font-size:13px}.lpT th,.lpT td{padding:6px 8px}
 .lpGrafik{margin-top:10px}.lpGrafik img{width:100%;border:1px solid var(--garis);border-radius:8px;background:#fff;display:block}
 .lpWarn{background:var(--kuningbg);border:1px solid var(--kuninggaris);color:var(--kuningtx);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:13px}
@@ -797,7 +800,7 @@ var nMuat=0; function muat(on){ nMuat+=on?1:-1; var b=$('.muat'); if(nMuat>0&&!b
 
 /* Permintaan baca diulang sekali (jeda 1 dtk) bila gagal tersambung; permintaan simpan tidak diulang supaya tidak dobel.
    Setiap permintaan dicatat (aksi, lama, lama di server, dari simpanan/tidak) untuk halaman #kinerja. */
-var API_BACA = { laporanOtomatisDaftar:1, laporanOtomatisUnduh:1, cadanganDaftar:1, cadanganUnduh:1, laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
+var API_BACA = { rekapPersonel:1, laporanOtomatisDaftar:1, laporanOtomatisUnduh:1, cadanganDaftar:1, cadanganUnduh:1, laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
 function catatKinerja(x){ try{ var l=JSON.parse(localStorage.getItem('ppud_kinerja')||'[]'); l.push(x); if(l.length>200) l=l.slice(-200); localStorage.setItem('ppud_kinerja', JSON.stringify(l)); }catch(e){} }
 /* ---------- Ingat saya: tetap masuk 30 hari di perangkat ini ----------
    Kunci perangkat (ppud_ingat {u, r, s}) dipakai untuk meminta sesi baru (aksi loginIngat) saat sesi 1 jam berakhir;
@@ -3053,6 +3056,7 @@ var IKON_NAV = {
   surat: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/>',
   agenda: '<path d="M5 4h14l2 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/><path d="M3 13h5l1.5 3h5l1.5-3h5M8 8h8"/>',
   laporan: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  personel: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
   piket: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   libur: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
@@ -3077,6 +3081,7 @@ function render(){
   if(isAdmin()) menu.push(['bestie','BESTIE']);
   if(isAdmin()) menu.push(['surat','Surat']);
   if(isAdmin()) menu.push(['laporan','Laporan']);
+  if(isUtama()) menu.push(['personel','<span class="lbD">Rekap Personel</span><span class="lbM">Personel</span>']);
   var navGulir=$('#nav').scrollLeft;
   NAV_MENU=menu;
   $('#nav').innerHTML = menu.map(function(m){ return '<a href="#'+m[0]+'" class="'+(bag[0]===m[0]?'on':'')+(TAB_HP.indexOf(m[0])<0?' hpLain':'')+'"><span class="ic only-mob"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON_NAV[m[0]]||'')+'</svg></span><span class="lb">'+m[1]+'</span>'+(m[2]?'<span class="n">'+m[2]+'</span>':'')+'</a>'; }).join('');
@@ -3090,7 +3095,7 @@ function render(){
   var f = { beranda: vBeranda, aduan: vAduan, kasus: bag[1] ? function(){ vDetail(decodeURIComponent(bag[1])); } : vKasus, kalender: vKalender, piket: function(){ vPiket(bag); }, libur: keP('libur'), pengguna: keP('pengguna'),
     pengaturan: function(){ rPengaturan(bag); },
     bestie: bag[1] ? function(){ vBestieSesi(decodeURIComponent(bag[1])); } : vBestie,
-    surat: function(){ rSurat(bag); }, laporan: vLaporan, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja }[bag[0]] || vBeranda;
+    surat: function(){ rSurat(bag); }, laporan: vLaporan, personel: vPersonel, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja }[bag[0]] || vBeranda;
   f(); window.scrollTo(0,0); animasiHalaman(h, hantu); geserGarisNav();
   Antrian.tandaiHalaman(bag);
   var aktif=$('#nav a.on'); if(aktif && aktif.scrollIntoView && window.innerWidth<=760){ var n=$('#nav'), ke=Math.max(0, aktif.offsetLeft-(n.clientWidth-aktif.offsetWidth)/2); if(n.scrollTo && !gerakDikurangi()) n.scrollTo({ left:ke, behavior:'smooth' }); else n.scrollLeft=ke; }
@@ -3586,12 +3591,13 @@ function formTahap(no, id){
     '<div class="pn sub" id="tTenggat" style="grid-column:1/-1"></div>'+
     (r.idSurat?'<div class="pn sub" style="grid-column:1/-1">Entri ini tertaut ke Surat Peringatan di menu Surat: tanggal, hitungan tenggat, dan nomor surat ikut berubah di surat itu.</div>':'')+
     '<label>Nomor surat<input id="tNo" maxlength="150" value="'+esc(r.nomorSurat)+'" placeholder="Kosongkan bila tidak ada surat"></label>'+
-    '<label>Petugas pelaksana<input id="tPet" maxlength="300" value="'+esc(r.petugas)+'"></label>'+
+    petugasPilihHTML(r)+
     '<label class="pn">Catatan<textarea id="tCat">'+esc(r.catatan)+'</textarea></label>'+
     (r.berkas.length?'<div class="pn" style="grid-column:1/-1"><span class="sub">Berkas tersimpan (centang untuk menghapus)</span>'+r.berkas.map(function(b){ return '<label style="flex-direction:row;gap:6px;align-items:center;font-weight:400"><input type="checkbox" class="hb" value="'+esc(b.id)+'" style="width:auto;min-height:0"> '+esc(b.nama)+'</label>'; }).join('')+'</div>':'')+
     '<label class="pn">Tambah berkas (foto/PDF, maks 5 MB per berkas)<input type="file" id="tFile" multiple accept="image/*,application/pdf"></label><div class="pn sub" id="tFileInfo" style="grid-column:1/-1"></div>'+
     '</div><div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">Simpan</button></div>');
   $('#tHit').value = r.hitungan==='24 Jam' ? '24 Jam' : 'Hari Kerja'; if(r.idSurat) $('#tT').disabled=true;
+  petugasPilihPasang();
   var upd=function(){ var t=$('#tT').value, tg=$('#tTgl').value, n=D.tenggatHari[t], j24=$('#tHit').value==='24 Jam';
     $('#tHitW').classList.toggle('hide', !n);
     $('#tTenggat').innerHTML = n&&tg ? 'Tenggat otomatis: <b>'+esc(tglIndo(j24?tglKe(tg,n):tambahHK(tg,n),true))+'</b> ('+(j24?n+' x 24 jam':n+' hari kerja')+' sejak tanggal surat)' : (t?'Tahap ini tidak memiliki tenggat.':''); };
@@ -3602,7 +3608,7 @@ function formTahap(no, id){
     btn.disabled=true; btn.textContent='Menyiapkan berkas…';
     Promise.all(files.map(siapkanBerkas)).then(function(berkas){
       btn.disabled=false; btn.textContent='Simpan';
-      var data={ no:no, tahap:$('#tT').value, tanggal:$('#tTgl').value, nomorSurat:$('#tNo').value, petugas:$('#tPet').value, catatan:$('#tCat').value, berkas:berkas, hitungan:$('#tHit').value,
+      var data={ no:no, tahap:$('#tT').value, tanggal:$('#tTgl').value, nomorSurat:$('#tNo').value, petugas:petugasNilai().petugas, idPetugas:petugasNilai().idPetugas, catatan:$('#tCat').value, berkas:berkas, hitungan:$('#tHit').value,
         hapusBerkas: $$('.hb').filter(function(c){ return c.checked; }).map(function(c){ return c.value; }) };
       if(id){ data.id=id; kirim(btn,'ubahTahap',data,'Tahap diperbarui'); } else { data.idKirim=idKirim; kirim(btn,'catatTahap',data,'Tahap dicatat'); }
     }).catch(function(err){ btn.disabled=false; btn.textContent='Simpan'; g.textContent=err.message; });
@@ -5843,6 +5849,118 @@ function lpAwal(){
   var twLalu=Math.floor((bl-1)/3), blLalu=bl-1;
   return { cakupan:'periode', jenis:'triwulan', tahun: twLalu?th:th-1, tw: twLalu||4, bulan: blLalu||12, sumber:'sheet', data:null, h:null, n:null, ubah:{}, ttd:'kabid', tanggal:t, sibuk:false, sumber:'kasus' };
 }
+/* ---------- REKAP PERSONEL (Admin Utama) ----------
+   Per pegawai: entri tahap sebagai petugas, kasus ditangani, kasus selesai + rata-rata hari kerja, piket malam yang sudah lewat.
+   Dihitung di server (rekapPersonel); periode sendiri (RP_PER), jenisnya ikut pilihan periode bersama. */
+var RP_PER=null, RP_URUT='tahap';
+function vPersonel(){
+  if(!isUtama()){ vBeranda(); return; }
+  if(!RP_PER) RP_PER=perSalin(perBersama());
+  $('#isi').innerHTML='<div class="kepalaB"><h1>Rekap Personel</h1><div class="alatB"><button class="btn" id="rpXls" disabled>⬇ Excel</button></div></div>'+
+    perAlat('rpPer', RP_PER, false)+'<div id="rpIsi" style="margin-top:12px">Memuat…</div>';
+  perPasang('rpPer', RP_PER, function(q){ RP_PER=q; perSetel(q); vPersonel(); });
+  var r=perRentang(RP_PER), p=perSalin(RP_PER);
+  api('rekapPersonel',{ dari:r.a, sampai:r.b }).then(function(j){
+    if(location.hash.replace(/^#\/?/,'').split('/')[0]!=='personel' || perBanding(p,RP_PER) || p.j!==RP_PER.j) return;
+    rpGambar(j, p);
+  }).catch(function(e){ var el=$('#rpIsi'); if(el) el.innerHTML='<div class="kartu galat">'+esc(e.message)+'</div>'; });
+}
+function rpUrut(L){
+  var k=RP_URUT; return L.slice().sort(function(a,b){
+    if(k==='nama') return String(a.nama).localeCompare(String(b.nama),'id');
+    var x=a[k], y=b[k]; if(k==='rata'){ x=x==null?1e9:x; y=y==null?1e9:y; return x-y || String(a.nama).localeCompare(String(b.nama),'id'); }
+    return (y-x) || String(a.nama).localeCompare(String(b.nama),'id'); }); }
+function rpGambar(j, p){
+  var el=$('#rpIsi'); if(!el) return;
+  var L=rpUrut(j.baris), ada=L.filter(function(x){ return x.tahap||x.piket||x.selesai; });
+  var tot=function(f){ return L.reduce(function(s,x){ return s+(x[f]||0); },0); };
+  var hk=function(v){ return v==null?'–':String(v).replace('.',',')+' hk'; };
+  var kol=[['nama','Nama'],['tahap','Entri tahap'],['kasus','Kasus ditangani'],['selesai','Kasus selesai'],['rata','Rata-rata selesai'],['piket','Piket malam']];
+  var th=kol.map(function(c,i){ return '<th'+(i?' style="text-align:right;white-space:nowrap"':'')+'><a href="javascript:void 0" data-u="'+c[0]+'" style="color:inherit;text-decoration:none">'+c[1]+(RP_URUT===c[0]?' ▾':'')+'</a></th>'; }).join('');
+  var baris=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai;
+    return '<tr'+(redup?' style="opacity:.55"':'')+'><td><b>'+esc(x.nama)+'</b>'+(x.jabatan?'<div class="sub" style="font-size:12px">'+esc(x.jabatan)+'</div>':'')+(x.aktif?'':'<div class="sub" style="font-size:12px">Tidak aktif</div>')+'</td>'+
+      '<td style="text-align:right">'+x.tahap+'</td><td style="text-align:right">'+x.kasus+'</td><td style="text-align:right">'+x.selesai+'</td><td style="text-align:right;white-space:nowrap">'+hk(x.rata)+'</td><td style="text-align:right">'+x.piket+'</td></tr>'; };
+  var kartu=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai;
+    return '<div class="kartu rpK"'+(redup?' style="opacity:.55"':'')+'><b>'+esc(x.nama)+'</b>'+(x.jabatan?'<div class="sub" style="font-size:12px">'+esc(x.jabatan)+(x.aktif?'':' · Tidak aktif')+'</div>':'')+
+      '<div class="rpAng"><span><i>'+x.tahap+'</i>tahap</span><span><i>'+x.kasus+'</i>kasus</span><span><i>'+x.selesai+'</i>selesai</span><span><i>'+(x.rata==null?'–':String(x.rata).replace('.',','))+'</i>rata hk</span><span><i>'+x.piket+'</i>piket</span></div></div>'; };
+  var catatan=[];
+  if(j.dicocokkan) catatan.push(j.dicocokkan+' entri tahap lama dicocokkan otomatis dari nama yang diketik.');
+  if(j.tanpaPetugas) catatan.push(j.tanpaPetugas+' entri tahap tidak mencantumkan petugas.');
+  el.innerHTML=
+    '<div class="grid g3s rpStat"><div class="stat" style="cursor:default"><div class="l">Pegawai bertugas</div><div class="v">'+ada.length+'</div></div><div class="stat" style="cursor:default"><div class="l">Tugas tahap (per orang)</div><div class="v">'+tot('tahap')+'</div></div><div class="stat" style="cursor:default"><div class="l">Giliran piket</div><div class="v">'+tot('piket')+'</div></div></div>'+
+    '<p class="sub" style="margin:10px 0">Kasus selesai = kasus yang pernah ia tangani dan ditutup dalam periode ini. Rata-rata = hari kerja dari tanggal dibuka sampai selesai (libur & akhir pekan tidak dihitung). Piket = giliran yang sudah lewat; pengganti yang dihitung.</p>'+
+    '<div class="only-desk"><table class="t" id="rpTbl"><thead><tr>'+th+'</tr></thead><tbody>'+L.map(baris).join('')+'</tbody></table></div>'+
+    '<div class="only-mob"><div class="sub" style="font-size:12px;margin-bottom:4px">Urutkan menurut</div><div class="seg rpUrutM" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none">'+kol.map(function(c){ return '<button type="button" data-u="'+c[0]+'" class="'+(RP_URUT===c[0]?'on':'')+'">'+c[1].replace('Rata-rata selesai','Rata-rata').replace('Kasus ditangani','Kasus').replace('Entri tahap','Tahap')+'</button>'; }).join('')+'</div>'+L.map(kartu).join('')+'</div>'+
+    (catatan.length?'<p class="sub" style="margin-top:10px">'+esc(catatan.join(' '))+'</p>':'')+
+    (j.luar.length?'<details class="kartu" style="margin-top:12px"><summary><b>Nama di luar daftar pegawai</b> <span class="sub">('+j.luar.length+')</span></summary><p class="sub">Tertulis di kolom petugas tetapi tidak cocok dengan Data pegawai, jadi tidak masuk rekap per orang.</p>'+
+      j.luar.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--garis)"><span>'+esc(x.nama)+'</span><span class="sub">'+x.n+' entri</span></div>'; }).join('')+'</details>':'');
+  el.onclick=function(e){ var a=e.target.closest('[data-u]'); if(!a) return; RP_URUT=a.getAttribute('data-u'); rpGambar(j, p); };
+  var bx=$('#rpXls'); if(bx){ bx.disabled=false; bx.onclick=function(){ rpExcel(j, p); }; }
+}
+function rpExcel(j, p){
+  toast('Menyiapkan Excel…');
+  muatSkrip('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js').then(function(){
+    var L=rpUrut(j.baris), wb=XLSX.utils.book_new();
+    var aoa=[['Rekap Personel · '+perLabel(p)],['Periode '+tglIndo(j.dari,true)+' – '+tglIndo(j.sampai,true)],['Dibuat '+(function(d){ var z=function(x){ return ('0'+x).slice(-2); }; return waktuIndo(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); })(new Date())+' · '+(ME.nama||ME.username)],[],
+      ['No','Nama','Jabatan','Status','Entri tahap sebagai petugas','Kasus ditangani','Kasus selesai (ditutup dalam periode)','Rata-rata hari kerja sampai selesai','Piket malam (sudah lewat)']];
+    L.forEach(function(x,i){ aoa.push([i+1, x.nama, x.jabatan, x.aktif?'Aktif':'Tidak aktif', x.tahap, x.kasus, x.selesai, x.rata==null?'':x.rata, x.piket]); });
+    aoa.push([]); aoa.push(['Keterangan: hari kerja tidak menghitung Sabtu, Minggu, dan hari libur. Piket dihitung untuk petugas yang benar-benar bertugas (pengganti).']);
+    if(j.dicocokkan) aoa.push([j.dicocokkan+' entri tahap lama dicocokkan otomatis dari nama yang diketik.']);
+    var ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:5},{wch:40},{wch:32},{wch:11},{wch:14},{wch:14},{wch:16},{wch:18},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, ws, 'Rekap Personel');
+    if(j.luar.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Nama tertulis','Jumlah entri']].concat(j.luar.map(function(x){ return [x.nama, x.n]; }))), 'Di luar daftar pegawai');
+    XLSX.writeFile(wb, 'rekap-personel-'+j.dari.slice(0,7)+(p.j==='bulanan'?'':'-'+p.j)+'.xlsx');
+  }).catch(function(e){ toast('Gagal membuat Excel: '+e.message); });
+}
+
+/* Pilih petugas di form tahap: centang dari Data pegawai (D.pegawaiPilih) + kolom teks untuk yang di luar daftar.
+   Entri lama tanpa ID dicocokkan dari teksnya (petugasCocok, sama dengan server). */
+function petugasCocok(teks, peg){
+  var norm=function(x){ return String(x||'').toLowerCase().replace(/[.'`]/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim()
+    .replace(/\b(moch|moh|mochamad|mochammad|mohamad|mohammad|muh|muhamad|muhammad|mukhamad|m)\b/g,'muh'); };
+  var gd=/^(drs|dra|dr|ir|h|hj|prof)\s+/;
+  var kunci=peg.map(function(p){ var k=norm(String(p.nama||'').split(',')[0]); while(gd.test(k)) k=k.replace(gd,''); return { id:String(p.id), k:k, w:k.split(' ') }; }).filter(function(x){ return x.k; });
+  var ids=[], luar=[];
+  String(teks||'').split(/[;\n\/&+]|,|\bdan\b/i).forEach(function(seg){
+    var asli=seg.trim(); if(!asli) return;
+    if(/^([A-Za-z]{1,4}\.\s?){1,3}[A-Za-z]{0,4}\.?$/.test(asli)) return;
+    var g=norm(asli); while(gd.test(g)) g=g.replace(gd,''); if(!g) return;
+    var c=kunci.filter(function(x){ return x.k===g; });
+    if(!c.length && g.indexOf(' ')>0) c=kunci.filter(function(x){ return x.k.indexOf(g+' ')===0 || g.indexOf(x.k+' ')===0; });
+    if(!c.length && g.indexOf(' ')<0 && g.length>=3) c=kunci.filter(function(x){ return x.w[0]===g; });
+    if(c.length===1){ if(ids.indexOf(c[0].id)<0) ids.push(c[0].id); } else luar.push(asli);
+  });
+  return { ids:ids, luar:luar };
+}
+function petugasPilihHTML(r){
+  var P=D.pegawaiPilih||[];
+  if(!P.length) return '<label>Petugas pelaksana<input id="tPet" maxlength="300" value="'+esc(r.petugas)+'"></label>';
+  var ids=(r.idPetugas||[]).slice(), c=petugasCocok(r.petugas, P), lain;
+  if(ids.length){ var nama={}; P.forEach(function(p){ nama[p.id]=p.nama; });
+    lain=c.luar.filter(function(t){ return !ids.some(function(id){ return nama[id] && String(nama[id]).indexOf(t)===0; }); }).join(', '); }
+  else { ids=c.ids; lain=c.luar.join(', '); }
+  return '<div class="pn ptW" style="grid-column:1/-1"><span class="ptJ">Petugas pelaksana</span><div class="ptPil" id="ptPil"></div>'+
+    '<input type="search" id="ptCari" placeholder="Cari nama pegawai…" autocomplete="off">'+
+    '<div class="ptDaftar" id="ptDaftar">'+P.map(function(p){ return '<label class="ptB"><input type="checkbox" value="'+esc(p.id)+'"'+(ids.indexOf(p.id)>=0?' checked':'')+'><span><b>'+esc(p.nama)+'</b>'+(p.jabatan?'<small>'+esc(p.jabatan)+'</small>':'')+'</span></label>'; }).join('')+'</div>'+
+    '<span class="sub" style="font-size:13px;margin-top:4px">Petugas lain di luar daftar (opsional)</span><input id="ptLain" maxlength="200" value="'+esc(lain)+'" placeholder="mis. Polsek Jatinangor, Kecamatan"></div>';
+}
+function petugasPilihPasang(){
+  var D2=$('#ptDaftar'); if(!D2) return;
+  var nama={}; (D.pegawaiPilih||[]).forEach(function(p){ nama[p.id]=p.nama; });
+  var pil=function(){ var on=$$('#ptDaftar input:checked').map(function(c){ return c.value; });
+    $('#ptPil').innerHTML=on.length?on.map(function(id){ return '<button type="button" class="ptChip" data-id="'+esc(id)+'">'+esc(String(nama[id]||id).split(',')[0])+' ×</button>'; }).join(''):'<span class="sub">Belum ada yang dipilih</span>'; };
+  D2.addEventListener('change', pil);
+  $('#ptPil').addEventListener('click', function(e){ var b=e.target.closest('.ptChip'); if(!b) return; var c=D2.querySelector('input[value="'+b.getAttribute('data-id')+'"]'); if(c){ c.checked=false; pil(); } });
+  $('#ptCari').addEventListener('input', function(){ var q=this.value.toLowerCase().trim(); $$('#ptDaftar .ptB').forEach(function(l){ l.classList.toggle('sembunyi', !!q && l.textContent.toLowerCase().indexOf(q)<0); }); });
+  pil();
+}
+function petugasNilai(){
+  if(!$('#ptDaftar')) return { petugas:$('#tPet')?$('#tPet').value:'', idPetugas:[] };
+  var nama={}; (D.pegawaiPilih||[]).forEach(function(p){ nama[p.id]=p.nama; });
+  var ids=$$('#ptDaftar input:checked').map(function(c){ return c.value; }), lain=$('#ptLain').value.trim();
+  return { petugas: ids.map(function(id){ return nama[id]; }).concat(lain?[lain]:[]).join('; '), idPetugas: ids };
+}
+
 function vLaporan(){
   if(!isAdmin()){ location.hash='beranda'; return; }
   if(!LP) LP=lpAwal();
@@ -7533,7 +7651,7 @@ function simpanCuplikan(h){   // salinan tampilan halaman yang akan ditinggalkan
   c.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
   CUPLIKAN[rutePindah]=c;
 }
-var rutePindah='', URUT_RUTE=['beranda','aduan','kasus','kalender','piket','agenda','bestie','surat','laporan','pengaturan','libur','pengguna','kinerja'];
+var rutePindah='', URUT_RUTE=['beranda','aduan','kasus','kalender','piket','agenda','bestie','surat','laporan','personel','pengaturan','libur','pengguna','kinerja'];
 function gerakDikurangi(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function arahRute(dari, ke){   // 1 = maju (masuk dari kanan), -1 = mundur
   var a=dari.split('/'), b=ke.split('/'), ia=URUT_RUTE.indexOf(a[0]), ib=URUT_RUTE.indexOf(b[0]);
@@ -7693,7 +7811,7 @@ function bukaMenuHP(){
   NAV_MENU.forEach(function(m){ ada[m[0]]=1; nama[m[0]]=String(m[1]).replace(/<span class="lbD">([^<]*)<\/span>.*$/,'$1').replace(/<[^>]+>/g,''); if(m[2]) badge[m[0]]=m[2]; });
   var ubin=function(id, label, aksi, kls, n){ return '<button type="button" class="lbT'+(kls?' '+kls:'')+'" data-'+(aksi?'aksi="'+aksi:'rute="'+id)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON_NAV[aksi||id]||'')+'</svg><span>'+esc(label)+'</span>'+(n?'<span class="n">'+n+'</span>':'')+'</button>'; };
   var tab=function(id){ return ada[id] ? ubin(id, id==='beranda'?'Beranda':nama[id], null, b0===id?'on':'', badge[id]) : ''; };
-  var kel=[['Penegakan',['beranda','aduan','kasus','bestie','laporan']],['Jadwal',['kalender','piket']],['Surat',['agenda','surat']]];
+  var kel=[['Penegakan',['beranda','aduan','kasus','bestie','laporan','personel']],['Jadwal',['kalender','piket']],['Surat',['agenda','surat']]];
   var h2=kel.map(function(k){ var isi=k[1].map(tab).join(''); return isi?'<h3>'+k[0]+'</h3><div class="lbGrid">'+isi+'</div>':''; }).join('');
   var bg=document.createElement('div'); bg.className='lembarBg'; bg.id='lembarMenu';
   bg.innerHTML='<div class="lembar" role="dialog" aria-modal="true" aria-label="Menu"><div class="pegang"></div><div class="lbKep"><div><b>'+esc(ME.nama||ME.username)+'</b>'+(isAdmin()?'<span class="sub">'+esc(ME.peran)+'</span>':'')+'</div>'+
@@ -7927,7 +8045,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='cc7da16d1da1';
+var VERSI_HALAMAN='59544530d660';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
