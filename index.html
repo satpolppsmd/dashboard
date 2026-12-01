@@ -446,6 +446,8 @@ input:-webkit-autofill{animation-name:lgOto;animation-duration:1ms}@keyframes lg
 .pkKAtas{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pkPeg{max-height:320px}
 @media(max-width:760px){.pkMx th.nm{min-width:118px;max-width:140px;padding:3px 6px;font-size:12px}.pkMx th.nm span{font-size:11px}.pkMx th,.pkMx td{min-width:24px;height:24px}.pkB{grid-template-columns:40px 1fr;padding:8px 10px}.pkB.tb{margin-left:12px}.pkKL{grid-template-columns:minmax(0,1fr)}.pkTab{display:flex;width:100%}.pkTab button{flex:1}}
+.cdL{margin-top:10px;display:flex;flex-direction:column;gap:10px}.cdT{font-size:12.5px;font-weight:700;color:var(--abu);margin-bottom:4px}
+.cdR{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--garis);border-radius:9px;margin-top:4px;background:var(--latar2)}
 /* ---- chat diskusi ---- */
 .chFab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:70;width:56px;height:56px;border-radius:50%;border:0;background:var(--biru);color:#fff;box-shadow:0 6px 18px rgba(16,32,80,.32);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .chFab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -681,7 +683,7 @@ var nMuat=0; function muat(on){ nMuat+=on?1:-1; var b=$('.muat'); if(nMuat>0&&!b
 
 /* Permintaan baca diulang sekali (jeda 1 dtk) bila gagal tersambung; permintaan simpan tidak diulang supaya tidak dobel.
    Setiap permintaan dicatat (aksi, lama, lama di server, dari simpanan/tidak) untuk halaman #kinerja. */
-var API_BACA = { laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
+var API_BACA = { cadanganDaftar:1, cadanganUnduh:1, laporanAtur:1, laporanSumber:1, data:1, berkas:1, suratData:1, bestieData:1, bestieRekap:1, daftarPengguna:1, cariTempat:1, agendaBerkas:1, agendaArsipData:1, logAktivitas:1, statusSistem:1, kategoriDaftar:1 };
 function catatKinerja(x){ try{ var l=JSON.parse(localStorage.getItem('ppud_kinerja')||'[]'); l.push(x); if(l.length>200) l=l.slice(-200); localStorage.setItem('ppud_kinerja', JSON.stringify(l)); }catch(e){} }
 /* ---------- Ingat saya: tetap masuk 30 hari di perangkat ini ----------
    Kunci perangkat (ppud_ingat {u, r, s}) dipakai untuk meminta sesi baru (aksi loginIngat) saat sesi 1 jam berakhir;
@@ -3977,21 +3979,64 @@ function vPgLog(){
 function vPgStatus(){
   $('#isi').innerHTML=pgBar()+'<div class="kepalaB"><h2 style="margin:0">Status sistem</h2><div class="alatB"><button class="btn" id="pgSU">Periksa ulang</button><button class="btn utama" id="pgSK">Kirim ulang salinan Cloudflare</button></div></div><div id="pgSL" class="sub">Memeriksa…</div>';
   var nama={ data:'Data dashboard', surat:'Data surat' }, varian={ A:'lengkap', L:'akun Lihat', U:'Admin Utama', X:'Admin' };
+  var NAMA_PEMICU={ dorongBerkala:'Tiap menit: salinan Cloudflare, cadangan malam, pemeriksaan kesehatan', pushJadwal:'Tiap 5 menit: notifikasi HP terjadwal', emailMingguan:'Email mingguan (Senin)', sinkronLibur:'Sinkron hari libur (Minggu)' };
+  var DAFTAR=null, tampilDaftar=false;
+  var pill=function(ok, t){ return '<span class="pill '+(ok?'p-hijau':'p-merah')+'">'+(t||(ok?'Normal':'Perlu dicek'))+'</span>'; };
+  var kepala=function(judul, ok, t){ return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+judul+'</b>'+pill(ok, t)+'</div>'; };
+  var gambarDaftar=function(){ var e=$('#pgCdL'); if(!e) return;
+    if(!tampilDaftar){ e.innerHTML=''; return; }
+    if(!DAFTAR){ e.innerHTML='<div class="sub" style="margin-top:8px">Memuat daftar…</div>'; return; }
+    var hari={}; DAFTAR.forEach(function(c){ var k=c.waktu.slice(0,10); (hari[k]=hari[k]||[]).push(c); });
+    e.innerHTML=DAFTAR.length ? '<div class="cdL">'+Object.keys(hari).sort().reverse().map(function(k){
+      return '<div class="cdH"><div class="cdT">'+esc(tglIndo(k,true))+'</div>'+hari[k].map(function(c){
+        return '<div class="cdR"><div><b>'+esc(c.jenis)+'</b> <span class="sub">'+esc(c.waktu.slice(11))+(/manual/.test(c.ket)?' · manual':'')+(/pesan/.test(c.ket)?' · '+esc((c.ket.match(/\d+ pesan, \d+ ruang/)||[''])[0]):'')+'</span></div><button class="btn kecil" data-unduh="'+esc(c.id)+'">Unduh '+(c.jenis==='Chat'?'.json':'.xlsx')+'</button></div>'; }).join('')+'</div>'; }).join('')+'</div>'
+      : '<div class="sub" style="margin-top:8px">Belum ada cadangan.</div>';
+  };
+  var muatDaftar=function(){ DAFTAR=null; gambarDaftar();
+    api('cadanganDaftar').then(function(j){ DAFTAR=j.cadangan; gambarDaftar(); var n=$('#pgCdN'); if(n) n.textContent='('+DAFTAR.length+')'; }).catch(function(e){ var x=$('#pgCdL'); if(x) x.innerHTML='<div class="galat">'+esc(e.message)+'</div>'; }); };
   var muat=function(){ $('#pgSL').textContent='Memeriksa…';
     api('statusSistem').then(function(j){ if(pgAktif()!=='status') return;
-      var cf=j.cfTerkini||[], ok=j.cfAktif && !j.cfGalat && !j.cfCekGalat;
-      $('#pgSL').innerHTML='<div class="kartu"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Salinan baca Cloudflare</b>'+(ok?'<span class="pill p-hijau">Normal</span>':'<span class="pill p-merah">Perlu dicek</span>')+'</div>'+
+      var cf=j.cfTerkini||[], okCF=j.cfAktif && !j.cfGalat && !j.cfCekGalat, cd=j.cadangan||{}, ps=j.push||{}, m=j.masalah||[];
+      var okCd=!cd.galat && !!cd.terakhir, okPs=!ps.galat, pem={}; (j.pemicu||[]).forEach(function(p){ pem[p]=1; });
+      var harus=['dorongBerkala','emailMingguan','sinkronLibur'].concat(ps.aktif?['pushJadwal']:[]);
+      var h=m.length
+        ? '<div class="kartu" style="border-color:var(--merahgaris);background:var(--merahbg)"><b style="color:var(--merah)">'+m.length+' hal perlu dicek</b><ul style="margin:6px 0 0;padding-left:18px">'+m.map(function(x){ return '<li><b>'+esc(x.judul)+'</b><div class="sub" style="word-break:break-word">'+esc(x.isi)+'</div></li>'; }).join('')+'</ul><div class="sub" style="margin-top:6px">Masalah yang bertahan lebih dari 10 menit dikirim sebagai notifikasi HP ke Admin Utama.</div></div>'
+        : '<div class="kartu" style="border-color:var(--hijaugaris,var(--garis));display:flex;gap:10px;align-items:center"><span style="font-size:22px">✅</span><div><b>Semua berjalan normal</b><div class="sub">Bila ada masalah yang bertahan lebih dari 10 menit, Admin Utama mendapat notifikasi HP.</div></div></div>';
+      h+='<div class="kartu" style="margin-top:12px">'+kepala('Cadangan otomatis', okCd, cd.galat?'Gagal':!cd.terakhir?'Belum ada':'Normal')+
+        '<dl class="pgSt"><dt>Jadwal</dt><dd>Tiap malam mulai pukul 0'+cd.jam+'.00 WIB · data dashboard, BESTIE, dan isi chat · disimpan '+cd.simpan+' hari di folder Drive "Cadangan PPUD"</dd>'+
+        '<dt>Cadangan terakhir</dt><dd>'+(cd.terakhir?esc(cd.terakhir)+(cd.info?' · '+esc(cd.info):''):'Belum ada')+'</dd>'+
+        (cd.galat?'<dt>Galat terakhir</dt><dd style="color:var(--merah)">'+esc(cd.galat)+'</dd>':'')+
+        '<dt>Pemulihan</dt><dd>Unduh salinan (.xlsx untuk spreadsheet, .json untuk chat), lalu salin bagian yang diperlukan. Data yang sedang dipakai tidak ditimpa.</dd></dl>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pgCdT">'+(tampilDaftar?'Sembunyikan daftar':'Lihat daftar cadangan')+' <span id="pgCdN"></span></button><button class="btn" id="pgCdB">Buat cadangan sekarang</button></div><div id="pgCdL"></div></div>';
+      h+='<div class="kartu" style="margin-top:12px">'+kepala('Salinan baca Cloudflare', okCF)+
         '<dl class="pgSt">'+
         (!j.cfAktif?'<dt>Kunci</dt><dd>Kunci Cloudflare belum dipasang; dashboard membaca langsung dari Google.</dd>':'')+
         (j.sheetDiubah?'<dt>Spreadsheet terakhir berubah</dt><dd>'+esc(j.sheetDiubah)+(j.salinanSesuaiSheet?' · salinan sudah mengikuti':' · salinan menyusul lewat pemicu tiap menit')+'</dd>':'')+
         (cf.length?'<dt>Salinan terakhir</dt><dd>'+cf.map(function(x){ return esc((nama[x.jenis]||x.jenis)+' ('+(varian[x.varian]||x.varian)+')')+': '+esc(x.waktu); }).join('<br>')+'</dd><dt>Izin baca aktif</dt><dd>'+(j.cfIzinAktif||0)+' perangkat</dd>':'')+
         (j.cfGalat?'<dt>Galat pengiriman terakhir</dt><dd style="color:var(--merah)">'+esc(j.cfGalat)+'</dd>':'')+
-        (j.cfCekGalat?'<dt>Gagal memeriksa Cloudflare</dt><dd style="color:var(--merah)">'+esc(j.cfCekGalat)+'</dd>':'')+'</dl></div>'+
-        '<div class="kartu" style="margin-top:12px"><b>Apps Script</b><dl class="pgSt">'+
-        '<dt>Pemicu terpasang</dt><dd>'+(j.pemicu.length?j.pemicu.map(function(p){ return esc({ dorongBerkala:'Salinan Cloudflare (tiap menit)', emailMingguan:'Email mingguan (Senin)', sinkronLibur:'Sinkron hari libur (Minggu)' }[p]||p); }).join('<br>'):'<span style="color:var(--merah)">Tidak ada</span>')+'</dd>'+
+        (j.cfCekGalat?'<dt>Gagal memeriksa Cloudflare</dt><dd style="color:var(--merah)">'+esc(j.cfCekGalat)+'</dd>':'')+'</dl></div>';
+      h+='<div class="kartu" style="margin-top:12px">'+kepala('Notifikasi HP', ps.aktif && okPs, !ps.aktif?'Tidak aktif':null)+'<dl class="pgSt">'+
+        (ps.perangkat!=null?'<dt>Berlangganan</dt><dd>'+ps.perangkat+' perangkat dari '+ps.akun+' akun</dd>':'')+
+        '<dt>Pengiriman terakhir</dt><dd>'+(ps.terakhir?esc(ps.terakhir):'Belum tercatat')+'</dd>'+
+        (ps.galat?'<dt>Galat terakhir</dt><dd style="color:var(--merah)">'+esc(ps.galat)+'</dd>':'')+
+        '<dt>Pemicu notifikasi terakhir berjalan</dt><dd>'+(j.pushJadwalTerakhir?esc(j.pushJadwalTerakhir):'Belum tercatat')+'</dd></dl></div>';
+      h+='<div class="kartu" style="margin-top:12px">'+kepala('Apps Script', harus.every(function(f){ return pem[f]; }))+'<dl class="pgSt">'+
+        '<dt>Pemicu terjadwal</dt><dd>'+harus.map(function(f){ return (pem[f]?'✅ ':'❌ ')+esc(NAMA_PEMICU[f]||f); }).join('<br>')+
+          (j.pemicu||[]).filter(function(f){ return harus.indexOf(f)<0; }).map(function(f){ return '<br>• '+esc(NAMA_PEMICU[f]||f); }).join('')+'</dd>'+
+        '<dt>Pemicu tiap menit terakhir berjalan</dt><dd>'+(j.dorongTerakhir?esc(j.dorongTerakhir):'Belum tercatat')+'</dd>'+
         '<dt>Pencarian tempat hari ini</dt><dd>'+j.geoHariIni+' dari '+j.geoMaks+' unit</dd>'+
         (j.kuotaEmail!=null?'<dt>Sisa kuota email hari ini</dt><dd>'+j.kuotaEmail+'</dd>':'')+
         '<dt>Diperiksa</dt><dd>'+esc(j.waktu)+'</dd></dl></div>';
+      $('#pgSL').innerHTML=h;
+      gambarDaftar(); if(DAFTAR) $('#pgCdN').textContent='('+DAFTAR.length+')';
+      $('#pgCdT').onclick=function(){ tampilDaftar=!tampilDaftar; this.firstChild.textContent=tampilDaftar?'Sembunyikan daftar ':'Lihat daftar cadangan '; if(tampilDaftar && !DAFTAR) muatDaftar(); else gambarDaftar(); };
+      $('#pgCdB').onclick=function(){ var b=this; if(!confirm('Buat cadangan data dashboard, BESTIE, dan chat sekarang?')) return; b.disabled=true; b.textContent='Membuat cadangan…';
+        api('cadanganSekarang').then(function(r){ DAFTAR=r.cadangan; tampilDaftar=true; toast('Cadangan dibuat'); muat(); })
+          .catch(function(e){ toast(e.message); b.disabled=false; b.textContent='Buat cadangan sekarang'; }); };
+      $('#pgCdL').onclick=function(e){ var t=e.target.closest('[data-unduh]'); if(!t) return; t.disabled=true; var lama=t.textContent; t.textContent='Menyiapkan…';
+        api('cadanganUnduh', { id:t.getAttribute('data-unduh') }).then(function(r){ var bin=atob(r.data), arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+          var u=URL.createObjectURL(new Blob([arr],{ type:r.mime||'application/octet-stream' })), a=document.createElement('a'); a.href=u; a.download=r.nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); })
+          .catch(function(er){ toast(er.message); }).finally(function(){ t.disabled=false; t.textContent=lama; }); };
     }).catch(function(e){ $('#pgSL').innerHTML='<div class="kartu galat">'+esc(e.message)+'</div>'; }); };
   $('#pgSU').onclick=muat;
   $('#pgSK').onclick=function(){ var b=this; b.disabled=true; b.textContent='Mengirim…';
