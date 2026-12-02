@@ -406,6 +406,8 @@ input:-webkit-autofill{animation-name:lgOto;animation-duration:1ms}@keyframes lg
 .ptW{display:flex;flex-direction:column;gap:6px}.ptJ{font-weight:600;font-size:14px}.ptPil{display:flex;flex-wrap:wrap;gap:6px;min-height:24px}.ptChip{border:1px solid var(--garis);background:var(--latar2);color:var(--teks);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
 .ptDaftar{max-height:200px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--garis);border-radius:10px;background:var(--putih)}.ptB{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--garis);font-weight:400!important;cursor:pointer;margin:0}.ptB:last-child{border-bottom:0}.ptB.sembunyi{display:none!important}.ptB input{width:auto!important;min-height:0!important;margin-top:3px}.ptB small{display:block;color:var(--abu);font-size:12px}
 .rpK{margin-bottom:8px;padding:12px}.rpAng{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center}.rpAng span{font-size:11px;color:var(--abu)}.rpAng i{display:block;font-style:normal;font-size:18px;font-weight:700;color:var(--teks)}.rpStat .v{font-variant-numeric:tabular-nums}.rpUrutM button{font-size:12px;white-space:nowrap;flex:0 0 auto}.rpUrutM::-webkit-scrollbar{display:none}
+.miripK{border-color:#f0b429;background:rgba(240,180,41,.08);margin-bottom:12px;padding:12px}.miripJ{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.miripI{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid var(--garis)}.miripT{min-width:0;flex:1}.miripU{font-size:13px;margin-top:2px;color:var(--teks)}.miripI .btn{flex:0 0 auto}
 .lpTblW{overflow-x:auto}.lpT{font-size:13px}.lpT th,.lpT td{padding:6px 8px}
 .lpGrafik{margin-top:10px}.lpGrafik img{width:100%;border:1px solid var(--garis);border-radius:8px;background:#fff;display:block}
 .lpWarn{background:var(--kuningbg);border:1px solid var(--kuninggaris);color:var(--kuningtx);border-radius:8px;padding:6px 10px;margin-top:6px;font-size:13px}
@@ -3253,9 +3255,68 @@ function kotakKegiatan(t){
 }
 function setFK(o){ Object.assign(filterKasus,{q:'',tahap:'',kategori:'',kecamatan:'',per:null,dasar:'dibuka'},o); location.hash='kasus'; }
 
+/* ---------- ADUAN MIRIP (I) ----------
+   Saat admin membuka aduan Baru: aduan lain ±30 hari (bukan Ditolak/Digabung) dan kasus berjalan dengan kategori sama dan
+   titik ≤ 150 m (atau desa+kecamatan sama bila salah satu tanpa titik). Urutan: kemiripan uraian, lalu jarak.
+   "Gabungkan" → gabungAduanMirip (server menentukan: tautkan ke kasus / status Digabung). "Abaikan" diingat per perangkat. */
+var MIRIP_M=150, MIRIP_HARI=30;
+function angkaKoord(x){ var s=String(x==null?'':x).trim(); if(!s) return NaN; var neg=s.charAt(0)==='-'; s=s.replace(/^[-+]/,'');
+  if(s.indexOf(',')>=0 && s.indexOf('.')<0) s=s.replace(',','.'); var p=s.split('.'); if(p.length>2) s=p[0]+'.'+p.slice(1).join('');   // "107.926.267" (format sheet) → 107.926267
+  var v=parseFloat(s); return isNaN(v)?NaN:(neg?-v:v); }
+function titik(o){ var a=angkaKoord(o.lat), b=angkaKoord(o.lng); return (isNaN(a)||isNaN(b)||Math.abs(a)>90||Math.abs(b)>180||(!a&&!b))?null:[a,b]; }
+function jarakM(p, q){ var R=6371000, r=Math.PI/180, dLa=(q[0]-p[0])*r, dLo=(q[1]-p[1])*r, a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2); return 2*R*Math.asin(Math.sqrt(a)); }
+function waktuMs(w){ var m=String(w||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/); return m?new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime():0; }
+function kataSet(t){ var o={}; String(t||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).forEach(function(w){ if(w.length>=4) o[w]=1; }); return o; }
+function miripTeks(a, b){ var A=kataSet(a), B=kataSet(b), n=0, u=0, k; for(k in A){ u++; if(B[k]) n++; } for(k in B) if(!A[k]) u++; return u?n/u:0; }
+function samaTeks(a, b){ return String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase(); }
+function aduanMirip(a){
+  var pa=titik(a), wa=waktuMs(a.waktu), batas=MIRIP_HARI*864e5, out=[], sudah=(a.noKasus||'').split(/[,\s]+/).filter(String);
+  var dekat=function(o){ var po=titik(o); if(pa && po){ var d=jarakM(pa, po); return d<=MIRIP_M ? { d:d } : null; }
+    return (samaTeks(o.desa, a.desa) && samaTeks(o.kecamatan, a.kecamatan) && a.desa) ? { d:null } : null; };
+  D.aduan.forEach(function(o){
+    if(o.tiket===a.tiket || o.status==='Ditolak' || o.status==='Digabung' || !samaTeks(o.kategori, a.kategori)) return;
+    if(wa && Math.abs(waktuMs(o.waktu)-wa)>batas) return;
+    var x=dekat(o); if(!x) return;
+    out.push({ jenis:'aduan', id:o.tiket, o:o, d:x.d, skor:miripTeks(a.uraian, o.uraian) });
+  });
+  (D.kasus||[]).forEach(function(k){
+    if(k.status==='Selesai' || sudah.indexOf(k.no)>=0 || !samaTeks(k.kategori, a.kategori)) return;
+    if(out.some(function(x){ return x.jenis==='aduan' && (x.o.noKasus||'').split(/[,\s]+/).indexOf(k.no)>=0; })) return;   // sudah terwakili aduannya
+    var x=dekat(k); if(!x) return;
+    out.push({ jenis:'kasus', id:k.no, o:k, d:x.d, skor:miripTeks(a.uraian, [k.ringkasan,k.uraian].join(' ')) });
+  });
+  return out.sort(function(x,y){ return (y.skor-x.skor) || ((x.d==null?1e9:x.d)-(y.d==null?1e9:y.d)); }).slice(0,5);
+}
+function miripAbaikan(t){ try{ var o=JSON.parse(localStorage.getItem('ppud_mirip_abaikan')||'{}'); return t ? !!o[t] : o; }catch(e){ return t?false:{}; } }
+function miripKotak(a){
+  if(!isAdmin() || a.status!=='Baru' || miripAbaikan(a.tiket)) return '';
+  var L=aduanMirip(a); if(!L.length) return '';
+  var jauh=function(x){ return x.d==null ? 'desa sama' : (x.d<10?'< 10 m':Math.round(x.d)+' m'); };
+  return '<div class="kartu miripK" id="miripK"><div class="miripJ"><b>⚠️ Mirip dengan '+(L.length===1?'1 laporan lain':L.length+' laporan lain')+'</b><button type="button" class="btn kecil" onclick="miripTutup(\''+esc(a.tiket)+'\')">Abaikan</button></div>'+
+    L.map(function(x){ var o=x.o;
+      var judul = x.jenis==='aduan' ? '<a href="javascript:void 0" onclick="bukaAduan(\''+esc(o.tiket)+'\')">Aduan '+esc(o.tiket)+'</a>' : '<a href="#kasus/'+encodeURIComponent(o.no)+'" onclick="tutupModal()">Kasus '+esc(o.no)+'</a>';
+      var ket = x.jenis==='aduan' ? [waktuIndo(o.waktu), o.status==='Jadi Kasus'?'sudah jadi kasus '+((o.noKasus||'').split(/[,\s]+/)[0]):o.status] : [judulKasus(o), o.tahap||'Belum ada tahap'];
+      var uraian = x.jenis==='aduan' ? o.uraian : (o.ringkasan||o.uraian||'');
+      return '<div class="miripI"><div class="miripT"><div>'+judul+' <span class="sub">· '+esc(jauh(x))+'</span></div><div class="sub">'+esc(ket.filter(String).join(' · '))+'</div>'+
+        (uraian?'<div class="miripU">'+esc(String(uraian).slice(0,140))+(String(uraian).length>140?'…':'')+'</div>':'')+'</div>'+
+        '<button type="button" class="btn kecil utama" onclick="miripGabung(\''+esc(a.tiket)+'\',\''+esc(x.id)+'\',\''+x.jenis+'\')">Gabungkan</button></div>'; }).join('')+
+    '<div class="sub" style="font-size:12px;margin-top:6px">Kategori sama, lokasi ≤ '+MIRIP_M+' m (atau desa sama bila tanpa titik), dalam '+MIRIP_HARI+' hari.</div></div>';
+}
+function miripTutup(t){ var o=miripAbaikan(); o[t]=Date.now(); var k=Object.keys(o); if(k.length>300) k.sort(function(a,b){ return o[a]-o[b]; }).slice(0,k.length-300).forEach(function(x){ delete o[x]; });
+  try{ localStorage.setItem('ppud_mirip_abaikan', JSON.stringify(o)); }catch(e){} var el=$('#miripK'); if(el) el.remove(); }
+function miripGabung(tiket, ke, jenis){
+  var o = jenis==='aduan' ? D.aduan.filter(function(x){ return x.tiket===ke; })[0] : null;
+  var keKasus = jenis==='kasus' ? ke : (o && o.status==='Jadi Kasus' ? (o.noKasus||'').split(/[,\s]+/)[0] : '');
+  var akibat = keKasus ? 'Aduan '+tiket+' akan ditautkan ke <b>kasus '+esc(keKasus)+'</b>'+(jenis==='aduan'?' (kasus dari aduan '+esc(ke)+')':'')+'.'
+    : 'Aduan '+tiket+' akan berstatus <b>Digabung</b> ke aduan '+esc(ke)+'. Bila aduan '+esc(ke)+' nanti dijadikan kasus atau ditolak, status yang dilihat pelapor ikut menyesuaikan.';
+  modal('Gabungkan aduan '+tiket, '<p style="margin-top:0">'+akibat+'</p><p class="sub">Pelapor akan melihat: "Masalah yang sama sudah dilaporkan warga lain dan sedang ditangani petugas." Nomor tiket pelapor lain tidak ditampilkan.</p>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="bukaAduan(\''+esc(tiket)+'\')">Batal</button><button class="btn utama" id="ok">Gabungkan</button></div>');
+  $('#ok').onclick=function(){ kirim(this,'gabungAduanMirip',{ tiket:tiket, ke:ke }, keKasus?'Aduan ditautkan ke kasus '+keKasus:'Aduan digabung'); };
+}
+
 /* ---------- aduan ---------- */
 function vAduan(){
-  var st=['Baru','Jadi Kasus','Ditolak','Semua'], dlm=D.aduan.filter(function(a){ return perDalam(filterAduan.per, a.waktu); });
+  var st=['Baru','Jadi Kasus','Digabung','Ditolak','Semua'], dlm=D.aduan.filter(function(a){ return perDalam(filterAduan.per, a.waktu); });
   $('#isi').innerHTML='<h1>Aduan warga</h1><div style="margin-bottom:10px">'+perAlat('perAd', filterAduan.per, true)+'</div><div class="alat"><div class="seg" id="segAduan">'+st.map(function(s){ var n = s==='Semua'?dlm.length:dlm.filter(function(a){return a.status===s;}).length;
       return '<button data-s="'+s+'" class="'+(filterAduan.status===s?'on':'')+'">'+s+' ('+n+')</button>'; }).join('')+'</div>'+
     '<input type="search" id="qAduan" placeholder="Cari tiket, uraian, desa…" value="'+esc(filterAduan.q)+'"></div><div id="listAduan"></div>';
@@ -3270,7 +3331,7 @@ function isiAduan(){
     (!q || [a.tiket,a.uraian,a.kategori,a.kecamatan,a.desa,a.alamat].join(' ').toLowerCase().indexOf(q)>=0); })
     .sort(function(a,b){ return a.waktu<b.waktu?1:-1; });
   $('#listAduan').innerHTML = list.length ? '<div class="daftar">'+list.map(function(a){
-    var p = a.status==='Baru'?'p-merah':a.status==='Ditolak'?'':'p-hijau';
+    var p = a.status==='Baru'?'p-merah':a.status==='Ditolak'?'':a.status==='Digabung'?'p-biru':'p-hijau';
     return '<div class="item" onclick="bukaAduan(\''+esc(a.tiket)+'\')"><div class="a"><div><b>'+esc(a.kategori)+'</b> · <span class="sub">'+esc(a.tiket)+'</span></div><div style="text-align:right"><span class="pill '+p+'">'+esc(a.status)+'</span>'+(a.statusOleh?'<div class="sub" style="font-size:12px;margin-top:2px;white-space:nowrap">'+(a.status==='Baru'?'dikembalikan ':'oleh ')+esc(nm(a.statusOleh))+'</div>':'')+'</div></div>'+
       '<div class="sub">'+esc(waktuIndo(a.waktu))+' · Desa/Kel. '+esc(a.desa)+', Kec. '+esc(a.kecamatan)+(a.foto.length?' · '+a.foto.length+' foto':'')+'</div>'+
       '<div style="margin-top:4px">'+esc(a.uraian.length>180?a.uraian.slice(0,180)+'…':a.uraian)+'</div></div>'; }).join('')+'</div>'
@@ -3283,10 +3344,13 @@ function bukaAduan(tiket){
   if(isAdmin()){
     if(a.status==='Baru') aksi = '<button class="btn bahaya" onclick="tolakAduan(\''+esc(a.tiket)+'\')">Tolak</button><button class="btn" onclick="gabungAduan(\''+esc(a.tiket)+'\')">Gabung ke kasus</button><button class="btn utama" onclick="kasusDariAduan(\''+esc(a.tiket)+'\')">Jadikan kasus baru</button>';
     else if(a.status==='Ditolak') aksi = '<button class="btn" onclick="kembalikanAduan(\''+esc(a.tiket)+'\')">Kembalikan ke Baru</button>';
+    else if(a.status==='Digabung') aksi = '<button class="btn" onclick="kembalikanAduan(\''+esc(a.tiket)+'\')">Pisahkan (kembalikan ke Baru)</button>';
     else aksi = '<button class="btn" onclick="gabungAduan(\''+esc(a.tiket)+'\')">Tautkan ke kasus lain</button><button class="btn" onclick="kasusDariAduan(\''+esc(a.tiket)+'\')">Buat kasus tambahan</button>';
   }
-  modal('Aduan '+a.tiket,
-    '<dl class="dl"><dt>Status</dt><dd>'+esc(a.status)+(a.statusOleh?' · '+(a.status==='Baru'?'dikembalikan oleh ':'')+esc(nm(a.statusOleh))+(a.waktuStatus?' · '+esc(waktuIndo(a.waktuStatus)):''):'')+(a.alasanTolak?'<div>Alasan: '+esc(a.alasanTolak)+'</div><div class="sub">'+(a.alasanPublik?'Alasan ditampilkan di cek status publik':'Alasan tidak ditampilkan ke publik')+'</div>':'')+'</dd>'+
+  var dariGabung=D.aduan.filter(function(x){ return x.digabung===a.tiket; }).map(function(x){ return x.tiket; });
+  modal('Aduan '+a.tiket, miripKotak(a)+
+    '<dl class="dl"><dt>Status</dt><dd>'+esc(a.status)+(a.digabung?'<div>Digabung ke '+(/^PPUD-\d{4}-\d{2}-/.test(a.digabung)?'kasus <a href="#kasus/'+encodeURIComponent(a.digabung)+'" onclick="tutupModal()">'+esc(a.digabung)+'</a>':'aduan <a href="javascript:void 0" onclick="bukaAduan(\''+esc(a.digabung)+'\')">'+esc(a.digabung)+'</a>')+'</div>':'')+
+    (dariGabung.length?'<div class="sub">Laporan serupa yang digabung ke sini: '+dariGabung.map(function(t){ return '<a href="javascript:void 0" onclick="bukaAduan(\''+esc(t)+'\')">'+esc(t)+'</a>'; }).join(', ')+'</div>':'')+(a.statusOleh?' · '+(a.status==='Baru'?'dikembalikan oleh ':'')+esc(nm(a.statusOleh))+(a.waktuStatus?' · '+esc(waktuIndo(a.waktuStatus)):''):'')+(a.alasanTolak?'<div>Alasan: '+esc(a.alasanTolak)+'</div><div class="sub">'+(a.alasanPublik?'Alasan ditampilkan di cek status publik':'Alasan tidak ditampilkan ke publik')+'</div>':'')+'</dd>'+
     (kasus.length?'<dt>Kasus</dt><dd>'+kasus.map(function(n){ return '<a href="#kasus/'+encodeURIComponent(n)+'" onclick="tutupModal()">'+esc(n)+'</a>'; }).join(', ')+'</dd>':'')+
     '<dt>Waktu masuk</dt><dd>'+esc(waktuIndo(a.waktu))+' WIB</dd><dt>Kategori</dt><dd>'+esc(a.kategori)+'</dd>'+
     '<dt>Pelapor</dt><dd>'+esc(a.nama)+' · '+(isAdmin()?'<a href="https://wa.me/'+esc(a.wa)+'" target="_blank" rel="noopener">+'+esc(a.wa)+'</a>':'+'+esc(a.wa))+'</dd>'+
@@ -8054,7 +8118,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='1d216e35f610';
+var VERSI_HALAMAN='f4e6e1abf4af';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
