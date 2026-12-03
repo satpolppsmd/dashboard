@@ -374,6 +374,16 @@ nav.tab a.on .ic svg{stroke-width:2.2}
 .pgTab::-webkit-scrollbar{display:none}
 .pgTab a{flex:0 0 auto;padding:8px 12px;text-decoration:none;color:var(--abu);border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
 .pgTab a.on{color:var(--aksen);border-bottom-color:var(--aksen);font-weight:600}
+/* Piagam BESTIE */
+.pgmPilih{max-height:min(52vh,420px);overflow:auto;border:1px solid var(--garis);border-radius:10px}
+.pgmB{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--garis);cursor:pointer}.pgmB:last-child{border-bottom:0}
+.pgmB>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.pgmB .pill{white-space:nowrap;font-size:12px}
+.pgmH{font-size:14px;margin:14px 0 6px}.pgmRows{display:flex;flex-direction:column;gap:8px}
+.pgmRow{display:grid;grid-template-columns:minmax(0,1.6fr) 150px 70px minmax(0,1.3fr);gap:8px 10px;align-items:end;border:1px solid var(--garis);border-radius:10px;padding:10px 12px}
+.pgmRow.lama{grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--latar)}
+.pgmRow label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--abu)}.pgmRow input{width:100%}
+.pgmSk{display:flex;flex-direction:column;min-width:0}.pgmSk b{overflow-wrap:anywhere}.pgmNo{display:flex;flex-direction:column;font-size:13px;overflow-wrap:anywhere}
+@media (max-width:640px){.pgmRow{grid-template-columns:1fr 70px}.pgmRow .pgmSk,.pgmRow .pgmNo{grid-column:1/-1}.pgmRow.lama{grid-template-columns:1fr}}
 .tpK{padding:0;overflow:hidden;margin-bottom:14px}.tpK .kp{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--latar2);border-bottom:1px solid var(--garis)}
 .tpK .ik{width:36px;height:36px;border-radius:8px;background:var(--birubg);color:var(--aksen);display:flex;align-items:center;justify-content:center;flex:none}.tpK .ik svg{width:18px;height:18px}
 .tpK .kp b{display:block;font-size:15px}.tpK .kp .sub{margin-top:2px}.tpK .bd{padding:14px 16px}
@@ -4090,7 +4100,8 @@ function pgKFormBaru(){
 function vPgBestie(){
   $('#isi').innerHTML=pgBar()+'<h2 style="margin:0 0 8px">BESTIE</h2><div class="daftar">'+
     '<div class="item" onclick="bankSoalB()"><div class="a"><b>Bank soal</b><span class="pill">SMP · SMA/SMK</span></div><div class="sub">Soal pilihan ganda pre-test &amp; post-test. Perubahan berlaku untuk sesi yang dibuat sesudahnya.</div></div>'+
-    '<div class="item" onclick="bankKueB()"><div class="a"><b>Kuesioner</b></div><div class="sub">Pernyataan kuesioner pelaksanaan yang diisi siswa setelah post-test.</div></div></div>';
+    '<div class="item" onclick="bankKueB()"><div class="a"><b>Kuesioner</b></div><div class="sub">Pernyataan kuesioner pelaksanaan yang diisi siswa setelah post-test.</div></div>'+
+    '<div class="item" onclick="pgmTeksForm()"><div class="a"><b>Teks piagam</b><span class="pill">🏅 Piagam</span></div><div class="sub">Kalimat piagam penghargaan, kode klasifikasi nomor, dan kota. Kop, logo, dan ornamen tetap.</div></div></div>';
 }
 /* Log aktivitas: 500 baris terbaru per muat, disaring di perangkat. */
 var PGL=null, pglCari='', pglUser='';
@@ -4426,7 +4437,7 @@ function hentiB(){ if(bsTimer){ clearInterval(bsTimer); bsTimer=null; } }
 function vBestie(){
   if(!isAdmin()){ location.hash='beranda'; return; }
   $('#isi').innerHTML='<div class="kepalaB"><h1>BESTIE · Pre-test &amp; Post-test</h1><div class="alatB">'+
-    '<a class="btn" href="'+BESTIE_URL+'presentasi/" target="_blank" rel="noopener">▶ Presentasi</a>'+
+    '<a class="btn" href="'+BESTIE_URL+'presentasi/" target="_blank" rel="noopener">▶ Presentasi</a><button class="btn" onclick="piagamPilihB()">🏅 Piagam</button>'+
     '<button class="btn utama" onclick="formSesiB()">+ Sesi baru</button></div></div>'+
     '<p class="sub" style="margin-top:-6px">Halaman siswa hanya bisa dibuka lewat QR atau tautan sesi. Tidak ditautkan dari landing page.</p><div id="listB" class="sub">Memuat…</div>';
   /* tampil langsung dari data terakhir di perangkat; data server & sinkron Cloudflare berjalan bersamaan */
@@ -4566,7 +4577,7 @@ function isiRekapB(){
     '<div class="sub">'+esc(jjB(S.jenjang))+' · '+esc(tglIndo(S.tanggal,true))+' · '+S.soal.length+' soal · dibuat '+esc(nm(S.dibuatOleh))+'</div>'+
     '<div class="sub">Buklet '+esc(jjB(S.jenjang))+': dilihat <b>'+((RB.buklet||{}).lihat||0)+'</b> HP · diunduh <b>'+((RB.buklet||{}).unduh||0)+'</b> HP</div></div>'+
     '<div class="alatB">'+tombolStatusB(S.status)+'</div></div>'+
-    '<div class="alatB" style="margin-top:12px;justify-content:flex-start"><button class="btn" onclick="qrB()">QR &amp; tautan</button><button class="btn" onclick="ubahSesiB()">Ubah sesi</button>'+
+    '<div class="alatB" style="margin-top:12px;justify-content:flex-start"><button class="btn" onclick="qrB()">QR &amp; tautan</button><button class="btn" onclick="piagamB()">🏅 Piagam</button><button class="btn" onclick="ubahSesiB()">Ubah sesi</button>'+
     '<button class="btn" onclick="eksporB()">Unduh Excel</button><button class="btn" onclick="muatRekapB(RB.sesi.kode)">Muat ulang</button>'+(isUtama()?'<button class="btn bahaya" onclick="hapusSesiB()">Hapus sesi</button>':'')+'</div>'+
     (terbuka?'<p class="sub" style="margin:10px 0 0">Rekap diperbarui otomatis setiap 30 detik selama tes dibuka. Perubahan status sampai ke HP siswa dalam beberapa detik (jalur utama) atau ±45 detik (jalur cadangan); siswa juga bisa mengetuk "Periksa sekarang".</p>':'')+'</div>';
   h+='<div class="grid g2" style="margin-top:12px"><div class="kartu"><h2>Hasil pre-test dan post-test</h2><table class="t"><thead><tr><th>Indikator</th><th style="text-align:right">Pre-test</th><th style="text-align:right">Post-test</th></tr></thead><tbody>'+
@@ -4588,6 +4599,215 @@ function isiRekapB(){
     :'<div class="kosong">Belum ada siswa yang mengirim jawaban.</div>')+'</div>';
   $('#rinB').innerHTML=h;
   if($('#pkTayang') && !$('#pkTayang').classList.contains('hide')) tayangPeringkatB(PK_TES);
+}
+/* ---------- PIAGAM PENGHARGAAN BESTIE (Admin & Admin Utama; batal: Admin Utama) ----------
+   Data: aksi piagamData (Google, sheet "Piagam" di spreadsheet BESTIE). Satu piagam aktif per sesi.
+   Nomor <klasifikasi>/<dasar>.<urut>/<bulan Romawi>/<tahun>; urut otomatis melanjutkan yang sudah dipakai (yang dibatalkan ikut dihitung).
+   PDF dibuat di perangkat dengan pdf-lib: latar (ornamen, logo, kop, judul) = piagam/latar.pdf, huruf EB Garamond & Liberation Serif
+   (dipangkas ke huruf Latin) di folder piagam/ repo dashboard. Teks dari Pengaturan › BESTIE › Teks piagam. */
+var PGMD = null, PGM_ASET = 'piagam/', PGM_PUSTAKA = null;
+var PGM_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function pgmMuat(paksa){ if(PGMD && !paksa) return Promise.resolve(PGMD); return api('piagamData').then(function(j){ PGMD=j; return j; }); }
+function pgmAktif(kode){ return ((PGMD&&PGMD.piagam)||[]).filter(function(p){ return p.kode===kode && !p.waktuBatal; })[0]; }
+function pgmNomor(klas, dasar, urut, tgl){ return (klas||'…')+'/'+(dasar||'…')+'.'+(urut||'…')+'/'+(tgl?PGM_ROM[Number(tgl.slice(5,7))-1]:'…')+'/'+(tgl?tgl.slice(0,4):'…'); }
+function pgmTtd(kode){ return ((PGMD&&PGMD.ttd)||[]).filter(function(t){ return t.kode===kode; })[0]; }
+function pgmSimpanLokal(list){ list.forEach(function(p){ var i=-1; PGMD.piagam.forEach(function(x,k){ if(x.id===p.id) i=k; }); if(i>=0) PGMD.piagam[i]=p; else PGMD.piagam.push(p); }); }
+
+/* dari rincian sesi */
+function piagamB(){
+  var S=RB.sesi;
+  pgmMuat(true).then(function(){ var p=pgmAktif(S.kode); if(p) pgmDetail(p); else piagamFormB([{ kode:S.kode, sekolah:S.sekolah, tanggalSesi:S.tanggal }]); })
+    .catch(function(e){ toast(e.message); });
+}
+function pgmTtdTeks(p){ return '<div style="white-space:pre-line">'+esc((p.ttdBaris||[]).join('\n'))+'</div><b>'+esc(p.ttdNama)+'</b>'+(p.ttdNip?'<div class="sub">NIP. '+esc(p.ttdNip)+'</div>':''); }
+function pgmDetail(p){
+  var batal=((PGMD.piagam||[]).filter(function(x){ return x.kode===p.kode && x.waktuBatal; }));
+  modal('Piagam '+p.sekolah, '<dl class="dl"><dt>Nomor</dt><dd><b>'+esc(p.nomor)+'</b></dd><dt>Tanggal piagam</dt><dd>'+esc(tglIndo(p.tanggal))+'</dd>'+
+    '<dt>Tanggal kegiatan</dt><dd>'+esc(tglIndo(p.tanggalKegiatan))+'</dd><dt>Penandatangan</dt><dd>'+pgmTtdTeks(p)+'</dd>'+
+    '<dt>Dibuat</dt><dd>'+esc(nm(p.dibuatOleh))+' · '+esc(waktuIndo(p.waktuDibuat))+(p.waktuDiubah?'<div class="sub">Diubah '+esc(nm(p.diubahOleh))+' · '+esc(waktuIndo(p.waktuDiubah))+'</div>':'')+'</dd>'+
+    '<dt>Agenda Surat</dt><dd>Tercatat sebagai surat keluar (Piagam Penghargaan).</dd></dl>'+
+    (batal.length?'<p class="sub" style="margin:8px 0 0">Dibatalkan sebelumnya: '+batal.map(function(x){ return esc(x.nomor)+' ('+esc(x.alasanBatal)+')'; }).join('; ')+'</p>':'')+
+    '<div class="galat" id="mg"></div><div class="aksi">'+(isUtama()?'<button class="btn bahaya" id="pgmBtl">Batalkan piagam</button>':'')+
+    '<button class="btn" id="pgmUbah">Ubah</button><button class="btn utama" id="pgmUnd">⤓ Unduh PDF</button></div>');
+  $('#pgmUnd').onclick=function(){ var b=this; b.disabled=true; pgmUnduh([p]).catch(function(e){ $('#mg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
+  $('#pgmUbah').onclick=function(){ piagamFormB([{ kode:p.kode, sekolah:p.sekolah, tanggalSesi:p.tanggalKegiatan, ubah:p }]); };
+  if($('#pgmBtl')) $('#pgmBtl').onclick=function(){ pgmBatal(p); };
+}
+function pgmBatal(p){
+  modal('Batalkan piagam', '<p>Piagam <b>'+esc(p.nomor)+'</b> untuk <b>'+esc(p.sekolah)+'</b> akan dibatalkan. Entrinya di Agenda Surat ikut diarsipkan, dan nomor ini tidak dipakai ulang otomatis.</p>'+
+    '<div class="f"><label class="pn wajib"><span>Alasan <i class="bt">*</i></span><input id="pgmAl" maxlength="300" placeholder="mis. salah nama sekolah"></label></div>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" id="pgmKmb">Kembali</button><button class="btn bahaya" id="ok">Batalkan piagam</button></div>');
+  $('#pgmKmb').onclick=function(){ pgmDetail(p); };
+  $('#ok').onclick=function(){ var b=this; b.disabled=true; $('#mg').textContent='';
+    api('piagamBatal',{ id:p.id, alasan:$('#pgmAl').value }).then(function(j){ pgmSimpanLokal([j.piagam]); tutupModal(); muatData(true); toast('Piagam '+p.nomor+' dibatalkan'); })
+      .catch(function(e){ $('#mg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
+}
+
+/* dari daftar sesi: pilih beberapa sesi → satu PDF */
+function piagamPilihB(){
+  pgmMuat(true).then(function(){
+    var L=(BS&&BS.sesi||[]).slice().sort(function(a,b){ return a.tanggal===b.tanggal ? (a.sekolah<b.sekolah?-1:1) : (a.tanggal<b.tanggal?1:-1); }), pilih={};
+    modal('Piagam penghargaan', '<p class="sub" style="margin-top:0">Pilih sesi. Sesi yang sudah punya piagam ikut diunduh dengan nomor yang sama; sesi lainnya diberi nomor di langkah berikutnya.</p>'+
+      '<input id="pgmCari" type="search" placeholder="Cari sekolah atau kode…" style="width:100%;margin-bottom:8px"><div class="pgmPilih" id="pgmL"></div>'+
+      '<div class="galat" id="mg"></div><div class="aksi"><span class="sub" id="pgmN" style="margin-right:auto">0 dipilih</span><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok" disabled>Lanjut</button></div>', true);
+    var gambar=function(){ var q=$('#pgmCari').value.toLowerCase().trim();
+      var tampil=L.filter(function(s){ return !q || (s.sekolah+' '+s.kode).toLowerCase().indexOf(q)>=0; });
+      $('#pgmL').innerHTML=tampil.length?tampil.map(function(s){ var p=pgmAktif(s.kode);
+        return '<label class="pgmB"><input type="checkbox" data-k="'+esc(s.kode)+'"'+(pilih[s.kode]?' checked':'')+'><span><b>'+esc(s.sekolah)+'</b><span class="sub">'+esc(s.kode)+' · '+esc(tglIndo(s.tanggal))+'</span></span>'+
+          (p?'<span class="pill p-hijau" title="Sudah bernomor">'+esc(p.nomor)+'</span>':'<span class="pill">Belum ada</span>')+'</label>'; }).join(''):'<div class="kosong">Tidak ada sesi yang cocok.</div>';
+      [].forEach.call($('#pgmL').querySelectorAll('input'), function(c){ c.onchange=function(){ if(c.checked) pilih[c.getAttribute('data-k')]=1; else delete pilih[c.getAttribute('data-k')]; hitung(); }; }); };
+    var hitung=function(){ var n=Object.keys(pilih).length; $('#pgmN').textContent=n+' dipilih'; $('#ok').disabled=!n; };
+    $('#pgmCari').oninput=gambar; gambar();
+    $('#ok').onclick=function(){ piagamFormB(L.filter(function(s){ return pilih[s.kode]; }).map(function(s){ return { kode:s.kode, sekolah:s.sekolah, tanggalSesi:s.tanggal }; })); };
+  }).catch(function(e){ toast(e.message); });
+}
+
+/* form nomor & penandatangan. rows: [{kode, sekolah, tanggalSesi, ubah?}] */
+function piagamFormB(rows){
+  var ubah=rows.length===1 && rows[0].ubah ? rows[0].ubah : null;
+  var lama=[], baru=[];
+  rows.forEach(function(r){ var p=ubah?null:pgmAktif(r.kode); if(p) lama.push(p); else baru.push({ kode:r.kode, sekolah:r.sekolah, tanggalSesi:r.tanggalSesi,
+    tanggal:ubah?ubah.tanggal:r.tanggalSesi, urut:ubah?String(ubah.urut):'', manual:!!ubah }); });
+  var klas=ubah?ubah.klas:PGMD.teks.klas, dasar=ubah?ubah.dasar:'', ttd=ubah?ubah.ttd:'kasat';
+  var opsiTtd=(PGMD.ttd||[]).map(function(t){ return [t.kode, t.label+(t.nama?' · '+t.nama:' (tidak ada di Data pegawai)')]; });
+  modal(ubah?'Ubah piagam '+ubah.sekolah:'Piagam penghargaan', (baru.length?
+    '<div class="f"><label class="wajib"><span>Kode klasifikasi <i class="bt">*</i></span><input id="pgmK" maxlength="20" value="'+esc(klas)+'" inputmode="decimal"></label>'+
+    '<label class="wajib"><span>Nomor dasar (e-office) <i class="bt">*</i></span><input id="pgmD" maxlength="6" value="'+esc(dasar)+'" inputmode="numeric" placeholder="mis. 681"></label>'+
+    '<label class="pn wajib"><span>Penandatangan <i class="bt">*</i></span><select id="pgmT">'+opsi(opsiTtd, ttd)+'</select><span class="ket" id="pgmTK"></span></label></div>'+
+    '<h3 class="pgmH">'+(ubah?'Sekolah':'Diberi nomor ('+baru.length+')')+'</h3><div class="pgmRows">'+baru.map(function(r,i){
+      return '<div class="pgmRow" data-i="'+i+'"><div class="pgmSk"><b>'+esc(r.sekolah)+'</b><span class="sub">'+esc(r.kode)+' · kegiatan '+esc(tglIndo(r.tanggalSesi))+'</span></div>'+
+        '<label><span>Tanggal piagam</span><input type="date" class="pgmTg" value="'+esc(r.tanggal)+'"></label>'+
+        '<label><span>Urut</span><input class="pgmU" inputmode="numeric" maxlength="3" value="'+esc(r.urut)+'"></label>'+
+        '<div class="pgmNo"><span class="sub">Nomor</span><b class="pgmNoT"></b></div></div>'; }).join('')+'</div>'+
+    '<p class="sub" style="margin:6px 0 0">Urut diisi otomatis melanjutkan nomor yang sudah dipakai (yang dibatalkan ikut dihitung). Bulan Romawi &amp; tahun mengikuti tanggal piagam.</p>':'')+
+    (lama.length?'<h3 class="pgmH">Sudah bernomor, ikut diunduh ('+lama.length+')</h3><div class="pgmRows">'+lama.map(function(p){
+      return '<div class="pgmRow lama"><div class="pgmSk"><b>'+esc(p.sekolah)+'</b><span class="sub">'+esc(tglIndo(p.tanggal))+' · '+esc(p.ttdNama)+'</span></div><div class="pgmNo"><b>'+esc(p.nomor)+'</b></div></div>'; }).join('')+'</div>':'')+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" id="pgmKmb">'+(ubah?'Kembali':'Batal')+'</button><button class="btn utama" id="ok">'+
+      (baru.length?(ubah?'Simpan perubahan &amp; unduh PDF':'Simpan &amp; unduh PDF'):'⤓ Unduh PDF')+'</button></div>', true);
+  $('#pgmKmb').onclick=function(){ if(ubah) pgmDetail(ubah); else tutupModal(); };
+  var tahun=function(t){ return (t||'').slice(0,4); };
+  var isiUrut=function(){
+    if(!baru.length) return;
+    var k=$('#pgmK').value.trim(), d=$('#pgmD').value.trim(), terpakai={};
+    (PGMD.piagam||[]).forEach(function(p){ if(ubah && p.id===ubah.id) return; var kk=p.klas+'|'+p.dasar+'|'+tahun(p.tanggal); terpakai[kk]=Math.max(terpakai[kk]||0, p.urut); });
+    [].forEach.call($('#modalBg').querySelectorAll('.pgmRow[data-i]'), function(el){ var r=baru[+el.getAttribute('data-i')];
+      r.tanggal=el.querySelector('.pgmTg').value; var kk=k+'|'+d+'|'+tahun(r.tanggal);
+      if(!r.manual){ r.urut=d&&r.tanggal?String((terpakai[kk]||0)+1):''; el.querySelector('.pgmU').value=r.urut; }
+      else r.urut=el.querySelector('.pgmU').value.trim();
+      if(d && r.urut) terpakai[kk]=Math.max(terpakai[kk]||0, Number(r.urut)||0);
+      el.querySelector('.pgmNoT').textContent=pgmNomor(k, d, r.urut, r.tanggal); });
+    var t=pgmTtd($('#pgmT').value); $('#pgmTK').textContent=t&&t.nama?(t.nip?'NIP. '+t.nip:''):'Pejabat ini belum ada di Data pegawai (kolom Jabatan, pegawai aktif).';
+  };
+  if(baru.length){
+    $('#pgmK').oninput=isiUrut; $('#pgmD').oninput=isiUrut; $('#pgmT').onchange=isiUrut;
+    [].forEach.call($('#modalBg').querySelectorAll('.pgmRow[data-i]'), function(el){ var r=baru[+el.getAttribute('data-i')];
+      el.querySelector('.pgmTg').onchange=isiUrut; el.querySelector('.pgmU').oninput=function(){ r.manual=this.value.trim()!==''; isiUrut(); }; });
+    isiUrut();
+  }
+  var tersimpan=false;
+  $('#ok').onclick=function(){ var b=this, g=$('#mg'); g.textContent=''; b.disabled=true;
+    var simpan=baru.length ? api('piagamSimpan',{ daftar:baru.map(function(r){ return { id:ubah?ubah.id:'', kode:r.kode, tanggal:r.tanggal, klas:$('#pgmK').value.trim(), dasar:$('#pgmD').value.trim(),
+      urut:r.manual?r.urut:'', ttd:$('#pgmT').value }; }) }).then(function(j){ pgmSimpanLokal(j.piagam); return j.piagam; }) : Promise.resolve([]);
+    simpan.then(function(hasil){
+        if(hasil.length){ tersimpan=true; lama=lama.concat(hasil); baru=[]; muatData(true); }   // Agenda Surat ikut berubah
+        var urut={}; rows.forEach(function(r,i){ urut[r.kode]=i; });
+        var semua=lama.slice().sort(function(a,b){ return urut[a.kode]-urut[b.kode]; });
+        return pgmUnduh(semua).then(function(){ tutupModal(); toast(tersimpan?(ubah?'Piagam diperbarui':'Piagam tersimpan')+' · PDF diunduh':'PDF diunduh'); }); })
+      .catch(function(e){ g.textContent=(tersimpan?'Piagam sudah tersimpan, tetapi PDF gagal dibuat: ':'')+e.message; if(tersimpan) b.textContent='⤓ Coba unduh lagi'; })
+      .then(function(){ b.disabled=false; });
+  };
+}
+
+/* ---------- PDF ---------- */
+function pgmPustaka(){
+  if(PGM_PUSTAKA) return PGM_PUSTAKA;
+  PGM_PUSTAKA=Promise.all([muatSkrip('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'), muatSkrip('https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js')])
+    .then(function(){ return Promise.all(['latar.pdf','garamond.ttf','garamond-tebal.ttf','serif.ttf','serif-tebal.ttf'].map(function(f){
+      return fetch(PGM_ASET+f).then(function(r){ if(!r.ok) throw new Error('Berkas piagam '+f+' tidak ditemukan.'); return r.arrayBuffer(); }); })); })
+    .then(function(b){ return { latar:b[0], g:b[1], gb:b[2], t:b[3], tb:b[4] }; });
+  PGM_PUSTAKA.catch(function(){ PGM_PUSTAKA=null; });
+  return PGM_PUSTAKA;
+}
+/* susun teks satu halaman. y = garis dasar dari atas (pt), halaman 842,25 × 595,5 pt. s = skala isi (dikecilkan bila tidak muat) */
+var PGM_W=842.25, PGM_H=595.5;
+function pgmTata(F, p, T, s){
+  var op=[], y, lebar=function(t,f,uk){ return F[f].widthOfTextAtSize(t,uk); };
+  var pecah=function(teks, f, uk, maks){ var out=[]; String(teks).split('\n').forEach(function(par){ var cur=''; par.split(' ').forEach(function(w){ var t=cur?cur+' '+w:w;
+      if(cur && lebar(t,f,uk)>maks){ out.push(cur); cur=w; } else cur=t; }); out.push(cur); }); return out; };
+  var baris=function(yy, seg, maks, minUk){   // seg: [[teks, font, ukuran]] ditengahkan; diperkecil bila lebih lebar dari maks
+    var w=seg.reduce(function(a,x){ return a+lebar(x[0],x[1],x[2]); },0), k=w>maks?maks/w:1;
+    if(minUk) k=Math.max(k, minUk/seg[0][2]);
+    var x=(PGM_W-w*k)/2; seg.forEach(function(z){ op.push({ t:z[0], f:z[1], uk:z[2]*k, x:x, y:yy }); x+=lebar(z[0],z[1],z[2]*k); });
+    return { x0:(PGM_W-w*k)/2, x1:x, muat:w*k<=maks+0.5 }; };
+  var paragraf=function(yy, teks, f, uk, lh, maks){ var L=pecah(teks,f,uk,maks); L.forEach(function(l,i){ baris(yy+i*lh, [[l,f,uk]], maks); }); return yy+(L.length-1)*lh; };
+  var isi=function(t){ return String(t).replace(/\{tanggal\}/g, tglIndo(p.tanggalKegiatan)).replace(/\{sekolah\}/g, p.sekolah); };
+  baris(177, [['Nomor: '+p.nomor,'gb',12.6]], 700);
+  y=paragraf(209, T.pembuka, 'g', 14.6*s, 20*s, 760);
+  y+=42*s; baris(y, [[String(p.sekolah).toUpperCase(),'tb',42.8*s]], 720);
+  y=paragraf(y+23*s, T.atas, 'g', 16.3*s, 19.5*s, 770);
+  y+=21*s; baris(y, [[T.kegiatan,'gb',18.3*s]], 770);
+  y+=19*s;
+  var tg=[['“','g',16.3*s],[T.tagline,'gb',16.3*s],['”','g',16.3*s]], wT=tg.reduce(function(a,x){ return a+lebar(x[0],x[1],x[2]); },0);
+  if(wT*13/(16.3*s)<=770 || wT<=770) baris(y, tg, 770);
+  else { var LT=pecah(T.tagline,'gb',14*s,750); LT.forEach(function(l,i){ var sg=[[l,'gb',14*s]]; if(!i) sg.unshift(['“','g',14*s]); if(i===LT.length-1) sg.push(['”','g',14*s]); baris(y+i*18*s, sg, 770); }); y+=(LT.length-1)*18*s; }
+  y+=19*s;
+  var pl=isi(T.pelaksanaan), uP=16.3*s;
+  if(lebar(pl,'g',uP)*13.5/uP<=770) baris(y, [[pl,'g',uP]], 770); else y=paragraf(y, pl, 'g', 14*s, 18*s, 770);
+  y=paragraf(y+38*s, T.penutup, 'g', 16.3*s, 19*s, 770);
+  var jb=p.ttdBaris||[], n=jb.length, uk=n<=2?16:15, lh=uk*1.2;
+  var yT=Math.max(n<=2?439:434, y+29*s);
+  baris(yT, [[T.kota+', '+tglIndo(p.tanggal),'t',16]], 600);
+  jb.forEach(function(j,i){ baris(yT+21+i*lh, [[j,'tb',uk]], 600); });
+  var yN=Math.max(550, yT+21+(n-1)*lh+45);
+  var bN=baris(yN, [[p.ttdNama||'','tb',16]], 600);
+  op.push({ garis:1, x0:bN.x0, x1:bN.x1, y:yN+2.6 });
+  if(p.ttdNip) baris(yN+20, [['NIP. '+p.ttdNip,'t',16]], 600);
+  return { op:op, muat:yN+20<=585 };
+}
+function pgmBuatPDF(list, teks){
+  var T=teks||PGMD.teks;
+  return pgmPustaka().then(function(A){
+    var L=window.PDFLib, doc; return L.PDFDocument.create().then(function(d){ doc=d; doc.registerFontkit(window.fontkit);
+      doc.setTitle(list.length===1?'Piagam Penghargaan BESTIE - '+list[0].sekolah:'Piagam Penghargaan BESTIE'); doc.setCreator('Dashboard PPUD'); doc.setProducer('Dashboard PPUD');
+      return Promise.all([doc.embedPdf(A.latar), doc.embedFont(A.g,{subset:true}), doc.embedFont(A.gb,{subset:true}), doc.embedFont(A.t,{subset:true}), doc.embedFont(A.tb,{subset:true})]); })
+    .then(function(e){ var bg=e[0][0], F={ g:e[1], gb:e[2], t:e[3], tb:e[4] }, hitam=L.rgb(0,0,0);
+      list.forEach(function(p){
+        var pg=doc.addPage([PGM_W, PGM_H]); pg.drawPage(bg, { x:0, y:0, width:PGM_W, height:PGM_H });
+        var s=1, h=pgmTata(F,p,T,s); while(!h.muat && s>0.8){ s-=0.04; h=pgmTata(F,p,T,s); }
+        h.op.forEach(function(o){
+          if(o.garis) pg.drawLine({ start:{ x:o.x0, y:PGM_H-o.y }, end:{ x:o.x1, y:PGM_H-o.y }, thickness:1.1, color:hitam });
+          else pg.drawText(o.t, { x:o.x, y:PGM_H-o.y, size:o.uk, font:F[o.f], color:hitam }); }); });
+      return doc.save(); }); });
+}
+function pgmUnduh(list, teks, nama){
+  toast('Membuat PDF piagam…');
+  return pgmBuatPDF(list, teks).then(function(bytes){
+    var ios=/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    nama=nama||('Piagam BESTIE - '+(list.length===1?String(list[0].sekolah).replace(/[\\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim():list.length+' sekolah')+'.pdf');
+    var url=URL.createObjectURL(new Blob([bytes],{ type: ios?'application/octet-stream':'application/pdf' })), a=document.createElement('a');
+    a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); });
+}
+
+/* ---------- Pengaturan › BESTIE › Teks piagam (Admin Utama) ---------- */
+var PGM_ISIAN=[['klas','Kode klasifikasi bawaan',0,20,'Bagian depan nomor piagam, mis. 400.14.11.'],['pembuka','Kalimat pembuka',1,400,'Enter = pindah baris di piagam.'],
+  ['atas','Kalimat sebelum nama kegiatan',1,300,''],['kegiatan','Nama kegiatan (tebal)',0,120,''],['tagline','Tema (tebal, dalam tanda kutip)',1,200,''],
+  ['pelaksanaan','Kalimat pelaksanaan',1,300,'{tanggal} = tanggal kegiatan, {sekolah} = nama sekolah sesuai sesi.'],['penutup','Kalimat penutup',1,500,''],['kota','Kota di baris tanggal',0,40,'Mis. Sumedang → "Sumedang, 3 Desember 2026".']];
+function pgmTeksForm(){
+  pgmMuat(true).then(function(){ var T=PGMD.teks;
+    modal('Teks piagam BESTIE', '<div class="f">'+PGM_ISIAN.map(function(x){ return '<label class="pn wajib"><span>'+x[1]+' <i class="bt">*</i></span>'+
+        (x[2]?'<textarea id="pgmx_'+x[0]+'" maxlength="'+x[3]+'" rows="'+(x[0]==='penutup'?4:x[0]==='tagline'?2:3)+'">'+esc(T[x[0]])+'</textarea>':'<input id="pgmx_'+x[0]+'" maxlength="'+x[3]+'" value="'+esc(T[x[0]])+'">')+
+        (x[4]?'<span class="ket">'+x[4]+'</span>':'')+'</label>'; }).join('')+'</div>'+
+      '<p class="sub">Kop, logo, judul "PIAGAM PENGHARGAAN", dan ornamen tetap. Teks baru berlaku untuk semua piagam yang diunduh sesudah disimpan, termasuk unduhan ulang piagam lama.</p>'+
+      '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" id="pgmBw" style="margin-right:auto">Kembalikan bawaan</button><button class="btn" id="pgmPv">Pratinjau PDF</button><button class="btn utama" id="ok">Simpan</button></div>', true);
+    var ambilT=function(){ var o={}; PGM_ISIAN.forEach(function(x){ o[x[0]]=$('#pgmx_'+x[0]).value; }); return o; };
+    $('#pgmBw').onclick=function(){ PGM_ISIAN.forEach(function(x){ $('#pgmx_'+x[0]).value=PGMD.bawaan[x[0]]; }); toast('Isian dikembalikan ke bawaan · klik Simpan untuk menyimpan'); };
+    $('#pgmPv').onclick=function(){ var b=this; b.disabled=true; var t=ambilT(), k=pgmTtd('kasat')||{};
+      pgmUnduh([{ sekolah:'SMP Negeri Contoh', tanggalKegiatan:hariIni(), tanggal:hariIni(), nomor:pgmNomor(t.klas,'000','1',hariIni()), ttdBaris:[k.jabatan||'Kepala Satuan Polisi Pamong Praja'], ttdNama:k.nama||'Nama Penandatangan', ttdNip:k.nip||'' }],
+        t, 'Pratinjau Piagam BESTIE.pdf').catch(function(e){ $('#mg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
+    $('#ok').onclick=function(){ var b=this; b.disabled=true; $('#mg').textContent='';
+      api('simpanPiagamTeks',{ teks:ambilT() }).then(function(j){ PGMD.teks=j.teks; tutupModal(); toast('Teks piagam tersimpan'); })
+        .catch(function(e){ $('#mg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
+  }).catch(function(e){ toast(e.message); });
 }
 /* ---------- kuesioner pelaksanaan (Likert 1–5) ---------- */
 var LIK_B = ['Sangat tidak setuju','Tidak setuju','Netral','Setuju','Sangat setuju'];
@@ -5079,7 +5299,7 @@ function agItem(x, jenis, arsip){
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px">'+pil+'</div>'+
     '<div class="sub">'+esc(tglIndo(agTanggal(x,jenis)))+' · '+esc(siapa)+(x.nomorSurat?' · No. '+esc(x.nomorSurat):'')+(nb?' · 📎 '+nb:'')+'</div>'+
     (arsip?'<div class="sub">Diarsipkan '+esc(nm(x.diarsipkanOleh))+' · '+esc(waktuIndo(x.waktuArsip))+' · '+esc(x.alasanArsip)+'</div>'+
-      (jenis==='masuk'||!x.idSurat?'<div class="aksi" style="margin-top:6px"><button class="btn kecil" onclick="agPulihkan(\''+jenis+'\',\''+esc(x.id)+'\',this)">↩ Pulihkan</button></div>':'<div class="sub">Pulihkan lewat menu Surat (pulihkan suratnya atau isi lagi nomornya).</div>'):'')+'</div>';
+      (jenis==='masuk'||!x.idSurat?'<div class="aksi" style="margin-top:6px"><button class="btn kecil" onclick="agPulihkan(\''+jenis+'\',\''+esc(x.id)+'\',this)">↩ Pulihkan</button></div>':agPiagam(x)?'<div class="sub">Piagam BESTIE yang dibatalkan tidak dapat dipulihkan.</div>':'<div class="sub">Pulihkan lewat menu Surat (pulihkan suratnya atau isi lagi nomornya).</div>'):'')+'</div>';
 }
 function agIsiList(tab){
   var l=agSaring(agData()[tab], tab);
@@ -5105,6 +5325,8 @@ function agBerkasHTML(x, jenis){
   if(x.berkasTerkunci) h+='<span class="sub">🔒 '+x.berkasTerkunci+' berkas tidak tersedia</span>';
   return h ? '<div class="berkas" style="margin-top:0">'+h+'</div>' : '–';
 }
+/* entri surat keluar dari Piagam BESTIE (ID Surat berawalan PG): kode sesi (dari catatan) atau 1; bukan piagam = false */
+function agPiagam(x){ if(!x || !/^PG/.test(x.idSurat||'')) return false; var m=String(x.catatan||'').match(/sesi ([A-Z0-9-]+)/); return m?m[1]:1; }
 function agLihatBerkas(jenis, idSurat, id){
   var w=window.open('', '_blank');
   if(w) w.document.write('<p style="font-family:sans-serif">Memuat berkas…</p>');
@@ -5127,7 +5349,7 @@ function agDetail(jenis, id){
   else dl='<dt>No. agenda</dt><dd><b>'+esc(x.noAgenda)+'</b></dd><dt>Nomor surat</dt><dd>'+esc(x.nomorSurat)+'</dd><dt>Tanggal surat</dt><dd>'+esc(tglIndo(x.tanggalSurat,true))+'</dd>'+
     '<dt>Tujuan</dt><dd>'+esc(x.tujuan)+'</dd><dt>Perihal</dt><dd>'+esc(x.perihal)+'</dd><dt>Sifat</dt><dd>'+agPilSifat(x.sifat)+'</dd>'+
     '<dt>Penandatangan</dt><dd>'+esc(x.namaTtd||'–')+'</dd><dt>Berkas</dt><dd>'+agBerkasHTML(x,jenis)+'</dd>'+
-    (x.idSurat?'<dt>Asal</dt><dd>'+esc(x.jenisSurat)+' dari menu Surat'+(isAdmin()?' · <a href="#surat/'+encodeURIComponent(x.idSurat)+'" onclick="tutupModal()">Buka surat</a>':'')+'</dd>':'');
+    (agPiagam(x)?'<dt>Asal</dt><dd>Piagam BESTIE'+(agPiagam(x)!==1?' · sesi '+esc(agPiagam(x))+(isAdmin()?' · <a href="#bestie/'+encodeURIComponent(agPiagam(x))+'" onclick="tutupModal()">Buka sesi</a>':''):'')+'</dd>':x.idSurat?'<dt>Asal</dt><dd>'+esc(x.jenisSurat)+' dari menu Surat'+(isAdmin()?' · <a href="#surat/'+encodeURIComponent(x.idSurat)+'" onclick="tutupModal()">Buka surat</a>':'')+'</dd>':'');
   dl+='<dt>Kasus</dt><dd>'+agKasusLink(x.noKasus)+'</dd>'+(x.catatan?'<dt>Catatan</dt><dd>'+esc(x.catatan)+'</dd>':'')+
     '<dt>Dicatat</dt><dd class="sub">'+esc(nm(x.dibuatOleh))+' · '+esc(waktuIndo(x.waktuDibuat))+(x.diubahOleh?'\nDiubah '+esc(nm(x.diubahOleh))+' · '+esc(waktuIndo(x.waktuDiubah)):'')+'</dd>';
   if(isAdmin()){
@@ -5172,7 +5394,7 @@ function agOpsiTtd(kode){ return '<option value="">'+(kode===undefined?'Pilih…
 function agForm(jenis, id){
   var x=id?agCari(jenis,id):null, m=jenis==='masuk', A=agData(), dariSurat=!m && x && x.idSurat;
   x = x || (m ? { tanggalDiterima:D.hariIni, sifat:'Biasa', status:'Belum', berkas:[], jenisMasuk:'Surat' } : { tanggalSurat:D.hariIni, sifat:'Biasa', berkas:[] });
-  var ro=dariSurat?' readonly title="Mengikuti surat di menu Surat"':'', w=function(t){ return '<span>'+t+' <i class="bt">*</i></span>'; };
+  var ro=dariSurat?' readonly title="'+(agPiagam(x)?'Mengikuti Piagam BESTIE':'Mengikuti surat di menu Surat')+'"':'', w=function(t){ return '<span>'+t+' <i class="bt">*</i></span>'; };
   var f = m ?
     '<div class="pn"><div class="sub" style="margin-bottom:4px">Jenis surat masuk</div><div class="seg" id="agJns"><button type="button" data-j="Surat">Surat</button><button type="button" data-j="Undangan">Undangan</button></div></div>'+
     '<label class="wajib">'+w('Tanggal diterima')+'<input type="date" id="agTd" value="'+esc(x.tanggalDiterima||'')+'"></label>'+
@@ -5182,7 +5404,7 @@ function agForm(jenis, id){
     '<label>Tanggal surat<input type="date" id="agTs" value="'+esc(x.tanggalSurat||'')+'"></label>'+
     '<label class="pn wajib">'+w('Perihal')+'<textarea id="agPh" maxlength="1000" style="min-height:60px">'+esc(x.perihal||'')+'</textarea></label>'
   :
-    (dariSurat?'<p class="pn sub" style="margin:0">Tercatat otomatis dari '+esc(x.jenisSurat)+' di menu Surat. Nomor, tanggal, tujuan, dan perihal mengikuti surat itu.</p>':'')+
+    (dariSurat?'<p class="pn sub" style="margin:0">'+(agPiagam(x)?'Tercatat otomatis dari Piagam BESTIE. Nomor, tanggal, tujuan, dan perihal mengikuti piagam itu (ubah lewat menu BESTIE).':'Tercatat otomatis dari '+esc(x.jenisSurat)+' di menu Surat. Nomor, tanggal, tujuan, dan perihal mengikuti surat itu.')+'</p>':'')+
     '<label class="wajib">'+w('Nomor surat')+'<input id="agNs" maxlength="150" value="'+esc(x.nomorSurat||'')+'"'+ro+'></label>'+
     '<label class="wajib">'+w('Tanggal surat')+'<input type="date" id="agTs" value="'+esc(x.tanggalSurat||'')+'"'+ro+'></label>'+
     '<label class="pn wajib">'+w('Tujuan')+'<input id="agTj" maxlength="1000" placeholder="Contoh: Camat Jatinangor" value="'+esc(x.tujuan||'')+'"'+ro+'></label>'+
@@ -5269,7 +5491,7 @@ function agEkspor(){
       'Perihal':x.perihal, 'Sifat':x.sifat, 'Diteruskan Kepada':x.kepada, 'Isi Disposisi':x.disposisi, 'Jenis':x.jenisMasuk||'Surat', 'Tanggal Acara':x.tanggalAcara||'', 'Jam Acara':x.jamMulai?(x.jamMulai+(x.jamSelesai?'–'+x.jamSelesai:'')):'', 'Tempat Acara':x.tempatAcara||'', 'Status Tindak Lanjut':agPerluKonfirmasi(x)?x.status+' (perlu dikonfirmasi)':x.status, 'Tanggal Selesai':x.tanggalSelesai,
       'Catatan Tindak Lanjut':x.tindakLanjut, 'No. Kasus':x.noKasus, 'Jumlah Lampiran':x.berkas.length||x.berkasTerkunci||0, 'Catatan':x.catatan, 'Dicatat Oleh':nm(x.dibuatOleh), 'Waktu Dicatat':x.waktuDibuat }; });
     var rk=k.map(function(x){ return { 'No. Agenda':x.noAgenda, 'Nomor Surat':x.nomorSurat, 'Tanggal Surat':x.tanggalSurat, 'Tujuan':x.tujuan, 'Perihal':x.perihal, 'Sifat':x.sifat,
-      'Penandatangan':x.namaTtd, 'Jenis':x.idSurat?x.jenisSurat+' (menu Surat)':'Dicatat manual', 'No. Kasus':x.noKasus, 'Jumlah Berkas':x.berkas.length||x.berkasTerkunci||0, 'Catatan':x.catatan,
+      'Penandatangan':x.namaTtd, 'Jenis':x.idSurat?x.jenisSurat+(agPiagam(x)?' (menu BESTIE)':' (menu Surat)'):'Dicatat manual', 'No. Kasus':x.noKasus, 'Jumlah Berkas':x.berkas.length||x.berkasTerkunci||0, 'Catatan':x.catatan,
       'Dicatat Oleh':nm(x.dibuatOleh), 'Waktu Dicatat':x.waktuDibuat }; });
     var lebar=function(ws,rows){ ws['!cols']=Object.keys(rows[0]||{a:1}).map(function(h){ return { wch: /Perihal|Disposisi|Catatan|Tujuan|Pengirim|Penandatangan/.test(h)?40:16 }; }); return ws; };
     XLSX.utils.book_append_sheet(wb, lebar(XLSX.utils.json_to_sheet(rm.length?rm:[{'No. Agenda':'(tidak ada data)'}]),rm), 'Surat Masuk');
@@ -8118,7 +8340,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='f4e6e1abf4af';
+var VERSI_HALAMAN='e97ea9c717dd';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
