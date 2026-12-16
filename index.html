@@ -683,6 +683,57 @@ body:has(#modalBg) .barAntri,body:has(#lembarMenu) .barAntri{display:none}
 .chSmT{align-self:flex-start;background:none;border:0;color:var(--biru2);font:inherit;font-size:12px;padding:2px;cursor:pointer}
 .chHc mark{background:rgba(250,204,21,.45);color:inherit;border-radius:3px;padding:0 1px}
 /* ---- /chat ---- */
+/* ---------- TUGAS ---------- */
+.tgAtas{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tgAlat{display:grid;gap:8px;margin-bottom:12px}
+.tgAlat .seg{width:100%;display:flex}.tgAlat .seg button{flex:1;white-space:nowrap}
+.tgBaris2{display:flex;gap:8px;flex-wrap:wrap}.tgBaris2 .seg{width:auto;flex:1 1 260px}.tgBaris2 input{flex:1 1 200px;min-width:0}
+.tgN{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--latar);color:var(--abu);font-size:11.5px;line-height:18px;margin-left:2px}
+.seg button.on .tgN{background:rgba(255,255,255,.22);color:#fff}
+.tgGrup{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--abu);margin:14px 0 6px;font-weight:700}
+.tgGrup span{font-weight:500;margin-left:4px}.tgGrup:first-child{margin-top:2px}
+.tgMerah{color:var(--merah)!important}
+.tgItem{display:flex;gap:10px;align-items:flex-start}
+.tgItem.lewat{border-color:var(--merahgaris);box-shadow:inset 4px 0 0 var(--merah)}
+.tgIsi{flex:1;min-width:0}.tgIsi .a b{overflow-wrap:anywhere}
+.tgItem.sel .tgIsi b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.65}
+.tgItem.arsip{opacity:.8}
+.tgCek{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--garis2);background:var(--putih);display:grid;place-items:center;cursor:pointer;padding:0;margin-top:-1px;transition:background .15s,border-color .15s}
+.tgCek svg{width:16px;height:16px;fill:none;stroke:transparent;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tgCek:hover{border-color:var(--hijau)}.tgCek:hover svg{stroke:var(--hijau)}
+.tgCek.on{background:var(--hijau);border-color:var(--hijau)}.tgCek.on svg{stroke:#fff}
+.tgCek.mati{cursor:default;opacity:.55}.tgCek.mati:hover{border-color:var(--garis2)}.tgCek.mati:hover svg{stroke:transparent}.tgCek.mati.on svg{stroke:#fff}
+.tgPrio{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--w);white-space:nowrap;flex:none}
+.tgPrio:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--w)}
+.tgSt{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tgSt-belum{background:var(--latar);color:var(--abu)}.tgSt-jalan{background:var(--birubg);color:var(--biru2)}.tgSt-ok{background:var(--hijaubg);color:var(--hijau)}
+.tgKep{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.tgKep h1{overflow-wrap:anywhere}
+.tgStatusBaris{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--garis);flex-wrap:wrap}
+.tgStatusSeg{flex:1;max-width:420px;display:flex}.tgStatusSeg button{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}
+.tgStatusSeg button.on:last-child{background:var(--hijau)}
+.tgProg{height:6px;border-radius:99px;background:var(--latar);overflow:hidden;margin:2px 0 8px}.tgProg i{display:block;height:100%;background:var(--hijau);border-radius:99px;transition:width .2s}
+.tgSub{display:grid;gap:2px}
+.tgSubB{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px;padding:7px 2px;font-weight:400!important;color:var(--teks)!important;border-bottom:1px solid var(--garis);cursor:pointer}
+.tgSubB:last-child{border-bottom:0}
+.tgSubB input{width:20px!important;height:20px;min-height:0!important;margin:0;flex:none;accent-color:var(--hijau)}
+.tgSubB span{flex:1;line-height:1.4;overflow-wrap:anywhere}.tgSubB small{display:block;color:var(--abu);font-size:11.5px}
+.tgSubB.ok span{color:var(--abu)}.tgSubB.ok span:first-line{text-decoration:line-through}
+.tgTautL{display:flex;flex-wrap:wrap;gap:6px}
+.tgTaut{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--latar2);border:1px solid var(--garis);color:var(--teks);text-decoration:none;max-width:100%}
+a.tgTaut:hover{border-color:var(--biru2)}
+.tgTaut button{border:0;background:none;color:var(--merah);font-size:17px;line-height:1;padding:0 0 0 4px;cursor:pointer}
+.tgTautTambah{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.tgTautTambah select:first-child{flex:0 0 130px}.tgTautTambah select+select{flex:1 1 180px;min-width:0}
+.tgPenL{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tgPen{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--garis2);border-radius:999px;font-weight:400!important;font-size:13.5px;cursor:pointer;color:var(--teks)!important;background:var(--putih)}
+.tgPen input{width:16px!important;height:16px;min-height:0!important;margin:0}
+.tgPen.on{border-color:var(--biru2);background:var(--birubg)}
+.tgSubF{display:flex;gap:6px;align-items:center;margin-top:6px}.tgSubF input{flex:1}
+.tgSubF .x{border:0;background:none;color:var(--merah);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.tgMini{padding:8px 11px}.tgMini.sel b{text-decoration:line-through;opacity:.65}
+.tgBagian{margin-top:12px;padding:10px 12px;border:1px solid var(--garis);border-radius:var(--r);background:var(--latar2)}
+.kc.tgKc.sel,.tgAiSel b{text-decoration:line-through;opacity:.7}
+@media(max-width:760px){.tgBaris2 .seg,.tgBaris2 input{flex-basis:100%}.tgStatusSeg{max-width:none}.tgAlat .seg button{padding:8px 4px;font-size:13px}.tgN{min-width:16px;padding:0 4px;font-size:11px;line-height:16px}.tgStatusBaris>.sub{display:none}}
 </style>
 </head>
 <body>
@@ -3076,6 +3127,7 @@ var IKON_NAV = {
   personel: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
   piket: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   libur: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  tugas: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
@@ -3095,6 +3147,7 @@ function render(){
   var baru = D.aduan.filter(function(a){ return a.status==='Baru'; }).length;
   var nLewat = D.kasus.filter(lewat).length;
   var menu = [['beranda','Beranda'],['aduan','Aduan',baru],['kasus','Kasus',nLewat],['kalender','Kalender'],['piket','Piket'],['agenda','<span class="lbD">Agenda Surat</span><span class="lbM">Agenda</span>']];
+  if(isAdmin() && D.tugas) menu.splice(5,0,['tugas','Tugas',tgBadge()]);
   if(isAdmin()) menu.push(['bestie','BESTIE']);
   if(isAdmin()) menu.push(['surat','Surat']);
   if(isAdmin()) menu.push(['laporan','Laporan']);
@@ -3109,7 +3162,7 @@ function render(){
     if(location.hash===t){ e.preventDefault(); render(); } };
   if($('#mnPengaturan')) $('#mnPengaturan').classList.toggle('hide', !isUtama());
   var keP=function(t){ return function(){ if(isUtama()) location.replace('#pengaturan/'+t); else vBeranda(); }; };
-  var f = { beranda: vBeranda, aduan: vAduan, kasus: bag[1] ? function(){ vDetail(decodeURIComponent(bag[1])); } : vKasus, kalender: vKalender, piket: function(){ vPiket(bag); }, libur: keP('libur'), pengguna: keP('pengguna'),
+  var f = { beranda: vBeranda, aduan: vAduan, kasus: bag[1] ? function(){ vDetail(decodeURIComponent(bag[1])); } : vKasus, kalender: vKalender, piket: function(){ vPiket(bag); }, tugas: function(){ vTugas(bag); }, libur: keP('libur'), pengguna: keP('pengguna'),
     pengaturan: function(){ rPengaturan(bag); },
     bestie: bag[1] ? function(){ vBestieSesi(decodeURIComponent(bag[1])); } : vBestie,
     surat: function(){ rSurat(bag); }, laporan: vLaporan, personel: vPersonel, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja }[bag[0]] || vBeranda;
@@ -3198,7 +3251,7 @@ function vBeranda(){
       '<button class="stat '+(lw.length?'merah':'')+'" onclick="setFK({status:\'Berjalan\',lewat:true})"><div class="l">Lewat tenggat</div><div class="v">'+lw.length+'</div></button>'+
     '</div>'+
     agPenanda()+
-    kotakKegiatan(t)+kotakPiket(t)+
+    kotakTugas(t)+kotakKegiatan(t)+kotakPiket(t)+
     '<div class="kartu" style="margin-top:12px"><h2>Perlu perhatian</h2>'+(perhatian.length ? '<div class="daftar">'+perhatian.slice(0,8).map(itemKasus).join('')+'</div>'+(perhatian.length>8?'<p class="sub">+'+(perhatian.length-8)+' kasus lagi</p>':'') : '<div class="sub">Tidak ada kasus yang lewat atau mendekati tenggat (≤ 2 hari kerja).</div>')+'</div>'+
     '<div class="perAtas"><h2>Periode · '+esc(lbl)+'</h2>'+perAlat('perBr', P, false)+'</div>'+
     '<div class="grid g3s">'+
@@ -3366,7 +3419,7 @@ function bukaAduan(tiket){
     '<dt>Pelapor</dt><dd>'+esc(a.nama)+' · '+(isAdmin()?'<a href="https://wa.me/'+esc(a.wa)+'" target="_blank" rel="noopener">+'+esc(a.wa)+'</a>':'+'+esc(a.wa))+'</dd>'+
     (a.email?'<dt>Email</dt><dd>'+esc(a.email)+'</dd>':'')+
     '<dt>Waktu kejadian</dt><dd>'+esc(a.waktuKejadian||'–')+'</dd><dt>Lokasi</dt><dd>'+esc(a.alamat)+'\nDesa/Kel. '+esc(a.desa)+', Kec. '+esc(a.kecamatan)+'\n'+(a.peta?'<a href="'+esc(a.peta)+'" target="_blank" rel="noopener">Buka di Google Maps</a>':'<i>Titik peta tidak ditandai pelapor</i>')+'</dd>'+
-    '<dt>Uraian</dt><dd>'+esc(a.uraian)+'</dd><dt>Foto</dt><dd>'+(a.foto.length?'<div class="foto" id="fotoAduan">'+a.foto.map(function(id){ return '<div class="ph" data-id="'+esc(id)+'">memuat…</div>'; }).join('')+'</div>':'Tidak ada')+'</dd></dl>'+
+    '<dt>Uraian</dt><dd>'+esc(a.uraian)+'</dd><dt>Foto</dt><dd>'+(a.foto.length?'<div class="foto" id="fotoAduan">'+a.foto.map(function(id){ return '<div class="ph" data-id="'+esc(id)+'">memuat…</div>'; }).join('')+'</div>':'Tidak ada')+'</dd></dl>'+tgBagianTerkait('aduan',a.tiket,a.tiket+' · '+(a.kategori||'Aduan'))+
     (aksi?'<div class="aksi">'+aksi+'</div>':''), true);
   $$('#fotoAduan .ph').forEach(function(el){ muatFoto(el); });
 }
@@ -3514,7 +3567,7 @@ function vDetail(no){
     '<div class="grid g2" style="margin-top:12px;align-items:start">'+
       '<div class="grid">'+
         '<div class="kartu"><h2>Perkara</h2><dl class="dl"><dt>Ringkasan</dt><dd>'+esc(k.ringkasan)+'</dd><dt>Aturan dilanggar</dt><dd>'+esc(k.aturan||'–')+'</dd><dt>Uraian</dt><dd>'+esc(k.uraian||'–')+'</dd><dt>No. aduan warga</dt><dd>'+aduan+'</dd>'+(kegiatanKasus(no).length?'<dt>Jadwal kegiatan</dt><dd>'+kegiatanKasus(no).map(function(g){ return '<a href="javascript:void 0" onclick="detailKegiatan(\''+esc(g.id)+'\')">'+esc(rentangKeg(g))+' · '+esc(g.nama)+'</a>'; }).join('<br>')+'</dd>':'')+(k.catatan?'<dt>Catatan</dt><dd>'+esc(catatanTampil(k.catatan))+'</dd>':'')+'</dl></div>'+
-        agTerkait(no)+
+        agTerkait(no)+tgKartuTerkait('kasus',no,no+' · '+judulKasus(k))+
         '<div class="kartu" id="kasusDiskusi" data-no="'+esc(no)+'"><h2>Diskusi</h2><p class="sub">Memuat…</p></div>'+
         '<div class="kartu"><h2>Pelanggar</h2><dl class="dl"><dt>Nama</dt><dd>'+esc(k.pelanggar||'–')+'</dd><dt>Usaha/objek</dt><dd>'+esc(k.objek||'–')+'</dd><dt>NIK</dt><dd>'+esc(k.nik||'–')+'</dd><dt>No. HP</dt><dd>'+(k.hp?(isAdmin()?'<a href="https://wa.me/'+esc(k.hp)+'" target="_blank" rel="noopener">+'+esc(k.hp)+'</a>':'+'+esc(k.hp)):'–')+'</dd><dt>Alamat</dt><dd>'+esc(k.alamatPelanggar||'–')+'</dd></dl></div>'+
         '<div class="kartu"><h2>Lokasi</h2><dl class="dl"><dt>Kecamatan</dt><dd>'+esc(k.kecamatan)+'</dd><dt>Desa/Kel.</dt><dd>'+esc(k.desa)+'</dd><dt>Alamat kejadian</dt><dd>'+esc(k.alamat||'–')+'</dd>'+(k.lat?'<dt>Titik</dt><dd><a href="https://www.google.com/maps?q='+esc(k.lat)+','+esc(k.lng)+'" target="_blank" rel="noopener">Buka di Google Maps</a></dd>':'')+'</dl></div>'+
@@ -3774,8 +3827,9 @@ function isiTanggal(t){
   (D.libur||[]).forEach(function(l){ if(l.tanggal===t && l.dihitung) out.push({ tipe:'libur', judul:l.keterangan }); });
   (D.kegiatan||[]).forEach(function(k){ if(k.mulai<=t && k.selesai>=t) out.push({ tipe:'keg', k:k, judul:k.nama }); });
   pkPada(t).forEach(function(r){ out.push({ tipe:'piket', r:r, judul:'Piket malam · '+r.kelompok }); });
+  tgPada(t).forEach(function(x){ out.push({ tipe:'tugas', t:x, judul:'Tugas · '+x.judul }); });
   D.kasus.forEach(function(k){ if(k.status!=='Selesai' && k.tenggat===t) out.push({ tipe:'tenggat', kasus:k, judul:'Tenggat '+(k.tahap||'')+' · '+judulKasus(k) }); });
-  out.sort(function(a,b){ var o={libur:0,keg:1,piket:2,tenggat:3}; if(o[a.tipe]!==o[b.tipe]) return o[a.tipe]-o[b.tipe];
+  out.sort(function(a,b){ var o={libur:0,keg:1,piket:2,tugas:3,tenggat:4}; if(o[a.tipe]!==o[b.tipe]) return o[a.tipe]-o[b.tipe];
     if(a.tipe==='keg'){ var x=a.k.seharian?'':a.k.jamMulai, y=b.k.seharian?'':b.k.jamMulai; return x<y?-1:x>y?1:0; } return 0; });
   return out;
 }
@@ -3783,6 +3837,7 @@ function chipKal(x, ringkas){
   if(x.tipe==='libur') return '<div class="kc libur" title="'+esc(x.judul)+'">'+esc(x.judul)+'</div>';
   if(x.tipe==='tenggat'){ var lw=x.kasus.tenggat<D.hariIni;
     return '<a class="kc tenggat'+(lw?' lewat':'')+'" href="#kasus/'+encodeURIComponent(x.kasus.no)+'" title="'+esc(x.judul)+'" onclick="event.stopPropagation()">⏰ '+esc(ringkas?x.kasus.no:x.judul)+'</a>'; }
+  if(x.tipe==='tugas') return tgChipKal(x, ringkas);
   if(x.tipe==='piket'){ var r=x.r; return '<a class="kc keg pk" href="javascript:void 0" style="--w:'+PK_WARNA+'" title="Piket malam '+esc(r.kelompok+': '+pkAnggota(r,true))+'" onclick="event.stopPropagation();pkDetail(\''+r.tanggal+'\','+r.urut+')">🌙 '+esc(ringkas?r.kelompok:'Piket · '+r.kelompok)+'</a>'; }
   var k=x.k;
   return '<a class="kc keg" href="javascript:void 0" style="--w:'+esc(warnaJenis(k.jenis))+'" title="'+esc(k.nama)+'" onclick="event.stopPropagation();detailKegiatan(\''+esc(k.id)+'\')">'+(k.seharian?'':'<b>'+esc(k.jamMulai)+'</b> ')+esc(k.nama)+'</a>';
@@ -3794,7 +3849,7 @@ function vKalender(){
   for(var i=0;i<42;i++){ var t=tglKe(mulaiGrid,i); if(i>=35 && t>akhir) break; sel.push(t); }
   var prev=new Date(Date.UTC(p[0],p[1]-2,1)).toISOString().slice(0,7), next=new Date(Date.UTC(p[0],p[1],1)).toISOString().slice(0,7);
   var legenda=(D.jenisKegiatan||[]).map(function(j){ return '<span><i style="background:'+esc(j.warna)+'"></i>'+esc(j.nama)+'</span>'; }).join('')+
-    (D.piket&&D.piket.jadwal.length?'<span><i style="background:'+PK_WARNA+'"></i>Piket malam</span>':'')+'<span><i style="background:var(--merahbg);border:1px solid var(--merahgaris)"></i>Hari libur</span><span><i style="background:var(--putih);border:1px dashed var(--merah)"></i>Tenggat surat</span>';
+    (D.piket&&D.piket.jadwal.length?'<span><i style="background:'+PK_WARNA+'"></i>Piket malam</span>':'')+(tgAda()&&tgAktif().some(function(x){ return x.tenggat; })?'<span><i style="background:'+TG_WARNA+'"></i>Tenggat tugas</span>':'')+'<span><i style="background:var(--merahbg);border:1px solid var(--merahgaris)"></i>Hari libur</span><span><i style="background:var(--putih);border:1px dashed var(--merah)"></i>Tenggat surat</span>';
   var grid='<div class="kal only-desk"><div class="kh">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(function(h){ return '<div>'+h+'</div>'; }).join('')+'</div><div class="kg">'+
     sel.map(function(t){ var isi=isiTanggal(t), luar=t.slice(0,7)!==bl, lib=isi.some(function(x){ return x.tipe==='libur'; }), mg=hariMinggu(t)===0;
       var tampil=isi.slice(0,3);
@@ -3818,6 +3873,7 @@ function barisAgenda(x){
   if(x.tipe==='libur') return '<div class="ai libur"><b>'+esc(x.judul)+'</b><div class="sub">Hari libur</div></div>';
   if(x.tipe==='tenggat'){ var k=x.kasus, lw=k.tenggat<D.hariIni;
     return '<div class="ai tenggat'+(lw?' lewat':'')+'" onclick="location.hash=\'kasus/'+encodeURIComponent(k.no)+'\'"><b>⏰ Tenggat '+esc(k.tahap)+'</b><div>'+esc(judulKasus(k))+'</div><div class="sub">'+esc(k.no)+' · Kec. '+esc(k.kecamatan)+(lw?' · lewat tenggat':'')+'</div></div>'; }
+  if(x.tipe==='tugas') return tgBarisAgenda(x);
   if(x.tipe==='piket'){ var r=x.r; return '<div class="ai keg" style="--w:'+PK_WARNA+'" onclick="pkDetail(\''+r.tanggal+'\','+r.urut+')"><b>🌙 Piket malam · '+esc(r.kelompok)+'</b><div class="sub">'+esc(pkAnggota(r,true))+(r.ubah?' · '+esc(r.ubah):'')+'</div></div>'; }
   var g=x.k;
   return '<div class="ai keg" style="--w:'+esc(warnaJenis(g.jenis))+'" onclick="detailKegiatan(\''+esc(g.id)+'\')"><div class="sub" style="font-weight:600;color:var(--teks)">'+esc(jamKeg(g))+(g.selesai!==g.mulai?' · '+esc(rentangKeg(g)):'')+'</div><b>'+esc(g.nama)+'</b>'+
@@ -5361,7 +5417,7 @@ function agDetail(jenis, id){
     if(jenis==='masuk' && agUndangan(x) && !agSelesai(x)) aksi+='<button class="btn" onclick="agSetStatus(\''+esc(x.id)+'\',\'Tidak dihadiri\',this)">Tidak dihadiri</button><button class="btn" onclick="agSetStatus(\''+esc(x.id)+'\',\'Terlaksana\',this)">✓ Terlaksana</button>';
     aksi+='<button class="btn utama" onclick="agForm(\''+jenis+'\',\''+esc(x.id)+'\')">Ubah</button>';
   }
-  modal((jenis==='masuk'?'Surat masuk ':'Surat keluar ')+x.noAgenda, '<dl class="dl">'+dl+'</dl>'+(aksi?'<div class="aksi">'+aksi+'</div>':''), true);
+  modal((jenis==='masuk'?'Surat masuk ':'Surat keluar ')+x.noAgenda, '<dl class="dl">'+dl+'</dl>'+tgBagianTerkait('agenda',jenis+':'+x.id,x.noAgenda+' · '+x.perihal)+(aksi?'<div class="aksi">'+aksi+'</div>':''), true);
 }
 function agKegiatanLink(x){ var k=(D.kegiatan||[]).filter(function(z){ return z.id===x.idKegiatan; })[0];
   return k ? '<a href="javascript:void 0" onclick="tutupModal();detailKegiatan(\''+esc(k.id)+'\')">'+esc(k.nama)+'</a> <span class="sub">'+(x.kegiatanOtomatis?'(dibuat otomatis)':'(ditautkan)')+'</span>' : '<span class="sub">Belum ada di Kalender</span>'; }
@@ -7948,7 +8004,7 @@ function simpanCuplikan(h){   // salinan tampilan halaman yang akan ditinggalkan
   c.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
   CUPLIKAN[rutePindah]=c;
 }
-var rutePindah='', URUT_RUTE=['beranda','aduan','kasus','kalender','piket','agenda','bestie','surat','laporan','personel','pengaturan','libur','pengguna','kinerja'];
+var rutePindah='', URUT_RUTE=['beranda','aduan','kasus','kalender','piket','tugas','agenda','bestie','surat','laporan','personel','pengaturan','libur','pengguna','kinerja'];
 function gerakDikurangi(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function arahRute(dari, ke){   // 1 = maju (masuk dari kanan), -1 = mundur
   var a=dari.split('/'), b=ke.split('/'), ia=URUT_RUTE.indexOf(a[0]), ib=URUT_RUTE.indexOf(b[0]);
@@ -8108,7 +8164,7 @@ function bukaMenuHP(){
   NAV_MENU.forEach(function(m){ ada[m[0]]=1; nama[m[0]]=String(m[1]).replace(/<span class="lbD">([^<]*)<\/span>.*$/,'$1').replace(/<[^>]+>/g,''); if(m[2]) badge[m[0]]=m[2]; });
   var ubin=function(id, label, aksi, kls, n){ return '<button type="button" class="lbT'+(kls?' '+kls:'')+'" data-'+(aksi?'aksi="'+aksi:'rute="'+id)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON_NAV[aksi||id]||'')+'</svg><span>'+esc(label)+'</span>'+(n?'<span class="n">'+n+'</span>':'')+'</button>'; };
   var tab=function(id){ return ada[id] ? ubin(id, id==='beranda'?'Beranda':nama[id], null, b0===id?'on':'', badge[id]) : ''; };
-  var kel=[['Penegakan',['beranda','aduan','kasus','bestie','laporan','personel']],['Jadwal',['kalender','piket']],['Surat',['agenda','surat']]];
+  var kel=[['Penegakan',['beranda','aduan','kasus','bestie','laporan','personel']],['Jadwal',['kalender','piket','tugas']],['Surat',['agenda','surat']]];
   var h2=kel.map(function(k){ var isi=k[1].map(tab).join(''); return isi?'<h3>'+k[0]+'</h3><div class="lbGrid">'+isi+'</div>':''; }).join('');
   var bg=document.createElement('div'); bg.className='lembarBg'; bg.id='lembarMenu';
   bg.innerHTML='<div class="lembar" role="dialog" aria-modal="true" aria-label="Menu"><div class="pegang"></div><div class="lbKep"><div><b>'+esc(ME.nama||ME.username)+'</b>'+(isAdmin()?'<span class="sub">'+esc(ME.peran)+'</span>':'')+'</div>'+
@@ -8342,7 +8398,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='a404688c5702';
+var VERSI_HALAMAN='212905ceb065';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
@@ -8844,6 +8900,299 @@ var Chat=(function(){
   return { mulai:mulai, henti:henti, buka:buka, tutup:tutup, kartuKasus:kartuKasus, dariHash:dariHash, ingatHash:ingatHash, ringkas:ringkas, _S:S };
 })();
 /* ---------- /CHAT ---------- */
+/* ---------- TUGAS (to-do list, khusus Admin & Admin Utama) ----------
+   Data dari D.tugas = { daftar:[…], akun:[{u,nama,peran}], status, prioritas } (server tidak mengirimnya ke akun Lihat).
+   Semua admin melihat semua tugas. Hak (sama dengan server): ubah isi = pemberi / Admin Utama; status = penerima / pemberi;
+   centang sub-tugas & tambah lampiran = penerima, pemberi, Admin Utama; arsip = pemberi / Admin Utama; pulihkan = Admin Utama.
+   Rute #tugas (daftar), #tugas/<id> (rincian). Tampil juga di Beranda (kartu "Tugas saya"), Kalender (tenggat),
+   detail kasus (kartu), rincian aduan & Agenda Surat (bagian "Tugas"). */
+var TG={ saring:'saya', status:'aktif', q:'' }, TG_WARNA='#0f766e';
+var TG_PRIO={ Tinggi:{ w:'#c8372d', n:0 }, Sedang:{ w:'#b7791f', n:1 }, Rendah:{ w:'#5b6475', n:2 } };
+var TG_MIME=/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet)|application\/vnd\.ms-excel)$/;
+var TG_EKST={ pdf:'application/pdf', doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', heic:'image/heic', heif:'image/heif' };
+var IKON_TG='<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>';
+function tgAda(){ return isAdmin() && !!(D && D.tugas); }
+function tgSemua(){ return (D && D.tugas && D.tugas.daftar) || []; }
+function tgAktif(){ return tgSemua().filter(function(t){ return !t.arsip; }); }
+function tgCari(id){ return tgSemua().filter(function(t){ return t.id===id; })[0]; }
+function tgMe(){ return String(ME && ME.username || '').toLowerCase(); }
+function tgSaya(t){ return t.penerima.indexOf(tgMe())>=0; }
+function tgBeri(t){ return String(t.dibuatOleh||'').toLowerCase()===tgMe(); }
+function tgLewat(t){ return t.status!=='Selesai' && t.tenggat && t.tenggat<D.hariIni; }
+function tgHak(t){ var b=tgBeri(t), s=tgSaya(t), u=isUtama(), a=!t.arsip;
+  return { ubah:a&&(b||u), status:a&&(b||s), sub:a&&(b||s||u), lampiran:a&&(b||s||u), arsip:a&&(b||u), pulih:!a&&u }; }
+function tgNama(u){ var a=((D.tugas||{}).akun||[]).filter(function(x){ return x.u===u; })[0]; return a?a.nama:nm(u); }
+function tgBadge(){ if(!tgAda()) return ''; var n=tgAktif().filter(function(t){ return tgSaya(t) && tgLewat(t); }).length; return n||''; }
+function tgUrut(a,b){
+  var sa=a.status==='Selesai', sb=b.status==='Selesai'; if(sa!==sb) return sa?1:-1;
+  if(sa) return String(b.waktuSelesai||'')<String(a.waktuSelesai||'')?-1:1;
+  var ta=a.tenggat||'9999', tb=b.tenggat||'9999'; if(ta!==tb) return ta<tb?-1:1;
+  var pa=(TG_PRIO[a.prioritas]||TG_PRIO.Sedang).n, pb=(TG_PRIO[b.prioritas]||TG_PRIO.Sedang).n; if(pa!==pb) return pa-pb;
+  return String(b.waktuDibuat||'')<String(a.waktuDibuat||'')?-1:1;
+}
+function tgTenggat(t, pendek){
+  if(!t.tenggat) return 'Tanpa tenggat';
+  var n=Math.round((Date.parse(t.tenggat+'T00:00:00Z')-Date.parse(D.hariIni+'T00:00:00Z'))/864e5);
+  if(t.status!=='Selesai'){ if(n<0) return 'Terlambat '+(-n)+' hari'+(pendek?'':' · '+tglIndo(t.tenggat)); if(n===0) return 'Hari ini'; if(n===1) return 'Besok'; }
+  return (pendek?'':'Tenggat ')+tglIndo(t.tenggat, !pendek);
+}
+function tgPilPrio(p){ var x=TG_PRIO[p]||TG_PRIO.Sedang; return '<span class="tgPrio" style="--w:'+x.w+'">'+esc(p||'Sedang')+'</span>'; }
+function tgPilStatus(s){ return '<span class="tgSt tgSt-'+(s==='Selesai'?'ok':s==='Dikerjakan'?'jalan':'belum')+'">'+esc(s)+'</span>'; }
+function tgSubHitung(t){ var n=(t.sub||[]).length, k=(t.sub||[]).filter(function(x){ return x.ok; }).length; return { n:n, k:k }; }
+/* Tautan: label terkini dari data bila ada (judul kasus bisa berubah), cadangan label tersimpan. */
+function tgTautInfo(x){
+  if(x.jenis==='kasus'){ var k=(D.kasusSemua||D.kasus).filter(function(z){ return z.no===x.id; })[0];
+    return { ikon:'📁', teks:x.id+(k?' · '+judulKasus(k):''), buka:"location.hash='kasus/"+encodeURIComponent(x.id)+"'" }; }
+  if(x.jenis==='aduan'){ var a=D.aduan.filter(function(z){ return z.tiket===x.id; })[0];
+    return { ikon:'📨', teks:x.id+(a?' · '+(a.kategori||'Aduan'):''), buka:"bukaAduan('"+esc(x.id)+"')" }; }
+  var p=String(x.id).split(':'), g=p.length>1 ? agCari(p[0], p.slice(1).join(':')) : null;
+  return { ikon:'✉️', teks:g ? g.noAgenda+' · '+g.perihal : (x.label||x.id), buka:g ? "agDetail('"+p[0]+"','"+esc(p.slice(1).join(':'))+"')" : "toast('Surat tidak ditemukan (mungkin diarsipkan).')" };
+}
+function tgTautHTML(t){ return (t.tautan||[]).map(function(x){ var i=tgTautInfo(x);
+  return '<a class="tgTaut" href="javascript:void 0" onclick="event.stopPropagation();'+i.buka+'">'+i.ikon+' '+esc(i.teks)+'</a>'; }).join(''); }
+
+/* Satu baris tugas: bulatan centang (bila boleh) + judul + keterangan. */
+function tgItem(t){
+  var h=tgHak(t), sb=tgSubHitung(t), lw=tgLewat(t), sel=t.status==='Selesai';
+  var ket=[tgTenggat(t,true), t.penerima.map(tgNama).join(', ')];
+  if(sb.n) ket.push('☑ '+sb.k+'/'+sb.n); if(t.lampiran&&t.lampiran.length) ket.push('📎 '+t.lampiran.length);
+  return '<div class="item tgItem'+(sel?' sel':'')+(lw?' lewat':'')+(t.arsip?' arsip':'')+'" onclick="location.hash=\'tugas/'+encodeURIComponent(t.id)+'\'">'+
+    (h.status?'<button type="button" class="tgCek'+(sel?' on':'')+'" aria-label="'+(sel?'Tandai belum selesai':'Tandai selesai')+'" onclick="event.stopPropagation();tgCentang(\''+esc(t.id)+'\',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg></button>'
+      :'<span class="tgCek mati'+(sel?' on':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>')+
+    '<div class="tgIsi"><div class="a"><b>'+esc(t.judul)+'</b>'+tgPilPrio(t.prioritas)+'</div>'+
+    '<div class="sub'+(lw?' tgMerah':'')+'">'+ket.map(esc).join(' · ')+'</div>'+
+    (t.status==='Dikerjakan'?'<div style="margin-top:4px">'+tgPilStatus(t.status)+'</div>':'')+
+    (t.arsip?'<div class="sub">🗄 Diarsipkan '+esc(waktuIndo(String(t.arsip).split(' · ')[0]))+'</div>':'')+'</div></div>';
+}
+function tgCentang(id, btn){
+  var t=tgCari(id); if(!t) return;
+  var ke=t.status==='Selesai' ? (tgSubHitung(t).k?'Dikerjakan':'Belum') : 'Selesai';
+  btn.disabled=true; btn.classList.toggle('on', ke==='Selesai');
+  api('tugasStatus',{ id:id, status:ke }).then(function(){ toast(ke==='Selesai'?'Tugas selesai ✓':'Tugas dibuka lagi'); return muatData(true); })
+    .catch(function(e){ toast(e.message); btn.disabled=false; btn.classList.toggle('on', ke!=='Selesai'); });
+}
+
+function vTugas(bag){
+  if(!tgAda()){ location.replace('#beranda'); return; }
+  if(bag[1]) return tgRincian(decodeURIComponent(bag[1]));
+  var semua=tgSemua(), aktif=semua.filter(function(t){ return !t.arsip; });
+  var n={ saya:aktif.filter(tgSaya), beri:aktif.filter(tgBeri), semua:aktif };
+  if(TG.status==='arsip' && !isUtama()) TG.status='aktif';
+  var dasar = TG.status==='arsip' ? semua.filter(function(t){ return t.arsip; }) : n[TG.saring];
+  var L=dasar.filter(function(t){ return TG.status==='arsip' || (TG.status==='selesai' ? t.status==='Selesai' : t.status!=='Selesai'); });
+  if(TG.q){ var kata=cariNorm(TG.q).split(' ').filter(String);
+    L=L.filter(function(t){ var s=cariNorm([t.judul,t.catatan,t.penerima.map(tgNama).join(' '),tgNama(t.dibuatOleh),(t.sub||[]).map(function(x){ return x.t; }).join(' '),(t.tautan||[]).map(function(x){ return tgTautInfo(x).teks; }).join(' ')].join(' '));
+      return kata.every(function(k){ return s.indexOf(k)>=0; }); }); }
+  L.sort(tgUrut);
+  var hit=function(a){ return a.filter(function(t){ return t.status!=='Selesai'; }).length; };
+  var isi;
+  if(!L.length) isi='<div class="kosong">'+(TG.q?'Tidak ada tugas yang cocok.':TG.status==='selesai'?'Belum ada tugas selesai.':TG.status==='arsip'?'Tidak ada tugas diarsipkan.':TG.saring==='saya'?'Tidak ada tugas untuk Anda. 🎉':TG.saring==='beri'?'Anda belum memberi tugas.':'Belum ada tugas.')+'</div>';
+  else if(TG.status==='aktif'){
+    var grup=[['Terlambat',function(t){ return tgLewat(t); }],['Hari ini',function(t){ return t.tenggat===D.hariIni; }],
+      ['7 hari ke depan',function(t){ return t.tenggat>D.hariIni && t.tenggat<=tglKe(D.hariIni,7); }],['Nanti',function(t){ return t.tenggat>tglKe(D.hariIni,7); }],['Tanpa tenggat',function(t){ return !t.tenggat; }]];
+    isi=grup.map(function(g){ var a=L.filter(g[1]); return a.length?'<h3 class="tgGrup'+(g[0]==='Terlambat'?' tgMerah':'')+'">'+g[0]+' <span>'+a.length+'</span></h3><div class="daftar">'+a.map(tgItem).join('')+'</div>':''; }).join('');
+  } else isi='<div class="daftar">'+L.map(tgItem).join('')+'</div>';
+  $('#isi').innerHTML='<div class="tgAtas"><h1 style="margin:0">Tugas</h1><button class="btn utama" onclick="tgForm()">+ Tugas</button></div>'+
+    '<div class="tgAlat">'+
+      '<div class="seg" role="group" aria-label="Tugas siapa">'+[['saya','Untuk saya',hit(n.saya)],['beri','Saya berikan',hit(n.beri)],['semua','Semua',hit(n.semua)]].map(function(o){
+        return '<button type="button" data-s="'+o[0]+'" class="'+(TG.saring===o[0]&&TG.status!=='arsip'?'on':'')+'">'+o[1]+(o[2]?' <span class="tgN">'+o[2]+'</span>':'')+'</button>'; }).join('')+'</div>'+
+      '<div class="tgBaris2"><div class="seg tgSeg2" role="group" aria-label="Status">'+[['aktif','Belum selesai'],['selesai','Selesai']].concat(isUtama()?[['arsip','Diarsipkan']]:[]).map(function(o){
+        return '<button type="button" data-st="'+o[0]+'" class="'+(TG.status===o[0]?'on':'')+'">'+o[1]+'</button>'; }).join('')+'</div>'+
+      '<input type="search" id="tgQ" placeholder="Cari tugas…" value="'+esc(TG.q)+'" aria-label="Cari tugas"></div></div>'+
+    '<div id="tgDaftar">'+isi+'</div>';
+  $$('.tgAlat [data-s]').forEach(function(b){ b.onclick=function(){ TG.saring=b.getAttribute('data-s'); if(TG.status==='arsip') TG.status='aktif'; vTugas(['tugas']); }; });
+  $$('.tgAlat [data-st]').forEach(function(b){ b.onclick=function(){ TG.status=b.getAttribute('data-st'); vTugas(['tugas']); }; });
+  var q=$('#tgQ'), tm; q.oninput=function(){ clearTimeout(tm); tm=setTimeout(function(){ TG.q=q.value.trim(); var p=q.selectionStart; vTugas(['tugas']); var q2=$('#tgQ'); q2.focus(); try{ q2.setSelectionRange(p,p); }catch(e){} }, 250); };
+}
+
+function tgRincian(id){
+  var t=tgCari(id);
+  if(!t){ $('#isi').innerHTML='<div class="kosong">Tugas tidak ditemukan. <a href="#tugas">Kembali</a></div>'; return; }
+  if(t.arsip && !isUtama()){ $('#isi').innerHTML='<div class="kosong">Tugas ini sudah diarsipkan. <a href="#tugas">Kembali</a></div>'; return; }
+  var h=tgHak(t), sb=tgSubHitung(t), lw=tgLewat(t), E=esc(t.id);
+  var tombol=(h.arsip?'<button class="btn bahaya" onclick="tgArsip(\''+E+'\')">🗄 Arsipkan</button>':'')+(h.pulih?'<button class="btn utama" onclick="tgArsip(\''+E+'\',true)">Pulihkan</button>':'')+
+    (h.ubah?'<button class="btn utama" onclick="tgForm(\''+E+'\')">Ubah</button>':'');
+  var status=h.status ? '<div class="seg tgStatusSeg" role="group" aria-label="Status tugas">'+D.tugas.status.map(function(s){ return '<button type="button" class="'+(t.status===s?'on':'')+'" onclick="tgSetStatus(\''+E+'\',\''+s+'\',this)">'+(s==='Selesai'?'✓ ':'')+s+'</button>'; }).join('')+'</div>' : tgPilStatus(t.status);
+  var subH=(t.sub||[]).length ? '<div class="tgProg"><i style="width:'+Math.round(sb.k/sb.n*100)+'%"></i></div><div class="tgSub">'+t.sub.map(function(x){
+      return '<label class="tgSubB'+(x.ok?' ok':'')+'"><input type="checkbox"'+(x.ok?' checked':'')+(h.sub?'':' disabled')+' onchange="tgSetSub(\''+E+'\',\''+esc(x.id)+'\',this)"><span>'+esc(x.t)+
+        (x.ok&&x.oleh?'<small>'+esc(tgNama(x.oleh))+' · '+esc(waktuIndo(x.w))+'</small>':'')+'</span></label>'; }).join('')+'</div>'
+    : '<div class="sub">Tidak ada sub-tugas.'+(h.ubah?' <a href="javascript:void 0" onclick="tgForm(\''+E+'\')">Tambah</a>':'')+'</div>';
+  var lamp=(t.lampiran||[]).length ? '<div class="berkas" style="margin:0">'+t.lampiran.map(function(b){ return '<button class="btn kecil" onclick="lihatBerkas(\''+esc(b.id)+'\')" title="'+esc(tgNama(b.oleh)+' · '+waktuIndo(b.w))+'">📎 '+esc(b.nama)+'</button>'; }).join('')+'</div>' : '<div class="sub">Belum ada lampiran.</div>';
+  var riw=['Dibuat '+tgNama(t.dibuatOleh)+' · '+waktuIndo(t.waktuDibuat)];
+  if(t.diubahOleh) riw.push('Terakhir diubah '+tgNama(t.diubahOleh)+' · '+waktuIndo(t.waktuDiubah));
+  if(t.status==='Selesai' && t.selesaiOleh) riw.push('Diselesaikan '+tgNama(t.selesaiOleh)+' · '+waktuIndo(t.waktuSelesai));
+  if(t.arsip) riw.push('Diarsipkan '+waktuIndo(String(t.arsip).split(' · ')[0])+' oleh '+tgNama(String(t.arsip).split(' · ')[1]||'')+(t.alasanArsip?' · '+t.alasanArsip:''));
+  $('#isi').innerHTML='<p style="margin:0 0 6px"><a href="#tugas">← Daftar tugas</a></p>'+
+    (t.arsip?'<div class="kartu" style="border-color:var(--merahgaris);margin-bottom:10px"><b>Tugas ini diarsipkan</b><div class="sub">Tidak tampil di daftar, Beranda, Kalender, dan pengingat.</div></div>':'')+
+    '<div class="kartu"><div class="tgKep"><div style="min-width:0"><div class="sub">'+(tgBeri(t)?'Tugas dari Anda':'Dari '+esc(tgNama(t.dibuatOleh)))+'</div>'+
+      '<h1 style="margin:2px 0 8px'+(t.status==='Selesai'?';text-decoration:line-through;text-decoration-thickness:1px;opacity:.75':'')+'">'+esc(t.judul)+'</h1>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+tgPilPrio(t.prioritas)+'<span class="pill'+(lw?' p-merah':'')+'" style="margin:0">'+esc(tgTenggat(t))+'</span></div></div>'+
+      (tombol?'<div class="aksi" style="margin:0">'+tombol+'</div>':'')+'</div>'+
+      '<div class="tgStatusBaris"><span class="sub">Status</span>'+status+'</div></div>'+
+    '<div class="grid g2" style="margin-top:12px;align-items:start"><div class="grid">'+
+      '<div class="kartu"><h2>Sub-tugas'+(sb.n?' <span class="sub" style="font-weight:400">'+sb.k+'/'+sb.n+'</span>':'')+'</h2>'+subH+'</div>'+
+      '<div class="kartu"><h2>Rincian</h2><dl class="dl"><dt>Penerima</dt><dd>'+t.penerima.map(function(u){ return esc(tgNama(u)); }).join(', ')+'</dd>'+
+        '<dt>Pemberi</dt><dd>'+esc(tgNama(t.dibuatOleh))+'</dd><dt>Tenggat</dt><dd>'+(t.tenggat?esc(tglIndo(t.tenggat,true)):'–')+'</dd>'+
+        (t.tautan&&t.tautan.length?'<dt>Terkait</dt><dd><div class="tgTautL">'+tgTautHTML(t)+'</div></dd>':'')+
+        '<dt>Catatan</dt><dd style="white-space:pre-wrap">'+esc(t.catatan||'–')+'</dd></dl></div></div>'+
+    '<div class="grid"><div class="kartu"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Lampiran</h2>'+
+        (h.lampiran?'<button class="btn kecil" onclick="tgPilihLampiran(\''+E+'\')">+ Lampiran</button>':'')+'</div><div style="margin-top:8px">'+lamp+'</div>'+
+        '<div class="sub" id="tgUnggah" style="margin-top:6px"></div></div>'+
+      '<div class="kartu"><h2>Riwayat</h2><div class="sub" style="line-height:1.6">'+riw.map(esc).join('<br>')+'</div></div></div></div>';
+}
+function tgSetStatus(id, s, btn){
+  var t=tgCari(id); if(!t || t.status===s) return;
+  $$('.tgStatusSeg button').forEach(function(b){ b.disabled=true; });
+  api('tugasStatus',{ id:id, status:s }).then(function(){ toast(s==='Selesai'?'Tugas selesai ✓':'Status: '+s); return muatData(true); })
+    .catch(function(e){ toast(e.message); $$('.tgStatusSeg button').forEach(function(b){ b.disabled=false; }); });
+}
+function tgSetSub(id, sub, cb){
+  cb.disabled=true; cb.closest('label').classList.toggle('ok', cb.checked);
+  api('tugasSub',{ id:id, sub:sub, ok:cb.checked }).then(function(){ return muatData(true); })
+    .catch(function(e){ toast(e.message); cb.checked=!cb.checked; cb.disabled=false; cb.closest('label').classList.toggle('ok', cb.checked); });
+}
+function tgArsip(id, pulih){
+  var t=tgCari(id); if(!t) return;
+  if(pulih){ modal('Pulihkan tugas', '<p style="margin-top:0">Tugas "'+esc(t.judul)+'" kembali ke daftar dengan status '+esc(t.status)+'.</p><div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">Pulihkan</button></div>');
+    $('#ok').onclick=function(){ kirim(this,'tugasArsip',{ id:id, pulihkan:true },'Tugas dipulihkan'); }; return; }
+  modal('Arsipkan tugas', '<p class="sub" style="margin-top:0">Tugas tidak dihapus. Hilang dari daftar, Beranda, Kalender, dan pengingat. Admin Utama dapat memulihkannya.</p>'+
+    '<div class="f"><label class="pn">Alasan (opsional)<textarea id="tgAl" maxlength="500" placeholder="Contoh: tugas dobel, sudah tidak relevan"></textarea></label></div>'+
+    '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn bahaya" id="ok">Arsipkan</button></div>');
+  $('#ok').onclick=function(){ kirim(this,'tugasArsip',{ id:id, alasan:$('#tgAl').value },'Tugas diarsipkan', function(){ if(location.hash.indexOf('#tugas/')===0) location.hash='tugas'; }); };
+}
+
+/* ----- lampiran: foto diperkecil (sisi 1920 px JPEG), berkas lain apa adanya, maks. 10 MB; satu berkas per permintaan ----- */
+function tgMimeBerkas(f){ var m=String(f.type||'').toLowerCase(); if(TG_MIME.test(m)) return m; var e=String(f.name||'').split('.').pop().toLowerCase(); return TG_EKST[e]||m; }
+function tgSiapkan(f){
+  return new Promise(function(ok, gagal){
+    var mime=tgMimeBerkas(f);
+    if(!TG_MIME.test(mime)) return gagal(new Error('"'+f.name+'" bukan foto, PDF, Word, atau Excel.'));
+    var mentah=function(){ if(f.size>10*1048576) return gagal(new Error('"'+f.name+'" lebih dari 10 MB.'));
+      var rd=new FileReader(); rd.onload=function(){ ok({ nama:f.name, mime:mime, data:rd.result }); }; rd.onerror=function(){ gagal(new Error('"'+f.name+'" tidak dapat dibaca.')); }; rd.readAsDataURL(f); };
+    if(!/^image\//.test(mime)) return mentah();
+    var img=new Image(), url=URL.createObjectURL(f);
+    img.onload=function(){ var m=1920, s=Math.min(1, m/Math.max(img.width,img.height)), c=document.createElement('canvas');
+      c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      var d=c.toDataURL('image/jpeg',0.85); if(d.length*0.75>10*1048576) return gagal(new Error('Foto "'+f.name+'" terlalu besar.'));
+      ok({ nama:f.name.replace(/\.[^.]+$/,'')+'.jpg', mime:'image/jpeg', data:d }); };
+    img.onerror=function(){ URL.revokeObjectURL(url); mentah(); };   // mis. HEIC di peramban yang tidak bisa membacanya: kirim apa adanya
+    img.src=url;
+  });
+}
+function tgUnggahSemua(id, files, info){
+  var i=0, gagalL=[];
+  var lanjut=function(){
+    if(i>=files.length) return Promise.resolve(gagalL);
+    var f=files[i++]; if(info) info('Mengunggah lampiran '+i+' dari '+files.length+' · '+f.name+'…');
+    return tgSiapkan(f).then(function(b){ return api('tugasLampiran',{ id:id, nama:b.nama, mime:b.mime, data:b.data }); })
+      .catch(function(e){ gagalL.push(f.name+': '+e.message); }).then(lanjut);
+  };
+  return lanjut();
+}
+function tgPilihLampiran(id){
+  var inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf,.doc,.docx,.xls,.xlsx';
+  inp.onchange=function(){ var files=Array.prototype.slice.call(inp.files); if(!files.length) return;
+    var el=$('#tgUnggah'), info=function(t){ var e=$('#tgUnggah'); if(e) e.textContent=t; };
+    tgUnggahSemua(id, files, info).then(function(g){ info(''); if(g.length) toast('Sebagian lampiran gagal: '+g.join('; ')); else toast('Lampiran ditambahkan'); return muatData(true); }); };
+  inp.click();
+}
+
+/* ----- form buat/ubah ----- */
+function tgOpsiTaut(j){
+  if(j==='kasus') return D.kasus.slice().sort(function(a,b){ return (a.status==='Selesai')-(b.status==='Selesai') || (a.no<b.no?1:-1); }).map(function(k){ return [k.no, k.no+' · '+judulKasus(k)+(k.status==='Selesai'?' (selesai)':'')]; });
+  if(j==='aduan') return D.aduan.slice().sort(function(a,b){ return String(a.waktu)<String(b.waktu)?1:-1; }).map(function(a){ return [a.tiket, a.tiket+' · '+(a.kategori||'Aduan')+(a.kecamatan?' · Kec. '+a.kecamatan:'')]; });
+  var A=agData(); return A.masuk.map(function(x){ return ['masuk:'+x.id, x.noAgenda+' · '+x.perihal+' (masuk)']; }).concat(A.keluar.map(function(x){ return ['keluar:'+x.id, x.noAgenda+' · '+x.perihal+' (keluar)']; }));
+}
+function tgForm(id, awal){
+  var idKirimG=buatIdKirim(), t=id?tgCari(id):null;
+  if(id && !t){ toast('Tugas tidak ditemukan.'); return; }
+  t = t ? JSON.parse(JSON.stringify(t)) : Object.assign({ judul:'', penerima:[tgMe()], tenggat:'', prioritas:'Sedang', tautan:[], sub:[], catatan:'', lampiran:[] }, awal||{});
+  var akun=(D.tugas.akun||[]);
+  var akunH=akun.map(function(a){ return '<label class="tgPen'+(t.penerima.indexOf(a.u)>=0?' on':'')+'"><input type="checkbox" value="'+esc(a.u)+'"'+(t.penerima.indexOf(a.u)>=0?' checked':'')+'>'+esc(a.nama)+(a.u===tgMe()?' (saya)':'')+'</label>'; }).join('');
+  var subBaris=function(x){ return '<div class="tgSubF" data-id="'+esc(x.id||'')+'"><input class="tgSubT" maxlength="300" value="'+esc(x.t||'')+'" placeholder="Langkah…"><button type="button" class="x" aria-label="Hapus langkah" onclick="this.parentNode.remove()">×</button></div>'; };
+  modal(id?'Ubah tugas':'Tugas baru',
+    '<div class="f"><label class="pn wajib"><span>Judul tugas <i class="bt">*</i></span><input id="tgJ" maxlength="200" value="'+esc(t.judul)+'" placeholder="Contoh: Cek ulang lokasi reklame Jl. Prabu Geusan Ulun"></label>'+
+    '<div class="pn"><span class="lblAt">Penerima <i class="bt">*</i></span><div class="tgPenL" id="tgPen">'+akunH+'</div></div>'+
+    '<label>Tenggat<input type="date" id="tgT" value="'+esc(t.tenggat)+'"></label>'+
+    '<label>Prioritas<select id="tgP">'+opsi(D.tugas.prioritas, t.prioritas)+'</select></label>'+
+    '<div class="pn"><span class="lblAt">Sub-tugas (checklist)</span><div id="tgSubL">'+(t.sub||[]).map(subBaris).join('')+'</div><button type="button" class="btn kecil" id="tgSubTambah" style="margin-top:6px">+ Langkah</button></div>'+
+    '<div class="pn"><span class="lblAt">Terkait (opsional)</span><div id="tgTautL" class="tgTautL"></div>'+
+      '<div class="tgTautTambah"><select id="tgTj"><option value="kasus">Kasus</option><option value="aduan">Aduan</option><option value="agenda">Agenda Surat</option></select><select id="tgTi"></select><button type="button" class="btn kecil" id="tgTadd">Tautkan</button></div></div>'+
+    '<label class="pn">Catatan<textarea id="tgC" maxlength="3000" placeholder="Rincian, lokasi, atau arahan">'+esc(t.catatan)+'</textarea></label>'+
+    (t.lampiran&&t.lampiran.length?'<div class="pn"><span class="lblAt">Lampiran tersimpan (centang untuk menghapus)</span>'+t.lampiran.map(function(b){ return '<label style="flex-direction:row;gap:6px;align-items:center;font-weight:400"><input type="checkbox" class="tgHl" value="'+esc(b.id)+'" style="width:auto;min-height:0"> '+esc(b.nama)+'</label>'; }).join('')+'</div>':'')+
+    '<label class="pn">Lampiran (opsional · foto, PDF, Word, Excel, maks. 10 MB per berkas)<input type="file" id="tgF" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"></label><div class="pn sub" id="tgFi"></div>'+
+    '</div><div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn utama" id="ok">'+(id?'Simpan':'Buat tugas')+'</button></div>', true);
+  var taut=(t.tautan||[]).slice();
+  var gambarTaut=function(){ $('#tgTautL').innerHTML=taut.map(function(x,i){ var inf=tgTautInfo(x); return '<span class="tgTaut">'+inf.ikon+' '+esc(inf.teks)+'<button type="button" aria-label="Lepas" data-i="'+i+'">×</button></span>'; }).join('');
+    $$('#tgTautL [data-i]').forEach(function(b){ b.onclick=function(){ taut.splice(+b.getAttribute('data-i'),1); gambarTaut(); }; }); };
+  var isiOpsi=function(){ $('#tgTi').innerHTML=opsi(tgOpsiTaut($('#tgTj').value), '', 'Pilih…'); };
+  $('#tgTj').onchange=isiOpsi; isiOpsi(); gambarTaut();
+  $('#tgTadd').onclick=function(){ var j=$('#tgTj').value, v=$('#tgTi').value; if(!v){ $('#mg').textContent='Pilih '+(j==='agenda'?'surat':j)+' yang akan ditautkan.'; return; }
+    $('#mg').textContent=''; if(!taut.some(function(x){ return x.jenis===j && x.id===v; })) taut.push({ jenis:j, id:v, label:$('#tgTi').selectedOptions[0].textContent }); gambarTaut(); $('#tgTi').value=''; };
+  $$('#tgPen input').forEach(function(c){ c.onchange=function(){ c.parentNode.classList.toggle('on', c.checked); }; });
+  $('#tgSubTambah').onclick=function(){ var d=document.createElement('div'); d.innerHTML=subBaris({}); $('#tgSubL').appendChild(d.firstChild); $('#tgSubL').lastChild.querySelector('input').focus(); };
+  $('#tgSubL').addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.classList.contains('tgSubT')){ e.preventDefault(); $('#tgSubTambah').click(); } });
+  $('#tgF').onchange=function(){ $('#tgFi').textContent=Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); };
+  if(!id) setTimeout(function(){ var j=$('#tgJ'); if(j && window.innerWidth>760) j.focus(); }, 50);
+  $('#ok').onclick=function(){
+    var btn=this, g=$('#mg'); g.textContent='';
+    var pen=$$('#tgPen input').filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+    if($('#tgJ').value.trim().length<2){ g.textContent='Judul tugas wajib diisi.'; return; }
+    if(!pen.length){ g.textContent='Pilih minimal satu penerima.'; return; }
+    var files=Array.prototype.slice.call($('#tgF').files), salah=files.filter(function(f){ return !TG_MIME.test(tgMimeBerkas(f)); });
+    if(salah.length){ g.textContent='"'+salah[0].name+'" bukan foto, PDF, Word, atau Excel.'; return; }
+    var data={ judul:$('#tgJ').value, penerima:pen, tenggat:$('#tgT').value, prioritas:$('#tgP').value, catatan:$('#tgC').value, tautan:taut,
+      sub:$$('#tgSubL .tgSubF').map(function(r){ return { id:r.getAttribute('data-id')||'', t:r.querySelector('input').value }; }).filter(function(x){ return x.t.trim(); }),
+      hapusLampiran:$$('.tgHl').filter(function(c){ return c.checked; }).map(function(c){ return c.value; }) };
+    if(id) data.id=id; else data.idKirim=idKirimG;
+    btn.disabled=true; btn.textContent='Menyimpan…';
+    api('tugasSimpan', data).then(function(j){
+      var tid=j.id, info=function(x){ btn.textContent=x.length>34?x.slice(0,33)+'…':x; };
+      return (files.length?tgUnggahSemua(tid, files, info):Promise.resolve([])).then(function(gl){
+        tutupModal(); toast((id?'Tugas diperbarui':'Tugas dibuat')+(gl.length?' · sebagian lampiran gagal: '+gl.join('; '):''));
+        return muatData(true).then(function(){ if(location.hash!=='#tugas/'+encodeURIComponent(tid)) location.hash='tugas/'+encodeURIComponent(tid); else render(); }); });
+    }).catch(function(e){ btn.disabled=false; btn.textContent=id?'Simpan':'Buat tugas'; g.textContent=e.message; });
+  };
+}
+
+/* ----- di halaman lain ----- */
+function tgTerkait(jenis, id){ return tgAktif().filter(function(t){ return (t.tautan||[]).some(function(x){ return x.jenis===jenis && x.id===id; }); }).sort(tgUrut); }
+function tgBarisKecil(t){ var lw=tgLewat(t);
+  return '<div class="item tgMini'+(t.status==='Selesai'?' sel':'')+'" onclick="tutupModal();location.hash=\'tugas/'+encodeURIComponent(t.id)+'\'"><div class="a"><b>'+esc(t.judul)+'</b>'+tgPilStatus(t.status)+'</div>'+
+    '<div class="sub'+(lw?' tgMerah':'')+'">'+esc(tgTenggat(t,true)+' · '+t.penerima.map(tgNama).join(', '))+'</div></div>'; }
+function tgTombolBaru(jenis, id, label){ return '<button class="btn kecil" onclick="tgForm(null,{tautan:[{jenis:\''+jenis+'\',id:\''+esc(String(id).replace(/'/g,''))+'\',label:\''+esc(String(label||'').replace(/'/g,''))+'\'}]})">+ Tugas</button>'; }
+/* Kartu di detail kasus. */
+function tgKartuTerkait(jenis, id, label){
+  if(!tgAda()) return '';
+  var L=tgTerkait(jenis, id);
+  return '<div class="kartu"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Tugas</h2>'+tgTombolBaru(jenis,id,label)+'</div>'+
+    (L.length?'<div class="daftar" style="margin-top:8px">'+L.map(tgBarisKecil).join('')+'</div>':'<div class="sub" style="margin-top:6px">Belum ada tugas untuk '+(jenis==='kasus'?'kasus':'item')+' ini.</div>')+'</div>';
+}
+/* Bagian di jendela rincian aduan & Agenda Surat. */
+function tgBagianTerkait(jenis, id, label){
+  if(!tgAda()) return '';
+  var L=tgTerkait(jenis, id);
+  return '<div class="tgBagian"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Tugas</b>'+tgTombolBaru(jenis,id,label)+'</div>'+
+    (L.length?'<div class="daftar" style="margin-top:6px">'+L.map(tgBarisKecil).join('')+'</div>':'<div class="sub">Belum ada tugas.</div>')+'</div>';
+}
+/* Beranda: tugas saya yang terlambat & bertenggat hari ini. */
+function kotakTugas(hari){
+  if(!tgAda()) return '';
+  var saya=tgAktif().filter(function(t){ return tgSaya(t) && t.status!=='Selesai'; });
+  var L=saya.filter(function(t){ return t.tenggat && t.tenggat<=hari; }).sort(tgUrut), lain=saya.length-L.length;
+  return '<div class="kartu" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Tugas saya</h2><a href="#tugas" onclick="TG.saring=\'saya\';TG.status=\'aktif\'" style="white-space:nowrap">Semua tugas →</a></div>'+
+    (L.length?'<div class="daftar" style="margin-top:8px">'+L.slice(0,6).map(tgItem).join('')+'</div>'+(L.length>6?'<p class="sub">+'+(L.length-6)+' tugas lagi</p>':'')
+      :'<div class="sub" style="margin-top:6px">Tidak ada tugas yang terlambat atau bertenggat hari ini.</div>')+
+    (lain?'<div class="sub" style="margin-top:6px">'+lain+' tugas lain belum selesai.</div>':'')+'</div>';
+}
+/* Kalender */
+function tgPada(t){ return tgAda() ? tgAktif().filter(function(x){ return x.tenggat===t; }).sort(tgUrut) : []; }
+function tgChipKal(x, ringkas){ var t=x.t, sel=t.status==='Selesai';
+  return '<a class="kc keg tgKc'+(sel?' sel':'')+'" href="#tugas/'+encodeURIComponent(t.id)+'" style="--w:'+TG_WARNA+'" title="Tugas: '+esc(t.judul)+'" onclick="event.stopPropagation()">'+(sel?'✓ ':'☐ ')+esc(t.judul)+'</a>'; }
+function tgBarisAgenda(x){ var t=x.t, sel=t.status==='Selesai';
+  return '<div class="ai keg'+(sel?' tgAiSel':'')+'" style="--w:'+TG_WARNA+'" onclick="location.hash=\'tugas/'+encodeURIComponent(t.id)+'\'"><b>'+(sel?'✓ ':'☐ ')+'Tugas · '+esc(t.judul)+'</b><div class="sub">'+esc(t.penerima.map(tgNama).join(', '))+' · '+esc(t.status)+' · prioritas '+esc(String(t.prioritas).toLowerCase())+'</div></div>'; }
+
 /* ---------- tombol lihat password ---------- */
 (function(){
   var buka='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
