@@ -789,6 +789,7 @@ a.tgTaut:hover{border-color:var(--biru2)}
 .bgCepat{width:100%;justify-content:center;min-height:48px;font-size:16px;margin-bottom:12px}.bgCepat svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:761px){.bgCepat{width:auto;min-height:40px;font-size:15px}}
 .bgK.ada>.sub{display:grid;place-items:center;height:100%;background:var(--latar)}
+.rpAng{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -3196,6 +3197,7 @@ function render(){
   simpanCuplikan(location.hash.replace(/^#\/?/,'') || 'beranda');
   var hantu=siapkanHantu(location.hash.replace(/^#\/?/,'') || 'beranda');
   if(peta){ peta.remove(); peta=null; lapPeta=null; }
+  bgnMati();
   hentiB();
   Chat.dariHash(); Chat.ingatHash();
   var h = location.hash.replace(/^#\/?/,'') || 'beranda';
@@ -6203,8 +6205,8 @@ var LaporanDocx = (function () {
   function buat(o) {
     if (!JSZipRef) return Promise.reject(new Error('Pustaka JSZip belum dimuat.'));
     gambarList = [];
-    var body = badan(o), P = o.h.P;
-    var kaki = 'Laporan Penegakan ' + (P.tahunan ? 'Tahun ' + P.tahun : P.nama + ' ' + P.tahun) + ' — hal. ';
+    var body = o.susun ? o.susun({ p: p, h1: h1, h2: h2, isi: isi, kosong: kosong, tabel: tabel, gambar: gambar, kopXml: kopXml, W: W, BIRU_BG: BIRU_BG }) : badan(o), P = o.susun ? { judul: o.judul } : o.h.P;   // susun = isi laporan lain (Pendataan Bangunan)
+    var kaki = (o.kaki || 'Laporan Penegakan ' + (P.tahunan ? 'Tahun ' + P.tahun : P.nama + ' ' + P.tahun)) + ' — hal. ';
     var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="' + W_NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + body +
       '<w:sectPr><w:footerReference w:type="default" r:id="rIdF1"/><w:pgSz w:w="' + PG_W + '" w:h="' + PG_H + '" w:code="14"/><w:pgMar w:top="' + M_TB + '" w:right="' + M_LR + '" w:bottom="' + M_TB + '" w:left="' + M_LR + '" w:header="567" w:footer="284" w:gutter="0"/></w:sectPr></w:body></w:document>';
     var footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="' + W_NS + '"><w:p><w:pPr><w:jc w:val="right"/></w:pPr>' + run(kaki, { sz: 16, c: '777777' }) +
@@ -6280,23 +6282,23 @@ function rpUrut(L){
     return (y-x) || String(a.nama).localeCompare(String(b.nama),'id'); }); }
 function rpGambar(j, p){
   var el=$('#rpIsi'); if(!el) return;
-  var L=rpUrut(j.baris), ada=L.filter(function(x){ return x.tahap||x.piket||x.selesai; });
+  var L=rpUrut(j.baris), ada=L.filter(function(x){ return x.tahap||x.piket||x.selesai||x.bangunan; });
   var tot=function(f){ return L.reduce(function(s,x){ return s+(x[f]||0); },0); };
   var hk=function(v){ return v==null?'–':String(v).replace('.',',')+' hk'; };
-  var kol=[['nama','Nama'],['tahap','Entri tahap'],['kasus','Kasus ditangani'],['selesai','Kasus selesai'],['rata','Rata-rata selesai'],['piket','Piket malam']];
+  var kol=[['nama','Nama'],['tahap','Entri tahap'],['kasus','Kasus ditangani'],['selesai','Kasus selesai'],['rata','Rata-rata selesai'],['piket','Piket malam'],['bangunan','Bangunan didata']];
   var th=kol.map(function(c,i){ return '<th'+(i?' style="text-align:right;white-space:nowrap"':'')+'><a href="javascript:void 0" data-u="'+c[0]+'" style="color:inherit;text-decoration:none">'+c[1]+(RP_URUT===c[0]?' ▾':'')+'</a></th>'; }).join('');
-  var baris=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai;
+  var baris=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai&&!x.bangunan;
     return '<tr'+(redup?' style="opacity:.55"':'')+'><td><b>'+esc(x.nama)+'</b>'+(x.jabatan?'<div class="sub" style="font-size:12px">'+esc(x.jabatan)+'</div>':'')+(x.aktif?'':'<div class="sub" style="font-size:12px">Tidak aktif</div>')+'</td>'+
-      '<td style="text-align:right">'+x.tahap+'</td><td style="text-align:right">'+x.kasus+'</td><td style="text-align:right">'+x.selesai+'</td><td style="text-align:right;white-space:nowrap">'+hk(x.rata)+'</td><td style="text-align:right">'+x.piket+'</td></tr>'; };
-  var kartu=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai;
+      '<td style="text-align:right">'+x.tahap+'</td><td style="text-align:right">'+x.kasus+'</td><td style="text-align:right">'+x.selesai+'</td><td style="text-align:right;white-space:nowrap">'+hk(x.rata)+'</td><td style="text-align:right">'+x.piket+'</td><td style="text-align:right">'+(x.bangunan||0)+'</td></tr>'; };
+  var kartu=function(x){ var redup=!x.tahap&&!x.piket&&!x.selesai&&!x.bangunan;
     return '<div class="kartu rpK"'+(redup?' style="opacity:.55"':'')+'><b>'+esc(x.nama)+'</b>'+(x.jabatan?'<div class="sub" style="font-size:12px">'+esc(x.jabatan)+(x.aktif?'':' · Tidak aktif')+'</div>':'')+
-      '<div class="rpAng"><span><i>'+x.tahap+'</i>tahap</span><span><i>'+x.kasus+'</i>kasus</span><span><i>'+x.selesai+'</i>selesai</span><span><i>'+(x.rata==null?'–':String(x.rata).replace('.',','))+'</i>rata hk</span><span><i>'+x.piket+'</i>piket</span></div></div>'; };
+      '<div class="rpAng"><span><i>'+x.tahap+'</i>tahap</span><span><i>'+x.kasus+'</i>kasus</span><span><i>'+x.selesai+'</i>selesai</span><span><i>'+(x.rata==null?'–':String(x.rata).replace('.',','))+'</i>rata hk</span><span><i>'+x.piket+'</i>piket</span><span><i>'+(x.bangunan||0)+'</i>bangunan</span></div></div>'; };
   var catatan=[];
   if(j.dicocokkan) catatan.push(j.dicocokkan+' entri tahap lama dicocokkan otomatis dari nama yang diketik.');
   if(j.tanpaPetugas) catatan.push(j.tanpaPetugas+' entri tahap tidak mencantumkan petugas.');
   el.innerHTML=
     '<div class="grid g3s rpStat"><div class="stat" style="cursor:default"><div class="l">Pegawai bertugas</div><div class="v">'+ada.length+'</div></div><div class="stat" style="cursor:default"><div class="l">Tugas tahap (per orang)</div><div class="v">'+tot('tahap')+'</div></div><div class="stat" style="cursor:default"><div class="l">Giliran piket</div><div class="v">'+tot('piket')+'</div></div></div>'+
-    '<p class="sub" style="margin:10px 0">Kasus selesai = kasus yang pernah ia tangani dan ditutup dalam periode ini. Rata-rata = hari kerja dari tanggal dibuka sampai selesai (libur & akhir pekan tidak dihitung). Piket = giliran yang sudah lewat; pengganti yang dihitung.</p>'+
+    '<p class="sub" style="margin:10px 0">Kasus selesai = kasus yang pernah ia tangani dan ditutup dalam periode ini. Rata-rata = hari kerja dari tanggal dibuka sampai selesai (libur & akhir pekan tidak dihitung). Piket = giliran yang sudah lewat; pengganti yang dihitung. Bangunan didata = dihitung untuk setiap petugas yang ikut mendata.</p>'+
     '<div class="only-desk"><table class="t" id="rpTbl"><thead><tr>'+th+'</tr></thead><tbody>'+L.map(baris).join('')+'</tbody></table></div>'+
     '<div class="only-mob"><div class="sub" style="font-size:12px;margin-bottom:4px">Urutkan menurut</div><div class="seg rpUrutM" style="margin-bottom:10px;display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none">'+kol.map(function(c){ return '<button type="button" data-u="'+c[0]+'" class="'+(RP_URUT===c[0]?'on':'')+'">'+c[1].replace('Rata-rata selesai','Rata-rata').replace('Kasus ditangani','Kasus').replace('Entri tahap','Tahap')+'</button>'; }).join('')+'</div>'+L.map(kartu).join('')+'</div>'+
     (catatan.length?'<p class="sub" style="margin-top:10px">'+esc(catatan.join(' '))+'</p>':'')+
@@ -6310,8 +6312,8 @@ function rpExcel(j, p){
   muatSkrip('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js').then(function(){
     var L=rpUrut(j.baris), wb=XLSX.utils.book_new();
     var aoa=[['Rekap Personel Bidang '+(j.bidang||'PPUD')+' · '+perLabel(p)],['Periode '+tglIndo(j.dari,true)+' – '+tglIndo(j.sampai,true)],['Dibuat '+(function(d){ var z=function(x){ return ('0'+x).slice(-2); }; return waktuIndo(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())); })(new Date())+' · '+(ME.nama||ME.username)],[],
-      ['No','Nama','Jabatan','Status','Entri tahap sebagai petugas','Kasus ditangani','Kasus selesai (ditutup dalam periode)','Rata-rata hari kerja sampai selesai','Piket malam (sudah lewat)']];
-    L.forEach(function(x,i){ aoa.push([i+1, x.nama, x.jabatan, x.aktif?'Aktif':'Tidak aktif', x.tahap, x.kasus, x.selesai, x.rata==null?'':x.rata, x.piket]); });
+      ['No','Nama','Jabatan','Status','Entri tahap sebagai petugas','Kasus ditangani','Kasus selesai (ditutup dalam periode)','Rata-rata hari kerja sampai selesai','Piket malam (sudah lewat)','Bangunan didata']];
+    L.forEach(function(x,i){ aoa.push([i+1, x.nama, x.jabatan, x.aktif?'Aktif':'Tidak aktif', x.tahap, x.kasus, x.selesai, x.rata==null?'':x.rata, x.piket, x.bangunan||0]); });
     aoa.push([]); aoa.push(['Keterangan: hari kerja tidak menghitung Sabtu, Minggu, dan hari libur. Piket dihitung untuk petugas yang benar-benar bertugas (pengganti).']);
     if(j.dicocokkan) aoa.push([j.dicocokkan+' entri tahap lama dicocokkan otomatis dari nama yang diketik.']);
     var ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:5},{wch:40},{wch:32},{wch:11},{wch:14},{wch:14},{wch:16},{wch:18},{wch:14}];
@@ -8457,7 +8459,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='94c37aa7985e';
+var VERSI_HALAMAN='945cdc2959b2';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
@@ -9286,14 +9288,19 @@ function bgnJarak(a,b){ var r=Math.PI/180, x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/
 function bgnPetugas(b){ var P=(b.petugas||[]).map(function(p){ return String(p.nama).split(',')[0]; }); return P.length>1?P[0]+' +'+(P.length-1)+' rekan':(P[0]||nm(b.dibuatOleh)); }
 /* gambar kecil: diminta sekaligus untuk data yang tampil, lalu disimpan di memori */
 function bgnGambar(b, kls){ return BGN.kecil[b.id]?'<img class="'+(kls||'')+'" src="'+esc(BGN.kecil[b.id])+'" alt="">':'<span class="bgTanpa '+(kls||'')+'" data-kecil="'+esc(b.id)+'" data-kls="'+(kls||'')+'"></span>'; }
-var bgnMinta={};
+var bgnMinta={}, bgnAntre={}, bgnTunda=null, bgnMata=null;
+/* hanya gambar yang terlihat (±400 px) yang diminta; yang muncul berdekatan digabung dalam satu permintaan */
 function bgnMuatKecil(){
-  var ids=[]; $$('[data-kecil]').forEach(function(e){ var i=e.getAttribute('data-kecil'); if(!bgnMinta[i] && ids.indexOf(i)<0 && ids.length<60) ids.push(i); });
-  if(!ids.length || navigator.onLine===false) return; ids.forEach(function(i){ bgnMinta[i]=1; });
-  api('bangunanKecil',{ ids:ids }).then(function(j){ Object.keys(j.kecil||{}).forEach(function(i){ BGN.kecil[i]=j.kecil[i]; });
-    $$('[data-kecil]').forEach(function(e){ var i=e.getAttribute('data-kecil'); if(!BGN.kecil[i]) return; var m=document.createElement('img'); m.className=e.getAttribute('data-kls'); m.src=BGN.kecil[i]; m.alt=''; e.replaceWith(m); }); bgnMuatKecil(); })
-    .catch(function(){ ids.forEach(function(i){ delete bgnMinta[i]; }); });
+  var L=$$('[data-kecil]'); if(!L.length) return;
+  if(!window.IntersectionObserver){ L.slice(0,60).forEach(function(e){ bgnPerlu(e.getAttribute('data-kecil')); }); return; }
+  if(!bgnMata) bgnMata=new IntersectionObserver(function(es){ es.forEach(function(x){ if(!x.isIntersecting) return; bgnMata.unobserve(x.target); bgnPerlu(x.target.getAttribute('data-kecil')); }); },{ rootMargin:'400px 0px' });
+  L.forEach(function(e){ bgnMata.observe(e); });
 }
+function bgnPerlu(i){ if(BGN.kecil[i]) return bgnPasangKecil(i); if(!i||bgnMinta[i]||navigator.onLine===false) return; bgnAntre[i]=1; clearTimeout(bgnTunda); bgnTunda=setTimeout(bgnAmbilKecil,150); }
+function bgnPasangKecil(i){ $$('[data-kecil]').forEach(function(e){ if(e.getAttribute('data-kecil')!==i) return; var m=document.createElement('img'); m.className=e.getAttribute('data-kls'); m.src=BGN.kecil[i]; m.alt=''; e.replaceWith(m); }); }
+function bgnAmbilKecil(){ var ids=Object.keys(bgnAntre).slice(0,60); if(!ids.length) return; ids.forEach(function(i){ delete bgnAntre[i]; bgnMinta[i]=1; });
+  api('bangunanKecil',{ ids:ids }).then(function(j){ Object.keys(j.kecil||{}).forEach(function(i){ BGN.kecil[i]=j.kecil[i]; bgnPasangKecil(i); }); if(Object.keys(bgnAntre).length) bgnAmbilKecil(); })
+    .catch(function(){ ids.forEach(function(i){ delete bgnMinta[i]; }); }); }
 function bgnFotoPenuh(b, idFoto){ var k='bgn:'+idFoto; if(cacheBerkas[k]) return Promise.resolve(cacheBerkas[k]); return api('bangunanFoto',{ id:b.id, foto:idFoto }).then(function(j){ return cacheBerkas[k]='data:'+j.mime+';base64,'+j.data; }); }
 function bgnLihatBesar(src, judul){ modal(judul,'<img src="'+esc(src)+'" alt="" style="width:100%;border-radius:10px;display:block">',true); }
 
@@ -9321,7 +9328,7 @@ function vBangunan(bag){
   if(bag[1]) return bgnRincian(decodeURIComponent(bag[1]));
   var S=bgnSemua(), kec=Object.keys(hitung(S.filter(function(b){ return b.kecamatan; }),'kecamatan')).sort(), jenis=Object.keys(hitung(S,'jenis')).sort(), nArsip=bgnMentah().length-S.length;
   var n=[BGN.langgar,BGN.letak,BGN.kec,BGN.jenis,BGN.kurang,BGN.arsip].filter(Boolean).length;
-  $('#isi').innerHTML='<div class="bgAtas"><h1>Pendataan Bangunan</h1><div class="bgTmb">'+(isAdmin()?'<button class="btn" id="bgXls">⬇ Excel</button>':'')+
+  $('#isi').innerHTML='<div class="bgAtas"><h1>Pendataan Bangunan</h1><div class="bgTmb">'+(isAdmin()?'<button class="btn" id="bgXls">⬇ Excel</button><button class="btn" id="bgLap">⬇ Laporan</button>':'')+
       '<button class="btn utama bgBaru" onclick="bgnForm()">+ Data baru</button></div></div>'+
     (isAdmin()?'':'<div class="sub" style="margin:-4px 0 10px">Data yang Anda catat.</div>')+
     '<div style="margin-bottom:8px">'+perAlat('perBg',BGN.per,true)+'</div>'+
@@ -9336,23 +9343,26 @@ function vBangunan(bag){
     '<div id="bgIsi"></div>';
   $$('.bgTab button').forEach(function(b){ b.onclick=function(){ BGN.tab=b.getAttribute('data-t'); vBangunan(['bangunan']); }; });
   perPasang('perBg',BGN.per,function(q){ BGN.per=q; vBangunan(['bangunan']); });
-  if($('#bgXls')) $('#bgXls').onclick=bgnExcel;
+  if($('#bgXls')){ $('#bgXls').onclick=bgnExcel; $('#bgLap').onclick=bgnLaporan; }
   $('#bgQ').oninput=function(){ BGN.q=this.value; bgnIsi(); };
   [['bgL','langgar'],['bgLt','letak'],['bgK','kec'],['bgJ','jenis']].forEach(function(x){ $('#'+x[0]).onchange=function(){ BGN[x[1]]=this.value; bgnIsi(); }; });
   $('#bgKr').onchange=function(){ BGN.kurang=this.checked; bgnIsi(); }; if($('#bgAr')) $('#bgAr').onchange=function(){ BGN.arsip=this.checked; bgnIsi(); };
   bgnIsi();
 }
-function bgnIsi(){
+var BGN_HAL=100;
+function bgnIsi(lanjut){
+  if(!lanjut) BGN.tampil=BGN_HAL;
   var L=bgnTersaring(), el=$('#bgIsi'); if(!el) return;
   bgnMati();
   if(!L.length){ el.innerHTML='<div class="kosong">'+(bgnSemua().length?'Tidak ada data yang cocok.':'Belum ada bangunan yang didata.')+'</div>'; return; }
   if(BGN.tab==='peta') return bgnIsiPeta(el,L);
   if(BGN.tab==='ringkasan') return bgnIsiRingkas(el,L);
-  el.innerHTML='<div class="sub" style="margin-bottom:6px">'+L.length+' bangunan'+(BGN.per?' · '+esc(perLabel(BGN.per)):'')+(BGN.arsip?' · diarsipkan':'')+'</div><div class="daftar bgDaftar">'+L.map(function(b){ var k=bgnKurang(b);
+  el.innerHTML='<div class="sub" style="margin-bottom:6px">'+L.length+' bangunan'+(BGN.per?' · '+esc(perLabel(BGN.per)):'')+(BGN.arsip?' · diarsipkan':'')+'</div><div class="daftar bgDaftar">'+L.slice(0,BGN.tampil).map(function(b){ var k=bgnKurang(b);
     return '<a class="item bgItem" href="#bangunan/'+encodeURIComponent(b.id)+'">'+bgnGambar(b,'bgFt')+'<div class="bgT"><b>'+esc(b.usaha)+'</b>'+
       '<div class="sub">'+esc(b.jenis)+' · '+(b.desa?esc(b.desa)+', '+esc(b.kecamatan):'desa belum diketahui')+'</div>'+
       '<div class="bgPils">'+bgnPil(b.pelanggaran)+'<span class="pill">⚡ '+esc(b.listrik)+'</span>'+(bgnKasus(b)?'<span class="pill p-biru">Jadi kasus</span>':'')+(k.length?'<span class="pill p-kuning">Belum lengkap</span>':'')+'</div>'+
-      '<div class="sub bgKt">'+esc(tglIndo(b.waktu.slice(0,10)))+' · '+esc(bgnPetugas(b))+'</div></div></a>'; }).join('')+'</div>';
+      '<div class="sub bgKt">'+esc(tglIndo(b.waktu.slice(0,10)))+' · '+esc(bgnPetugas(b))+'</div></div></a>'; }).join('')+'</div>'+(L.length>BGN.tampil?'<div style="text-align:center;margin-top:12px"><button class="btn" id="bgLbh">Tampilkan '+Math.min(BGN_HAL,L.length-BGN.tampil)+' lagi</button><div class="sub" style="margin-top:6px">'+BGN.tampil+' dari '+L.length+'</div></div>':'');
+  if($('#bgLbh')) $('#bgLbh').onclick=function(){ BGN.tampil+=BGN_HAL; bgnIsi(true); };
   bgnMuatKecil();
 }
 function bgnIsiPeta(el,L){
@@ -9363,7 +9373,7 @@ function bgnIsiPeta(el,L){
   L.forEach(function(b){ var ll=[+b.lat,+b.lng]; titik.push(ll);
     window.L.circleMarker(ll,{ radius:9, color:'#fff', weight:2, fillColor:bgnWarna(b.pelanggaran), fillOpacity:.95 }).addTo(P)
       .bindPopup('<div class="bgPop"><b>'+esc(b.usaha)+'</b><br>'+esc(b.jenis)+'<br>'+esc(b.pelanggaran)+' · '+esc(b.letak)+'<br><a href="#bangunan/'+encodeURIComponent(b.id)+'">Lihat rincian</a></div>'); });
-  if(titik.length>1) P.fitBounds(titik,{ padding:[36,36], maxZoom:15 }); else P.setView(titik[0],16);
+  if(titik.length>1) P.fitBounds(titik,{ padding:[36,36], maxZoom:15, animate:false }); else P.setView(titik[0],16);
 }
 function bgnIsiRingkas(el,L){
   var S=[['Bangunan didata',L.length],['Sudah jadi kasus',L.filter(bgnKasus).length],['Bukan PLN',L.filter(function(b){ return b.listrik!=='PLN'; }).length,'numpang atau tidak ada'],['Belum lengkap',L.filter(function(b){ return bgnKurang(b).length; }).length,'nama, HP, atau KTP']];
@@ -9376,9 +9386,11 @@ function bgnIsiRingkas(el,L){
 }
 
 function bgnPerPetugas(L){ var o={}; L.forEach(function(b){ (b.petugas||[]).forEach(function(p){ var n=String(p.nama).split(',')[0]; o[n]=(o[n]||0)+1; }); }); return o; }
+function bgnSaring(){ return [BGN.q&&'cari "'+BGN.q+'"',BGN.langgar,BGN.letak,BGN.kec&&'Kec. '+BGN.kec,BGN.jenis,BGN.kurang&&'belum lengkap',BGN.arsip&&'diarsipkan'].filter(Boolean); }
+function bgnCatat(jenis, n){ return api('bangunanUnduh',{ jenis:jenis, jumlah:n, ket:[perLabel(BGN.per)].concat(bgnSaring()).join(' · ') }); }
 function bgnExcel(){
-  var L=bgnTersaring();
-  muatSkrip('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js').then(function(){
+  var L=bgnTersaring(), tb=$('#bgXls'); tb.disabled=true;
+  bgnCatat('excel',L.length).then(function(){ return muatSkrip('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); }).then(function(){
     var rows=L.map(function(b){ return { 'ID':b.id, 'Waktu Didata':b.waktu, 'Nama Usaha':b.usaha, 'Jenis Usaha':b.jenis, 'Pelanggaran Bangunan':b.pelanggaran, 'Letak Bangunan':b.letak, 'Akses Listrik':b.listrik, 'Nama Pelaku Usaha':b.pelaku, 'No. HP':b.hp,
       'Foto KTP':b.ktp?'Ada':'Belum', 'Jumlah Foto':b.foto.length, 'Kecamatan':b.kecamatan, 'Desa/Kelurahan':b.desa, 'Latitude':+b.lat, 'Longitude':+b.lng, 'Peta':'https://www.google.com/maps?q='+b.lat+','+b.lng, 'Sumber Titik':b.sumber, 'Ketelitian GPS (m)':b.akurasi||'',
       'Patokan/Catatan':b.catatan, 'Petugas':(b.petugas||[]).map(function(p){ return p.nama; }).join('; '), 'No. Kasus':bgnKasus(b) }; });
@@ -9389,9 +9401,69 @@ function bgnExcel(){
     ring.forEach(function(x){ var h=hitung(L,x[1]); A.push([x[0],'Jumlah']); Object.keys(h).sort(function(a,b){ return h[b]-h[a]; }).forEach(function(k){ A.push([k,h[k]]); }); A.push([]); });
     var pt=bgnPerPetugas(L); A.push(['Petugas','Jumlah']); Object.keys(pt).sort(function(a,b){ return pt[b]-pt[a]; }).forEach(function(k){ A.push([k,pt[k]]); });
     var wr=XLSX.utils.aoa_to_sheet(A); wr['!cols']=[{ wch:32 },{ wch:10 }]; XLSX.utils.book_append_sheet(wb,wr,'Ringkasan');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Pendataan Bangunan · '+perLabel(BGN.per)],['Diunduh',tglIndo(D.hariIni)],['Oleh',ME.nama],['Saringan',[BGN.q&&'cari "'+BGN.q+'"',BGN.langgar,BGN.letak,BGN.kec,BGN.jenis,BGN.kurang&&'belum lengkap',BGN.arsip&&'diarsipkan'].filter(Boolean).join(' · ')||'-'],['Catatan','Memuat data pribadi (nama & no. HP). Foto KTP tidak disertakan.']]),'Info');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Pendataan Bangunan · '+perLabel(BGN.per)],['Diunduh',tglIndo(D.hariIni)],['Oleh',ME.nama],['Saringan',bgnSaring().join(' · ')||'-'],['Catatan','Memuat data pribadi (nama & no. HP). Foto KTP tidak disertakan.']]),'Info');
     XLSX.writeFile(wb,'pendataan-bangunan-'+D.hariIni+'.xlsx');
-  }).catch(function(e){ toast(e.message); });
+  }).catch(function(e){ toast(e.message); }).finally(function(){ tb.disabled=false; });
+}
+
+/* ----- laporan Word/PDF: ringkasan + tabel + lampiran foto (1 per bangunan). Nama pelaku dicantumkan, no. HP dan KTP tidak. ----- */
+var BGN_FOTO_PDF=120;
+function bgnTeratas(L, k){ var h=hitung(L,k); return Object.keys(h).sort(function(a,b){ return h[b]-h[a]; }).map(function(x){ return [x,h[x]]; }); }
+function bgnPeriode(){ return BGN.per?(BGN.per.j==='bulanan'?'bulan '+perLabel(BGN.per):perLabel(BGN.per).replace(/^T/,'t')):'';  }
+function bgnTglPanjang(t){ var p=t.split('-'); return +p[2]+' '+BULAN[+p[1]-1]+' '+p[0]; }
+function bgnNarasi(L){ var kec=bgnTeratas(L.filter(function(b){ return b.kecamatan; }),'kecamatan'), lg=bgnTeratas(L,'pelanggaran'), lt=bgnTeratas(L,'letak').filter(function(x){ return x[0]!=='Belum diketahui'; }), bp=L.filter(function(b){ return b.listrik!=='PLN'; }).length, ks=L.filter(bgnKasus).length;
+  var a=(BGN.per?'Pada '+bgnPeriode():'Sampai dengan '+bgnTglPanjang(D.hariIni))+', Bidang Penegakan Perundang-undangan Daerah mendata '+L.length+' bangunan yang digunakan untuk kegiatan usaha'+(kec.length?' di '+kec.length+' kecamatan'+(kec.length>1?', terbanyak di Kecamatan '+kec[0][0]+' ('+kec[0][1]+' bangunan)':', yaitu Kecamatan '+kec[0][0]):'')+'.';
+  var b='Menurut kondisinya, bangunan terbanyak berupa '+lg.slice(0,2).map(function(x){ return 'bangunan '+x[0].toLowerCase()+' ('+x[1]+')'; }).join(' dan ')+'.'+(lt.length?' Menurut letaknya, terbanyak berada di '+lt[0][0].toLowerCase()+' ('+lt[0][1]+').':'')+' Sebanyak '+bp+' bangunan tidak memakai sambungan listrik PLN sendiri.';
+  return [a,b,ks?'Dari seluruh bangunan yang didata, '+ks+' telah ditindaklanjuti sebagai kasus penegakan.':'Sampai laporan ini dibuat, belum ada bangunan yang ditindaklanjuti sebagai kasus penegakan.'].join('\n\n'); }
+function bgnLaporan(){
+  var L=bgnTersaring().slice().sort(function(a,b){ return (a.kecamatan||'~').localeCompare(b.kecamatan||'~','id')||(a.desa||'').localeCompare(b.desa||'','id')||a.usaha.localeCompare(b.usaha,'id'); });
+  if(!L.length){ toast('Tidak ada data untuk dilaporkan.'); return; }
+  var tb=$('#bgLap'); tb.disabled=true;
+  pkMuatAdmin().then(function(A){ var T=A.ttd||[], awal=ambil('ppud_bgn_ttd'); if(awal==null) awal='kabid';
+    modal('Laporan pendataan bangunan','<p class="sub" style="margin-top:0">'+esc([L.length+' bangunan',perLabel(BGN.per)].concat(bgnSaring()).join(' · '))+'. Mengikuti saringan di halaman Pendataan. No. HP dan foto KTP tidak dicantumkan.</p>'+
+      '<div class="f"><label>Penandatangan<select id="bgLt1">'+T.map(function(t){ return '<option value="'+esc(t.kode)+'"'+(t.kode===awal?' selected':'')+'>'+esc(t.label)+(t.nama?' · '+esc(pkPendek(t.nama)):' · (nama tidak ditemukan)')+'</option>'; }).join('')+'<option value=""'+(awal===''?' selected':'')+'>Tanpa tanda tangan</option></select></label>'+
+      '<label>Tanggal laporan<input type="date" id="bgLt2" value="'+esc(D.hariIni)+'"></label>'+
+      '<label class="pn">Ringkasan (bisa disunting)<textarea id="bgLt3" style="min-height:190px">'+esc(bgnNarasi(L))+'</textarea></label>'+
+      '<label class="pn" style="flex-direction:row;align-items:center;gap:10px;color:var(--teks)"><input type="checkbox" id="bgLt4" style="width:20px;height:20px;min-height:0;flex:none"'+(L.length<=BGN_FOTO_PDF?' checked':'')+'><span>Lampirkan foto, 1 per bangunan <span class="sub">('+L.length+' foto'+(L.length>40?', perlu beberapa menit':'')+')</span></span></label></div>'+
+      '<div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn" data-u="word">Buat Word</button><button class="btn utama" data-u="pdf">Buat PDF</button></div>',true);
+    $$('.aksi [data-u]').forEach(function(btn){ btn.onclick=function(){ var jenis=btn.getAttribute('data-u'), foto=$('#bgLt4').checked, teks=btn.textContent, kode=$('#bgLt1').value, t=T.filter(function(x){ return x.kode===kode; })[0]||null, peg=(A.pegawai||[]).filter(function(p){ return t&&p.nama===t.nama; })[0], tgl=$('#bgLt2').value||D.hariIni, narasi=$('#bgLt3').value;
+        if(foto && jenis==='pdf' && L.length>BGN_FOTO_PDF){ $('#mg').textContent='PDF paling banyak '+BGN_FOTO_PDF+' foto. Persempit saringan, hapus centang foto, atau pilih Word.'; return; }
+        simpan('ppud_bgn_ttd',kode); $('#mg').textContent=''; $$('.aksi [data-u]').forEach(function(x){ x.disabled=true; });
+        var info=function(s){ btn.textContent=s; }, hidup=function(){ return document.body.contains(btn); }, nama='Laporan Pendataan Bangunan'+(BGN.per?' '+perLabel(BGN.per):' s.d. '+bgnTglPanjang(D.hariIni))+(BGN.kec?' Kec. '+BGN.kec:'');
+        info('Menyiapkan…');
+        bgnCatat(jenis,L.length).then(function(){ return muatSkrip('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); }).then(function(){ return foto?bgnFotoLaporan(L,function(n){ if(hidup()) info('Foto '+n+'/'+L.length+'…'); },hidup):null; }).then(function(F){ return lpLogo().then(function(logo){ info('Menyusun…');
+          LaporanDocx.pasang({ JSZip:window.JSZip });
+          return LaporanDocx.buat({ judul:'Laporan Pendataan Bangunan', kaki:'Laporan Pendataan Bangunan', susun:function(H){ return bgnSusun(H,L,{ narasi:narasi, foto:F, kop:Object.assign(lpKop(),logo?{ logo:logo.png, logoW:logo.w, logoH:logo.h }:{}), tempatTanggal:'Sumedang, '+bgnTglPanjang(tgl), ttd:t?{ jabatan:t.jabatan, nama:t.nama, nip:t.nip, pangkat:peg?peg.pangkat:'' }:null }); } }); }); })
+        .then(function(bytes){ if(!hidup()) return; if(jenis==='word'){ srUnduh(bytes,nama+'.docx'); toast('Word diunduh'); tutupModal(); return; }
+          info('Mengubah ke PDF…'); return api('laporanPDF',{ docx:lpB64(bytes), nama:nama }).then(function(j){ bgnUnduhPdf(j.pdf,nama+'.pdf'); toast('PDF diunduh'); if(hidup()) tutupModal(); }); })
+        .catch(function(e){ if(!hidup()) return; $('#mg').textContent=e.message||'Gagal membuat laporan.'; info(teks); $$('.aksi [data-u]').forEach(function(x){ x.disabled=false; }); }); }; });
+  }).catch(function(e){ toast(e.message); }).finally(function(){ tb.disabled=false; });
+}
+function bgnUnduhPdf(b64, nama){ var s=atob(b64), u=new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i]=s.charCodeAt(i); var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), url=URL.createObjectURL(new Blob([u],{ type:ios?'application/octet-stream':'application/pdf' })), a=document.createElement('a'); a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000); }
+/* foto pertama tiap bangunan, 3 sekaligus, dikecilkan ke 760 px; gagal satu tidak menggagalkan laporan */
+function bgnFotoLaporan(L, maju, hidup){ var F={}, i=0, n=0, kerja=function(){ if(i>=L.length||!hidup()) return Promise.resolve(); var b=L[i++];
+    return bgnFotoPenuh(b,b.foto[0]&&b.foto[0].id).then(function(src){ return bgnUbahGambar(src,760); }).then(function(c){ var s=atob(c.toDataURL('image/jpeg',.72).split(',')[1]), u=new Uint8Array(s.length); for(var k=0;k<s.length;k++) u[k]=s.charCodeAt(k); F[b.id]={ d:u, w:c.width, h:c.height }; }).catch(function(){}).then(function(){ delete cacheBerkas['bgn:'+(b.foto[0]&&b.foto[0].id)]; maju(++n); return kerja(); }); };
+  return Promise.all([kerja(),kerja(),kerja()]).then(function(){ return F; }); }
+function bgnSusun(H, L, o){
+  var utuh=function(t){ var i=t.lastIndexOf('<w:tr>'); return t.slice(0,i).replace(/<w:pPr>(?!<w:keepNext)/g,'<w:pPr><w:keepNext/>')+t.slice(i); };
+  var out=[H.kopXml(o.kop)], jdl=function(t,sz){ out.push(H.p([[t,{ b:true, sz:sz||26 }]],{ al:'center', after:0, line:320 })); }, tb=function(judul,k,urut){ var h=hitung(L,k), K=(urut?urut.filter(function(x){ return h[x]; }):Object.keys(h).sort(function(a,b){ return h[b]-h[a]; }));
+    out.push(H.h2(judul)); out.push(utuh(H.tabel([{ t:'No', w:600, al:'center' },{ t:judul.replace(/^\d+\.\s+/,''), w:5226 },{ t:'Jumlah', w:1500, al:'center' },{ t:'%', w:1200, al:'center' }],K.map(function(x,i){ return { sel:[i+1,x||'Belum diketahui',h[x],Math.round(h[x]/L.length*1000)/10+'%'].map(function(z){ return String(z).replace('.',typeof z==='string'&&/%$/.test(z)?',':'.'); }) }; }).concat([{ sel:['','Jumlah',L.length,'100%'], b:true, bg:H.BIRU_BG }]))),H.kosong(80)); };
+  jdl('LAPORAN PENDATAAN BANGUNAN',28); jdl('BIDANG PENEGAKAN PERUNDANG-UNDANGAN DAERAH'); jdl(BGN.per?perLabel(BGN.per).toUpperCase():'SAMPAI DENGAN '+bgnTglPanjang(D.hariIni).toUpperCase());
+  var sr=bgnSaring(); if(sr.length) out.push(H.p([['Cakupan: '+sr.join(', '),{ sz:20, i:true }]],{ al:'center', after:0, line:280 })); out.push(H.kosong(120));
+  out.push(H.h1('I.  RINGKASAN')); String(o.narasi).split(/\n+/).map(function(t){ return t.trim(); }).filter(Boolean).forEach(function(t){ out.push(H.isi(t,360)); });
+  tb('1.  Kondisi bangunan','pelanggaran',BGN_LANGGAR.map(function(x){ return x[0]; })); tb('2.  Letak bangunan','letak',BGN_LETAK); tb('3.  Akses listrik','listrik',BGN_LISTRIK); tb('4.  Kecamatan','kecamatan'); tb('5.  Jenis usaha','jenis');
+  out.push(H.h1('II.  DAFTAR BANGUNAN'));
+  out.push(H.tabel([{ t:'No', w:520, al:'center' },{ t:'Usaha', w:2150 },{ t:'Pelaku usaha', w:1700 },{ t:'Lokasi', w:1950 },{ t:'Kondisi dan letak', w:2050 },{ t:'Listrik', w:1250, al:'center' }],
+    L.map(function(b,i){ return { sel:[i+1, b.usaha+' ('+b.jenis+')', b.pelaku||'–', (b.desa?b.desa+', Kec. '+b.kecamatan:'–')+(b.catatan?'; '+b.catatan:''), b.pelanggaran+'; '+b.letak.toLowerCase()+(bgnKasus(b)?'; kasus '+bgnKasus(b):''), b.listrik] }; })));
+  out.push(H.h1('III.  PENUTUP')); out.push(H.isi('Demikian laporan pendataan bangunan ini disampaikan untuk dapat dipergunakan sebagaimana mestinya.',360));
+  if(o.ttd){ var t=o.ttd, bl=function(s,b,akhir){ return H.p([[s,{ b:b }]],{ al:'left', ind:5000, after:0, line:276, keep:!akhir }); }; out.push(H.p('',{ after:200, line:240, keep:true }),bl(o.tempatTanggal)); [].concat(t.jabatan||[]).forEach(function(j,i,A){ out.push(bl(i===A.length-1&&!/,$/.test(j)?j+',':j)); }); out.push(H.p('',{ after:1100, line:240, keep:true }),bl(t.nama||'……………………………',true)); if(t.pangkat) out.push(bl(t.pangkat)); out.push(bl('NIP. '+(t.nip||'…………………'),false,true)); }
+  if(o.foto){ out.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); jdl('LAMPIRAN'); jdl('FOTO BANGUNAN'); out.push(H.kosong(100));
+    var w=Math.floor(H.W/2), sel=function(b,i){ if(!b) return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/></w:tcPr>'+H.p('',{ after:0 })+'</w:tc>'; var f=o.foto[b.id], lb=f?Math.round(Math.min(w-240,3250*f.w/f.h)):0;
+        return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>'+(f?H.p([H.gambar(f.d,f.w,f.h,lb,'jpeg')],{ al:'center', after:60, line:240 }):H.p([['(foto tidak dapat dimuat)',{ sz:18, i:true }]],{ al:'center' }))+
+          H.p([[(i+1)+'. '+b.usaha,{ sz:20, b:true }]],{ al:'center', after:0, line:250 })+H.p([[(b.desa?b.desa+', Kec. '+b.kecamatan:'')||' ',{ sz:18 }]],{ al:'center', after:160, line:240 })+'</w:tc>'; }, br='';
+    for(var i=0;i<L.length;i+=2) br+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+sel(L[i],i)+sel(L[i+1],i+1)+'</w:tr>';
+    out.push('<w:tbl><w:tblPr><w:tblW w:w="'+w*2+'" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="'+w+'"/><w:gridCol w:w="'+w+'"/></w:tblGrid>'+br+'</w:tbl>'); out.push(H.p('',{ after:0, line:240 })); }
+  return out.join('');
 }
 
 function bgnRincian(id){
@@ -9423,7 +9495,11 @@ function bgnArsip(id, pulih){ var b=bgnCari(id); if(!b) return;
     '<div class="f"><label class="pn wajib"><span>Alasan <i class="bt">*</i></span><textarea id="bgAl" maxlength="500" placeholder="'+(pulih?'mis. Diarsipkan karena keliru':'mis. Data ganda, bangunan sudah tidak ada')+'"></textarea></label></div><div class="galat" id="mg"></div><div class="aksi"><button class="btn" onclick="tutupModal()">Batal</button><button class="btn '+(pulih?'utama':'bahaya')+'" id="ok">'+(pulih?'Pulihkan':'Arsipkan')+'</button></div>');
   $('#ok').onclick=function(){ if(!$('#bgAl').value.trim()){ $('#mg').textContent='Alasan wajib diisi.'; return; } kirim(this,'bangunanArsip',{ id:id, alasan:$('#bgAl').value, pulihkan:!!pulih },pulih?'Data dipulihkan':'Data diarsipkan',function(){ if(pulih) BGN.arsip=false; location.hash='bangunan'; }); };
 }
-function bgnKtp(id, btn){ var b=bgnCari(id); btn.disabled=true; api('bangunanKtp',{ id:id }).then(function(j){ bgnLihatBesar('data:'+j.mime+';base64,'+j.data,'Foto KTP · '+b.usaha); }).catch(function(e){ toast(e.message); }).finally(function(){ btn.disabled=false; }); }   // tidak disimpan di memori/perangkat
+function bgnKtp(id, btn){ var b=bgnCari(id); btn.disabled=true; api('bangunanKtp',{ id:id }).then(function(j){ return bgnCapKtp('data:'+j.mime+';base64,'+j.data); }).then(function(src){ bgnLihatBesar(src,'Foto KTP · '+b.usaha); }).catch(function(e){ toast(e.message); }).finally(function(){ btn.disabled=false; }); }   // tidak disimpan di memori/perangkat
+/* cap air berulang miring di tampilan; berkas asli di Drive tidak berubah */
+function bgnCapKtp(src){ var w=new Date(Date.now()+7*3600e3).toISOString(), t='HANYA UNTUK PENDATAAN SATPOL PP  ·  dibuka '+(ME.nama||ME.username)+'  ·  '+tglIndo(w.slice(0,10))+' '+w.slice(11,16).replace(':','.')+' WIB';
+  return bgnUbahGambar(src,1600,function(x,c){ var u=Math.max(13,Math.round(c.width/44)), d=Math.sqrt(c.width*c.width+c.height*c.height); x.save(); x.translate(c.width/2,c.height/2); x.rotate(-Math.PI/7); x.font='600 '+u+'px system-ui,-apple-system,Roboto,Arial,sans-serif'; x.textBaseline='middle';
+      var lb=x.measureText(t).width+u*3; for(var y=-d/2,n=0;y<d/2;y+=u*5,n++) for(var z=-d/2-(n%2)*lb/2;z<d/2;z+=lb){ x.lineWidth=Math.max(2,u/7); x.strokeStyle='rgba(255,255,255,.38)'; x.strokeText(t,z,y); x.fillStyle='rgba(160,20,20,.42)'; x.fillText(t,z,y); } x.restore(); }).then(function(c){ return c.toDataURL('image/jpeg',.88); }); }
 /* kartu di rincian kasus */
 function bgnKartuKasus(no){ var b=bgnMentah().filter(function(x){ return x.noKasus===no; })[0]; if(!b) return ''; setTimeout(bgnMuatKecil,0);
   return '<div class="kartu"><h2>Pendataan bangunan</h2><a class="bgItem polos" href="#bangunan/'+encodeURIComponent(b.id)+'">'+bgnGambar(b,'bgFt')+'<div class="bgT"><b>'+esc(b.usaha)+'</b><div class="sub">'+esc(b.jenis)+' · didata '+esc(tglIndo(b.waktu.slice(0,10)))+'</div><div class="bgPils">'+bgnPil(b.pelanggaran)+'<span class="pill">'+esc(b.letak)+'</span><span class="pill">⚡ '+esc(b.listrik)+'</span></div><div class="sub bgKt">'+b.foto.length+' foto · '+esc(bgnPetugas(b))+'</div></div></a></div>'; }
