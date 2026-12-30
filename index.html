@@ -790,6 +790,16 @@ a.tgTaut:hover{border-color:var(--biru2)}
 @media(min-width:761px){.bgCepat{width:auto;min-height:40px;font-size:15px}}
 .bgK.ada>.sub{display:grid;place-items:center;height:100%;background:var(--latar)}
 .rpAng{grid-template-columns:repeat(3,1fr)}
+/* foto langsung dari kamera */
+.kmr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kmrF{position:relative;width:56px;height:56px;border-radius:9px;overflow:hidden;background:var(--latar2)}.kmrF img{width:100%;height:100%;object-fit:cover;display:block}
+.kmrF button{position:absolute;top:0;right:0;width:28px;height:28px;border:0;border-radius:0 0 0 9px;background:rgba(15,22,40,.72);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.bgDuaK{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.chKmr{border:0;background:none;padding:0;color:inherit}
+.bgF .bgDuaK .bgK.besar{grid-column:auto}
+.bgF .bgKtpT{flex-wrap:wrap;cursor:default}.bgF .bgKtpT{display:flex}.bgKtpT>span:nth-of-type(2){flex:1;min-width:0}
+.bgKtpB{display:flex;gap:8px;flex:1 0 100%}.bgF .bgKtpB .btn{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;margin:0}
+@media not all and (any-pointer:coarse){.kmrT,.bgF label.kmrT{display:none!important}}
 </style>
 </head>
 <body>
@@ -2082,12 +2092,12 @@ function srTtdIsi(){
   if(!e) return kepala+'<div class="sub">Isi dan simpan nomor e-office dulu, lalu unggah pindaian/PDF surat yang sudah ditandatangani di sini.</div>'+
     '<div class="alat"><button class="btn" disabled>⬆ Unggah surat ber-TTD</button></div>';
   if(!b) return kepala+' <span class="pill p-kuning">Belum TTD</span><div class="sub">Unggah PDF atau foto surat yang sudah ditandatangani (maks 5 MB). Tersimpan juga di lampiran Agenda '+esc(e.noAgenda)+'.</div>'+
-    '<div class="alat"><input type="file" id="srTtdF" accept="application/pdf,image/*" class="hide"><button class="btn utama" id="srTtdUnggah" onclick="$(\'#srTtdF\').value=\'\';$(\'#srTtdF\').click()">⬆ Unggah surat ber-TTD</button></div>';
+    '<div class="alat"><input type="file" id="srTtdF" accept="application/pdf,image/*" class="hide"><button class="btn utama" id="srTtdUnggah" onclick="$(\'#srTtdF\').value=\'\';$(\'#srTtdF\').click()">⬆ Unggah surat ber-TTD</button><button class="btn kmrT" onclick="kmrAmbil(srTtdKirim)">📷 Foto</button></div>';
   return kepala+' <span class="pill p-hijau">TTD ✓</span><div class="sub" style="word-break:break-word">'+esc(String(b.nama).replace(/^Surat ber-TTD\s*-\s*/,''))+' · lampiran Agenda '+esc(e.noAgenda)+'</div>'+
     '<div class="alat"><input type="file" id="srTtdF" accept="application/pdf,image/*" class="hide">'+
     '<button class="btn" onclick="agLihatBerkas(\'keluar\',\''+esc(e.id)+'\',\''+esc(b.id)+'\')">👁 Lihat</button>'+
     '<button class="btn" onclick="srTtdUnduh(this)">⬇ Unduh</button>'+
-    '<button class="btn" id="srTtdUnggah" onclick="$(\'#srTtdF\').value=\'\';$(\'#srTtdF\').click()">⟳ Ganti</button>'+
+    '<button class="btn" id="srTtdUnggah" onclick="$(\'#srTtdF\').value=\'\';$(\'#srTtdF\').click()">⟳ Ganti</button><button class="btn kmrT" onclick="kmrAmbil(srTtdKirim)">📷 Ganti</button>'+
     '<button class="btn bahaya" onclick="srTtdHapus(this)">Hapus</button></div>';
 }
 function srTtdGambar(){ var k=$('#srTtdKotak'); if(!k || !SF) return; k.innerHTML=srTtdIsi();
@@ -3793,7 +3803,7 @@ function formTahap(no, id){
     $('#tHitW').classList.toggle('hide', !n);
     $('#tTenggat').innerHTML = n&&tg ? 'Tenggat otomatis: <b>'+esc(tglIndo(j24?tglKe(tg,n):tambahHK(tg,n),true))+'</b> ('+(j24?n+' x 24 jam':n+' hari kerja')+' sejak tanggal surat)' : (t?'Tahap ini tidak memiliki tenggat.':''); };
   $('#tT').addEventListener('change',upd); $('#tTgl').addEventListener('change',upd); $('#tHit').addEventListener('change',upd); upd();
-  $('#tFile').addEventListener('change', function(){ $('#tFileInfo').textContent = Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); });
+  kmrPasang('#tFile'); $('#tFile').addEventListener('change', function(){ $('#tFileInfo').textContent = Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); });
   $('#ok').onclick=function(){ var btn=this, g=$('#mg'); g.textContent='';
     var files=Array.prototype.slice.call($('#tFile').files);
     btn.disabled=true; btn.textContent='Menyiapkan berkas…';
@@ -3984,7 +3994,7 @@ function formKegiatan(id, tanggal){
   var jam=function(){ var s=$('#kSeharian').checked; $$('.jamK').forEach(function(e){ e.style.display=s?'none':''; }); };
   $('#kSeharian').addEventListener('change', jam); jam();
   $('#kMulai').addEventListener('change', function(){ if(!$('#kSelesai').value || $('#kSelesai').value<this.value) $('#kSelesai').value=this.value; });
-  $('#kFile').addEventListener('change', function(){ $('#kFileInfo').textContent = Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); });
+  kmrPasang('#kFile'); $('#kFile').addEventListener('change', function(){ $('#kFileInfo').textContent = Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); });
   $('#ok').onclick=function(){ var btn=this, g=$('#mg'); g.textContent='';
     if($('#kNama').value.trim().length<2){ g.textContent='Nama kegiatan wajib diisi.'; return; }
     if(!$('#kMulai').value){ g.textContent='Tanggal mulai wajib diisi.'; return; }
@@ -5553,7 +5563,7 @@ function agForm(jenis, id){
   var nLama=(x.berkas||[]).length;
   var infoFile=function(){ var fl=$('#agFile').files, hapus=$$('.agHapusB:checked').length, n=nLama-hapus+fl.length;
     $('#agFileInfo').innerHTML=Array.prototype.map.call(fl,function(z){ return esc(z.name)+' ('+(z.size/1048576).toFixed(1)+' MB)'; }).join(', ')+(n>5?' <b style="color:var(--merah)">· lebih dari 5 berkas</b>':''); };
-  $('#agFile').addEventListener('change', infoFile); $$('.agHapusB').forEach(function(c){ c.addEventListener('change', infoFile); });
+  kmrPasang('#agFile'); $('#agFile').addEventListener('change', infoFile); $$('.agHapusB').forEach(function(c){ c.addEventListener('change', infoFile); });
   if(m){ var jns=x.jenisMasuk||'Surat';
     var tg=function(){ $('#agTgSel').style.display=jns==='Surat'&&$('#agSt2').value==='Selesai'?'':'none'; if(jns==='Surat' && $('#agSt2').value==='Selesai' && !$('#agTsl').value) $('#agTsl').value=D.hariIni; };
     /* pilihan kegiatan Kalender: otomatis (baru) atau tautkan ke kegiatan lain di tanggal acara (yang belum tertaut ke surat lain) */
@@ -7100,7 +7110,7 @@ var Lampiran = (function () {
       lepas();
       var m = M, L = m.daftar, tot = ukuran(m), jp = o.judulPertama ? o.judulPertama() : null;
       el.innerHTML = '<div class="lmpKepala"><div><b>Lampiran</b> <span class="sub">' + (L.length ? L.length + ' lampiran · ' + mb(tot) + ' dari 50 MB' : 'belum ada') + '</span></div>' +
-        '<div class="lmpTombol"><button type="button" class="btn kecil" data-a="foto">＋ Foto</button><button type="button" class="btn kecil" data-a="pdf">＋ PDF</button>' +
+        '<div class="lmpTombol"><button type="button" class="btn kecil" data-a="foto">＋ Foto</button><button type="button" class="btn kecil kmrT" data-a="kamera">📷 Kamera</button><button type="button" class="btn kecil" data-a="pdf">＋ PDF</button>' +
         (L.some(function (it) { return it.jenis === 'foto'; }) ? '<button type="button" class="btn kecil" data-a="grup">＋ Kelompok foto baru</button>' : '') + '</div></div>' +
         '<div class="sub lmpCatat">🔒 Disimpan hanya di perangkat ini, tidak dikirim ke server/Drive. Terhapus saat Keluar ' + e(o.kapanJadi || 'setelah selesai') + ', atau bila 30 hari tidak dibuka. Foto otomatis diperkecil; PDF maks 20 MB.</div>' +
         (m.jadi && L.length ? '<div class="lmpJadi">✓ Sudah jadi: lampiran ini terhapus dari perangkat saat Anda menekan Keluar.</div>' : '') +
@@ -7115,7 +7125,7 @@ var Lampiran = (function () {
               return '<div class="lmpF"><img data-bid="' + e(f.bid) + '" alt="Foto ' + (k + 1) + '"><div class="lmpFA"><button type="button" class="btn kecil" data-a="fkiri" data-i="' + i + '" data-k="' + k + '"' + (k ? '' : ' disabled') + ' title="Geser ke kiri">←</button>' +
                 '<button type="button" class="btn kecil" data-a="fkanan" data-i="' + i + '" data-k="' + k + '"' + (k < it.foto.length - 1 ? '' : ' disabled') + ' title="Geser ke kanan">→</button><button type="button" class="btn kecil lmpHapus" data-a="fhapus" data-i="' + i + '" data-k="' + k + '" title="Hapus foto">✕</button></div>' +
                 '<input class="lmpKet" data-a="ket" data-i="' + i + '" data-k="' + k + '" value="' + e(f.ket) + '" placeholder="Keterangan (opsional)" maxlength="200"></div>'; }).join('') +
-              '<button type="button" class="lmpTambahF" data-a="fotoke" data-i="' + i + '">＋<span>Tambah foto</span></button></div>'
+              '<button type="button" class="lmpTambahF" data-a="fotoke" data-i="' + i + '">＋<span>Tambah foto</span></button><button type="button" class="lmpTambahF kmrT" data-a="kamerake" data-i="' + i + '">📷<span>Kamera</span></button></div>'
             : '<div class="sub lmpPdf">' + e(it.nama) + ' · ' + mb(it.ukuran) + '</div>';
           return '<div class="lmpItem">' + kepala + jdl + isi + '</div>';
         }).join('') +
@@ -7131,6 +7141,7 @@ var Lampiran = (function () {
       var a = b.getAttribute('data-a'), i = +b.getAttribute('data-i'), k = +b.getAttribute('data-k');
       if (a === 'foto') pilih(false, {}); else if (a === 'pdf') pilih(true); else if (a === 'grup') pilih(false, { baru: true, judulFoto: 'Foto Dokumentasi' });
       else if (a === 'fotoke') pilih(false, { ke: M.daftar[i].id });
+      else if (a === 'kamera' || a === 'kamerake') { tujuan = a === 'kamerake' ? { ke: M.daftar[i].id } : {}; kmrAmbil(function (f) { olah([f]); }); }
       else if (a === 'naik' || a === 'turun') simpan(function (m) { var j = a === 'naik' ? i - 1 : i + 1, t = m.daftar[i]; m.daftar[i] = m.daftar[j]; m.daftar[j] = t; });
       else if (a === 'hapus') { if (!confirm('Hapus Lampiran ' + (i + 1) + ' dari perangkat ini?')) return; simpan(function (m) { return bidItem(m.daftar.splice(i, 1)[0]); }); }
       else if (a === 'fkiri' || a === 'fkanan') simpan(function (m) { var F = m.daftar[i].foto, j = a === 'fkiri' ? k - 1 : k + 1, t = F[k]; F[k] = F[j]; F[j] = t; });
@@ -7145,12 +7156,14 @@ var Lampiran = (function () {
     });
     el.addEventListener('change', function (ev) {
       var t = ev.target; if (!t.classList.contains('lmpIn') && !t.classList.contains('lmpInPdf')) return;
-      var F = [].slice.call(t.files || []); t.value = ''; if (!F.length) return;
+      var F = [].slice.call(t.files || []); t.value = ''; if (F.length) olah(F);
+    });
+    function olah(F) {
       sibuk = true; pesan('Memproses ' + F.length + ' berkas…');
       tambah(kunci, F, Object.assign({ judulFoto: o.judulFoto || 'Foto Dokumentasi' }, tujuan)).then(function (r) {
         M = r.m; sibuk = false; gambar(); pesan(r.galat.length ? r.galat.join(' ') : '', !!r.galat.length);
       }).catch(function (er) { sibuk = false; pesan(er.message || 'Gagal menyimpan lampiran di perangkat.', true); });
-    });
+    }
     el.classList.add('lmp');
     el.innerHTML = '<div class="sub">Memuat lampiran…</div>';
     return muat(kunci).then(function (m) { M = m; gambar(); if (mem) pesan('Penyimpanan perangkat tidak tersedia (mode privat?): lampiran hanya bertahan selama halaman ini terbuka.', true); return { segarkan: gambar, data: function () { return M; } }; });
@@ -8459,7 +8472,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='945cdc2959b2';
+var VERSI_HALAMAN='ed0bc24f0777';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
@@ -8734,7 +8747,7 @@ var Chat=(function(){
   }
   function komposer(){
     return '<div class="chKomp"><div id="chPrev"></div><div id="chSaran" class="chSaran hide"></div>'+
-      '<div class="chKb"><label class="chLamp" title="Lampirkan foto/berkas" aria-label="Lampirkan foto atau berkas">📎<input type="file" id="chFile" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden></label>'+
+      '<div class="chKb"><label class="chLamp" title="Lampirkan foto/berkas" aria-label="Lampirkan foto atau berkas">📎<input type="file" id="chFile" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden></label><button type="button" class="chLamp chKmr kmrT" id="chKmr" title="Ambil foto" aria-label="Ambil foto dengan kamera">📷</button>'+
       '<textarea id="chTeks" rows="1" placeholder="Tulis pesan…" maxlength="4000"></textarea><button class="chKirim" id="chKirim" aria-label="Kirim">➤</button></div></div>';
   }
   function gambarPrev(){
@@ -8759,6 +8772,7 @@ var Chat=(function(){
       if(e.key==='Enter' && !e.shiftKey && window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches){ e.preventDefault(); kirimPesan(); }
     };
     $('#chKirim').onclick=kirimPesan;
+    $('#chKmr').onclick=function(){ kmrAmbil(function(f){ pilihBerkas([f]); }); };
     $('#chFile').onchange=function(){ pilihBerkas(Array.prototype.slice.call(this.files||[])); this.value=''; };
     gambarPrev();
   }
@@ -9098,7 +9112,7 @@ function tgRincian(id){
         (t.tautan&&t.tautan.length?'<dt>Terkait</dt><dd><div class="tgTautL">'+tgTautHTML(t)+'</div></dd>':'')+
         '<dt>Catatan</dt><dd style="white-space:pre-wrap">'+esc(t.catatan||'–')+'</dd></dl></div></div>'+
     '<div class="grid"><div class="kartu"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Lampiran</h2>'+
-        (h.lampiran?'<button class="btn kecil" onclick="tgPilihLampiran(\''+E+'\')">+ Lampiran</button>':'')+'</div><div style="margin-top:8px">'+lamp+'</div>'+
+        (h.lampiran?'<button class="btn kecil" onclick="tgPilihLampiran(\''+E+'\')">+ Lampiran</button><button class="btn kecil kmrT" onclick="tgPilihLampiran(\''+E+'\',true)">📷 Foto</button>':'')+'</div><div style="margin-top:8px">'+lamp+'</div>'+
         '<div class="sub" id="tgUnggah" style="margin-top:6px"></div></div>'+
       '<div class="kartu"><h2>Riwayat</h2><div class="sub" style="line-height:1.6">'+riw.map(esc).join('<br>')+'</div></div></div></div>';
 }
@@ -9151,11 +9165,13 @@ function tgUnggahSemua(id, files, info){
   };
   return lanjut();
 }
-function tgPilihLampiran(id){
-  var inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf,.doc,.docx,.xls,.xlsx';
-  inp.onchange=function(){ var files=Array.prototype.slice.call(inp.files); if(!files.length) return;
-    var el=$('#tgUnggah'), info=function(t){ var e=$('#tgUnggah'); if(e) e.textContent=t; };
+function tgPilihLampiran(id, kamera){
+  var olah=function(files){ if(!files.length) return;
+    var info=function(t){ var e=$('#tgUnggah'); if(e) e.textContent=t; };
     tgUnggahSemua(id, files, info).then(function(g){ info(''); if(g.length) toast('Sebagian lampiran gagal: '+g.join('; ')); else toast('Lampiran ditambahkan'); return muatData(true); }); };
+  if(kamera) return kmrAmbil(function(f){ olah([f]); });
+  var inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf,.doc,.docx,.xls,.xlsx';
+  inp.onchange=function(){ olah(Array.prototype.slice.call(inp.files)); };
   inp.click();
 }
 
@@ -9194,7 +9210,7 @@ function tgForm(id, awal){
   $$('#tgPen input').forEach(function(c){ c.onchange=function(){ c.parentNode.classList.toggle('on', c.checked); }; });
   $('#tgSubTambah').onclick=function(){ var d=document.createElement('div'); d.innerHTML=subBaris({}); $('#tgSubL').appendChild(d.firstChild); $('#tgSubL').lastChild.querySelector('input').focus(); };
   $('#tgSubL').addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.classList.contains('tgSubT')){ e.preventDefault(); $('#tgSubTambah').click(); } });
-  $('#tgF').onchange=function(){ $('#tgFi').textContent=Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); };
+  kmrPasang('#tgF'); $('#tgF').onchange=function(){ $('#tgFi').textContent=Array.prototype.map.call(this.files,function(f){ return f.name+' ('+(f.size/1048576).toFixed(1)+' MB)'; }).join(', '); };
   if(!id) setTimeout(function(){ var j=$('#tgJ'); if(j && window.innerWidth>760) j.focus(); }, 50);
   $('#ok').onclick=function(){
     var btn=this, g=$('#mg'); g.textContent='';
@@ -9552,18 +9568,19 @@ function bgnFormBuka(id, draf){
   $('.bgModal .kepala .x').onclick=function(){ if(!st.ubah || confirm('Tutup formulir? Isian yang belum disimpan akan hilang.')) { if(!b) BgnDraf.hapus(ME.username); tutupModal(); } };
   if($('#bgBuang')) $('#bgBuang').onclick=function(){ BgnDraf.hapus(ME.username).then(function(){ bgnFormBuka(null,null); }); };
   /* draf: disimpan 0,5 dtk setelah perubahan terakhir, tanpa foto KTP */
-  var tDraf=null, selesai=false, akunDraf=ME.username, draftkan=function(){ if(b||selesai) return; clearTimeout(tDraf); tDraf=setTimeout(function(){ if(selesai||!$('.bgF')||!$('#bgU')) return;
+  var tDraf=null, selesai=false, akunDraf=ME.username, draftkan=function(segera){ if(b||selesai) return; clearTimeout(tDraf); tDraf=setTimeout(function(){ if(selesai||!$('.bgF')||!$('#bgU')) return;
       var x={}; ['foto','titik','akurasi','manual','kec','desa','jenis','langgar','letak','listrik','rekan'].forEach(function(k){ x[k]=st[k]; });
-      BgnDraf.simpan(akunDraf,{ w:Date.now(), ktp:!!st.ktp, st:x, v:{ usaha:$('#bgU').value, jl:$('#bgJL').value, pelaku:$('#bgP').value, hp:$('#bgH').value, catatan:$('#bgC').value } }); },500); };
+      BgnDraf.simpan(akunDraf,{ w:Date.now(), ktp:!!st.ktp, st:x, v:{ usaha:$('#bgU').value, jl:$('#bgJL').value, pelaku:$('#bgP').value, hp:$('#bgH').value, catatan:$('#bgC').value } }); },segera?0:500); }, draftSegera=function(){ if(st.ubah) draftkan(true); };   // sebelum kamera terbuka: HP bermemori kecil bisa menutup halaman
   var ubah=function(s){ st.ubah=true; draftkan(); var el=s&&$('.bgS[data-s="'+s+'"]'); if(el){ el.classList.remove('salah'); el.querySelector('.bgE').hidden=true; } };
   $$('.bgF input').forEach(function(i){ i.addEventListener('input',function(){ var s=i.closest('.bgS'); ubah(s&&s.getAttribute('data-s')); }); });
 
   /* 1. foto */
   var gFoto=function(){ var h=st.foto.map(function(f,i){ return '<div class="bgK ada">'+(f.src?'<img src="'+esc(f.src)+'" alt="Foto '+(i+1)+'">':'<span class="sub">Memuat…</span>')+'<button type="button" data-hapus="'+i+'" aria-label="Hapus foto '+(i+1)+'">×</button></div>'; }).join('');
-      if(st.foto.length<4) h+='<label class="bgK '+(st.foto.length?'':'besar')+'"><input type="file" accept="image/*"'+(st.foto.length?' multiple':'')+' hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/></svg><b>'+(st.foto.length?'Tambah':'Ambil foto bangunan')+'</b>'+(st.foto.length?'<small>opsional</small>':'<small>kamera atau galeri</small>')+'</label>';
+      if(st.foto.length<4){ var ada=st.foto.length, bs=ada?'':' besar', dua='<label class="bgK kmrT'+bs+'"><input type="file" accept="image/*" capture="environment" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.3" r="3.6"/></svg><b>Kamera</b>'+(ada?'':'<small>langsung memotret</small>')+'</label>'+
+        '<label class="bgK'+bs+'"><input type="file" accept="image/*"'+(ada?' multiple':'')+' hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 3.5 3 3.5-4 5 5.5"/></svg><b>Galeri</b>'+(ada?'':'<small>pilih foto yang ada</small>')+'</label>'; h+=ada?dua:'<div class="bgDuaK">'+dua+'</div>'; }
       $('#bgFoto').innerHTML=h;
-      var f=$('#bgFoto input'); if(f) f.onchange=function(){ var L=[].slice.call(f.files,0,4-st.foto.length); ubah('foto');
-        L.reduce(function(p,x){ return p.then(function(){ return bgnFoto(x).then(function(d){ st.foto.push({ src:d, baru:true }); }); }); },Promise.resolve()).catch(function(e){ toast(e.message); }).then(function(){ gFoto(); draftkan(); }); };
+      $$('#bgFoto input').forEach(function(f){ if(f.hasAttribute('capture')) f.onclick=draftSegera; f.onchange=function(){ var L=[].slice.call(f.files,0,4-st.foto.length); ubah('foto');
+        L.reduce(function(p,x){ return p.then(function(){ return bgnFoto(x).then(function(d){ st.foto.push({ src:d, baru:true }); }); }); },Promise.resolve()).catch(function(e){ toast(e.message); }).then(function(){ gFoto(); draftkan(); }); }; });
       $$('#bgFoto [data-hapus]').forEach(function(t){ t.onclick=function(){ st.foto.splice(+t.getAttribute('data-hapus'),1); ubah('foto'); gFoto(); }; }); };
   gFoto();
   st.foto.forEach(function(f){ if(f.id && !f.src) bgnFotoPenuh(b,f.id).then(function(x){ f.src=x; if($('#bgFoto')) gFoto(); }).catch(function(){}); });
@@ -9600,8 +9617,8 @@ function bgnFormBuka(id, draf){
 
   /* 5. KTP */
   var gKtp=function(){ $('#bgKtp').innerHTML=st.ktp?'<div class="bgKtpA"><img src="'+esc(st.ktp)+'" alt="Foto KTP"><span><b>Foto KTP siap dikirim</b><small>Setelah tersimpan hanya bisa dibuka Admin.</small></span><button type="button" class="btn kecil">Hapus</button></div>'
-      :'<div class="bgBeri">Foto KTP dipakai hanya untuk pendataan bangunan oleh Satpol PP dan disimpan terbatas.</div><label class="bgKtpT"><input type="file" accept="image/*" hidden><span aria-hidden="true">🪪</span><span><b>'+(b&&b.ktp?'KTP sudah ada · ganti foto':'Foto KTP')+'</b><small>Hanya Admin yang bisa membukanya</small></span></label>';
-      var f=$('#bgKtp input'); if(f) f.onchange=function(){ if(!f.files[0]) return; bgnFoto(f.files[0]).then(function(d){ st.ktp=d; ubah('pelaku'); gKtp(); },function(e){ toast(e.message); }); }; else $('#bgKtp button').onclick=function(){ st.ktp=null; gKtp(); }; };
+      :'<div class="bgBeri">Foto KTP dipakai hanya untuk pendataan bangunan oleh Satpol PP dan disimpan terbatas.</div><div class="bgKtpT"><span aria-hidden="true">🪪</span><span><b>'+(b&&b.ktp?'KTP sudah ada · ganti foto':'Foto KTP')+'</b><small>Hanya Admin yang bisa membukanya</small></span><div class="bgKtpB"><label class="btn kmrT"><input type="file" accept="image/*" capture="environment" hidden>📷 Kamera</label><label class="btn"><input type="file" accept="image/*" hidden>🖼 Galeri</label></div></div>';
+      $$('#bgKtp input').forEach(function(f){ if(f.hasAttribute('capture')) f.onclick=draftSegera; f.onchange=function(){ if(!f.files[0]) return; bgnFoto(f.files[0]).then(function(d){ st.ktp=d; ubah('pelaku'); gKtp(); },function(e){ toast(e.message); }); }; }); if(st.ktp) $('#bgKtp button').onclick=function(){ st.ktp=null; gKtp(); }; };
   gKtp();
 
   /* 6. petugas */
@@ -9642,6 +9659,33 @@ function bgnFormBuka(id, draf){
     }).catch(function(e){ if(selesai) return; kunci(false); if($('#mg')) $('#mg').textContent=e.message; });
   };
   $('#ok').onclick=function(){ simpan(this,false); }; if($('#bgLagi')) $('#bgLagi').onclick=function(){ simpan(this,true); };
+}
+
+/* ---------- foto langsung dari kamera ----------
+   Di banyak HP Android, <input type="file" accept="image/*"> hanya membuka galeri. Tombol kamera memakai atribut capture
+   sehingga aplikasi kamera langsung terbuka. Kelas .kmrT = hanya tampil di perangkat layar sentuh. */
+function kmrNama(f){ var p=function(n){ return ('0'+n).slice(-2); }, d=new Date(), t=f.type||'image/jpeg';
+  try{ return new File([f], 'Foto '+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'.'+p(d.getMinutes())+'.'+p(d.getSeconds())+(t==='image/png'?'.png':'.jpg'), { type:t }); }catch(e){ return f; } }
+function kmrAmbil(cb){
+  var i=$('#kmrIn'); if(i) i.remove();
+  i=document.createElement('input'); i.type='file'; i.id='kmrIn'; i.accept='image/*'; i.setAttribute('capture','environment'); i.hidden=true;
+  document.body.appendChild(i);   // harus tetap di halaman: sebagian peramban membuang isian yang tidak terpasang saat kamera terbuka
+  i.onchange=function(){ var f=i.files[0]; i.remove(); if(f) cb(kmrNama(f)); };
+  i.click();
+}
+/* Tombol kamera untuk isian berkas di formulir: foto kamera digabung dengan berkas yang dipilih biasa, bisa beberapa kali. */
+function kmrPasang(sel){
+  var inp=$(sel); if(!inp) return; try{ new DataTransfer(); }catch(e){ return; }
+  var pilih=[], foto=[], diri=false, w=document.createElement('div'); w.className='pn kmr kmrT'; inp.closest('label').insertAdjacentElement('afterend', w);
+  var gabung=function(){ var d=new DataTransfer(); pilih.concat(foto).forEach(function(f){ d.items.add(f); }); inp.files=d.files; diri=true; inp.dispatchEvent(new Event('change',{ bubbles:true })); diri=false; };
+  var gambar=function(){ w.innerHTML='<button type="button" class="btn kecil">📷 '+(foto.length?'Foto lagi':'Ambil foto')+'</button>';
+    w.firstChild.onclick=function(){ kmrAmbil(function(f){ foto.push(f); gabung(); gambar(); }); };
+    foto.forEach(function(f,i){ var s=document.createElement('span'), u=URL.createObjectURL(f), g=new Image(), x=document.createElement('button');
+      s.className='kmrF'; g.alt='Foto kamera '+(i+1); g.onload=g.onerror=function(){ URL.revokeObjectURL(u); }; g.src=u;
+      x.type='button'; x.textContent='×'; x.setAttribute('aria-label','Hapus foto kamera '+(i+1)); x.onclick=function(){ foto.splice(i,1); gabung(); gambar(); };
+      s.appendChild(g); s.appendChild(x); w.appendChild(s); }); };
+  inp.addEventListener('change', function(){ if(diri) return; pilih=[].slice.call(inp.files); if(foto.length) gabung(); });
+  gambar();
 }
 
 /* ---------- tombol lihat password ---------- */
