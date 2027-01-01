@@ -3195,6 +3195,7 @@ var IKON_NAV = {
   libur: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
   tugas: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
   bangunan: '<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9.5 21v-6h5v6M9 11h.01M15 11h.01"/>',
+  tv: '<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   notif: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
@@ -3221,6 +3222,7 @@ function render(){
   if(isAdmin()) menu.push(['surat','Surat']);
   if(isAdmin()) menu.push(['laporan','Laporan']);
   if(isUtama()) menu.push(['personel','<span class="lbD">Rekap Personel</span><span class="lbM">Personel</span>']);
+  if(isAdmin()) menu.push(['tv','Panel TV']);   // halaman sendiri di /dashboard/tv/, memakai login yang sama
   var navGulir=$('#nav').scrollLeft;
   NAV_MENU=menu;
   $('#nav').innerHTML = menu.map(function(m){ return '<a href="#'+m[0]+'" class="'+(bag[0]===m[0]?'on':'')+(TAB_HP.indexOf(m[0])<0?' hpLain':'')+'"><span class="ic only-mob"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON_NAV[m[0]]||'')+'</svg></span><span class="lb">'+m[1]+'</span>'+(m[2]?'<span class="n">'+m[2]+'</span>':'')+'</a>'; }).join('');
@@ -3234,12 +3236,14 @@ function render(){
   var f = { beranda: vBeranda, aduan: vAduan, kasus: bag[1] ? function(){ vDetail(decodeURIComponent(bag[1])); } : vKasus, kalender: vKalender, piket: function(){ vPiket(bag); }, tugas: function(){ vTugas(bag); }, bangunan: function(){ vBangunan(bag); }, libur: keP('libur'), pengguna: keP('pengguna'),
     pengaturan: function(){ rPengaturan(bag); },
     bestie: bag[1] ? function(){ vBestieSesi(decodeURIComponent(bag[1])); } : vBestie,
-    surat: function(){ rSurat(bag); }, laporan: vLaporan, personel: vPersonel, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja }[bag[0]] || vBeranda;
+    surat: function(){ rSurat(bag); }, laporan: vLaporan, personel: vPersonel, agenda: function(){ vAgenda(bag[1]); }, kinerja: isUtama() ? keP('kinerja') : vKinerja, tv: isAdmin() ? bukaPanelTV : vBeranda }[bag[0]] || vBeranda;
   f(); window.scrollTo(0,0); animasiHalaman(h, hantu); geserGarisNav();
   Antrian.tandaiHalaman(bag);
   var aktif=$('#nav a.on'); if(aktif && aktif.scrollIntoView && window.innerWidth<=760){ var n=$('#nav'), ke=Math.max(0, aktif.offsetLeft-(n.clientWidth-aktif.offsetWidth)/2); if(n.scrollTo && !gerakDikurangi()) n.scrollTo({ left:ke, behavior:'smooth' }); else n.scrollLeft=ke; }
 }
 
+/* Panel TV: /dashboard/tv/ memuat panel dari /tv/. Sengaja di dalam /dashboard/ supaya di iPhone (Layar Utama) tidak terbuka di jendela terpisah tanpa login. */
+function bukaPanelTV(){ $('#isi').innerHTML='<div class="kosong">Membuka Panel TV.</div>'; location.replace('/dashboard/tv/'); }
 /* ---------- beranda ---------- */
 function hitung(list, key, kosong){ var o={}; list.forEach(function(x){ var k=x[key]||kosong||'(kosong)'; o[k]=(o[k]||0)+1; }); return o; }
 function bars(obj, urutan, maks){
@@ -8238,7 +8242,7 @@ function bukaMenuHP(){
   NAV_MENU.forEach(function(m){ ada[m[0]]=1; nama[m[0]]=String(m[1]).replace(/<span class="lbD">([^<]*)<\/span>.*$/,'$1').replace(/<[^>]+>/g,''); if(m[2]) badge[m[0]]=m[2]; });
   var ubin=function(id, label, aksi, kls, n){ return '<button type="button" class="lbT'+(kls?' '+kls:'')+'" data-'+(aksi?'aksi="'+aksi:'rute="'+id)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IKON_NAV[aksi||id]||'')+'</svg><span>'+esc(label)+'</span>'+(n?'<span class="n">'+n+'</span>':'')+'</button>'; };
   var tab=function(id){ return ada[id] ? ubin(id, id==='beranda'?'Beranda':nama[id], null, b0===id?'on':'', badge[id]) : ''; };
-  var kel=[['Penegakan',['beranda','aduan','kasus','bangunan','bestie','laporan','personel']],['Jadwal',['kalender','piket','tugas']],['Surat',['agenda','surat']]];
+  var kel=[['Penegakan',['beranda','aduan','kasus','bangunan','bestie','laporan','personel']],['Jadwal',['kalender','piket','tugas']],['Surat',['agenda','surat']],['Lainnya',['tv']]];
   var h2=kel.map(function(k){ var isi=k[1].map(tab).join(''); return isi?'<h3>'+k[0]+'</h3><div class="lbGrid">'+isi+'</div>':''; }).join('');
   var bg=document.createElement('div'); bg.className='lembarBg'; bg.id='lembarMenu';
   bg.innerHTML='<div class="lembar" role="dialog" aria-modal="true" aria-label="Menu"><div class="pegang"></div><div class="lbKep"><div><b>'+esc(ME.nama||ME.username)+'</b>'+(isAdmin()?'<span class="sub">'+esc(ME.peran)+'</span>':'')+'</div>'+
@@ -8472,7 +8476,7 @@ var swipeLewati=false;
   window.addEventListener('load', function(){ setTimeout(cekVersiHalaman, 8000); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(cekVersiHalaman, 3000); });
 })();
-var VERSI_HALAMAN='ed0bc24f0777';
+var VERSI_HALAMAN='f9d7fda16ec1';
 function cekVersiHalaman(){
   if(!window.caches || $('#barVersi') || VERSI_HALAMAN.indexOf('__')===0) return;
   caches.open('ppud-halaman-v1').then(function(c){ return c.match('/dashboard/'); }).then(function(r){ return r ? r.text() : ''; })
